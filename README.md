@@ -25,24 +25,19 @@ atcreators/
 ├── builder/
 │   ├── builder.html
 │   └── builder-icon.svg
+├── .github/
+│   └── workflows/
+│       └── pages.yml
+├── index.html                 # Redirects the Pages site root to the Hub
 └── scripts/
     └── generate_partners_data.py
 ```
 
-## Run locally
+## GitHub Pages
 
-Serve the repository root with any static HTTP server. For example, with Python:
+The site is hosted with GitHub Pages and deployed automatically by GitHub Actions whenever changes are pushed to `main`. The repository root redirects to the Hub. After the first deployment finishes, open <https://2912itsmatthias.github.io/atCreators/>.
 
-```bash
-python -m http.server 8000
-```
-
-Then open:
-
-- Hub and Partner directory: <http://localhost:8000/atcreators/>
-- Partner Page Builder: <http://localhost:8000/builder/builder.html>
-
-The Builder works on desktop screens. The exported `index.html` is intended to be placed in its Partner's directory under `atcreators/partners/`.
+The Partner Page Builder is available at <https://2912itsmatthias.github.io/atCreators/builder/builder.html> and works on desktop screens. An exported Partner `index.html` is intended to be placed in that Partner's directory under `atcreators/partners/`.
 
 ## Update the Partner directory
 
