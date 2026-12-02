@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>atCreators — Polilla Doméstica Creative Studios</title>
+  <meta name="theme-color" content="#171a21" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#/hub" class="brand" data-route="/hub">
+        <img class="brand-icon" src="favicon.svg" alt="" />
+        <span>atCreators</span>
+      </a>
+
+      <div class="header-controls">
+        <nav class="main-nav" aria-label="Navegación principal" data-i18n-aria-label="navMain">
+          <a href="#/hub" class="nav-link active" data-route="/hub" data-i18n="navHub">Hub</a>
+          <a href="#/partners" class="nav-link" data-route="/partners" data-i18n="navPartners">Partners</a>
+          <a href="../builder/builder.html" class="nav-link builder-nav-link">
+            <img class="nav-icon" src="../builder/builder-icon.svg" alt="" />
+            <span data-i18n="navBuilder">Builder</span>
+          </a>
+        </nav>
+
+        <div class="lang-switch" role="group" aria-label="Selector de idioma" data-i18n-aria-label="langSwitcher">
+          <button type="button" class="lang-btn active" data-lang="es" aria-pressed="true">ES</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- SECCIÓN HUB -->
+    <section id="view-hub" class="view active" aria-labelledby="hub-title">
+      <div class="page-head hub-hero">
+        <div class="hub-hero-copy">
+          <p class="eyebrow" data-i18n="hubEyebrow">Comunidad de creadores sin fronteras</p>
+          <h1 id="hub-title" data-i18n="hubTitle">Hub</h1>
+          <p class="subtitle" data-i18n="studioName">Polilla Doméstica Creative Studios</p>
+          <p class="hub-intro" data-i18n="hubIntro">Conectamos creadores de todo el mundo para colaborar, crear proyectos y compartir ideas.</p>
+          <div class="hub-hero-actions">
+            <a href="#/partners" class="btn-primary" data-i18n="explorePartners">Conoce a nuestros Partners</a>
+            <a href="#sec-como-ser" class="btn-secondary" data-i18n="joinPartners">Cómo sumarse</a>
+          </div>
+        </div>
+        <div class="hub-hero-mark" aria-hidden="true">
+          <img src="favicon.svg" alt="" />
+        </div>
+      </div>
+
+      <nav class="hub-toc" aria-label="Apartados del Hub" data-i18n-aria-label="hubToc">
+        <a href="#sec-que-es" data-i18n="tocWhatIs">1. Qué es atCreators</a>
+        <a href="#sec-que-significa" data-i18n="tocPartnerMeaning">2. Qué significa ser un @Partner</a>
+        <a href="#sec-equipo" data-i18n="tocTeam">3. Sobre el equipo</a>
+        <a href="#sec-como-ser" data-i18n="tocHowToJoin">4. Cómo ser @Partner</a>
+        <a href="#sec-redes" data-i18n="tocSocial">5. Redes sociales</a>
+        <a href="#sec-contacto" data-i18n="tocContact">6. Contacto directo</a>
+      </nav>
+
+      <article id="sec-que-es" class="hub-card">
+        <h2 data-i18n="whatIsTitle">1. Qué es atCreators</h2>
+        <div id="what-is-body"></div>
+      </article>
+
+      <article id="sec-que-significa" class="hub-card">
+        <h2 data-i18n="partnerMeaningTitle">2. Qué significa ser un @Partner</h2>
+        <div id="partner-meaning-body"></div>
+      </article>
+
+      <article id="sec-equipo" class="hub-card">
+        <h2 data-i18n="teamTitle">3. Sobre el equipo</h2>
+        <div id="team-body"></div>
+      </article>
+
+      <article id="sec-como-ser" class="hub-card">
+        <h2 data-i18n="howToJoinTitle">4. Cómo ser @Partner</h2>
+        <div id="how-to-join-body"></div>
+        <p>
+          <a
+            id="mailto-apply-link"
+            class="btn-mailto"
+            href="mailto:pdcstudios.team@gmail.com"
+            data-i18n="applyBtn"
+          >
+            Enviar solicitud por correo (pdcstudios.team@gmail.com)
+          </a>
+        </p>
+      </article>
+
+      <article id="sec-redes" class="hub-card">
+        <h2 data-i18n="socialTitle">5. Redes sociales</h2>
+        <p class="missing-context" data-i18n="missingContext">
+          Without added context, we couldn't add this yet. Please wait or notify the team.
+        </p>
+      </article>
+
+      <article id="sec-contacto" class="hub-card">
+        <h2 data-i18n="contactTitle">6. Contacto directo</h2>
+        <p>
+          <span data-i18n="contactLabel">Correo oficial:</span>
+          <a href="mailto:pdcstudios.team@gmail.com">pdcstudios.team@gmail.com</a>
+        </p>
+      </article>
+    </section>
+
+    <!-- SECCIÓN PARTNERS (LISTA VERTICAL DE MINIPERFILES) -->
+    <section id="view-partners" class="view" aria-labelledby="partners-title">
+      <div class="page-head">
+        <h1 id="partners-title" data-i18n="partnersTitle">Partners</h1>
+        <p class="subtitle" data-i18n="partnersSubtitle">Directorio de creadores afiliados</p>
+      </div>
+
+      <div id="partners-list" class="partners-list" role="list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span data-i18n="footerBrand">atCreators — Polilla Doméstica Creative Studios</span>
+      <a href="mailto:pdcstudios.team@gmail.com">pdcstudios.team@gmail.com</a>
+    </div>
+  </footer>
+
+  <script src="partners-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

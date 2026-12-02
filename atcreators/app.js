@@ -1,0 +1,345 @@
+const STORAGE_LANG_KEY = "atcreators_lang";
+const CONTACT_EMAIL = "pdcstudios.team@gmail.com";
+const MISSING_CONTEXT_MESSAGE =
+  "Without added context, we couldn't add this yet. Please wait or notify the team.";
+
+const TRANSLATIONS = {
+  es: {
+    pageTitle: "atCreators — Polilla Doméstica Creative Studios",
+    navMain: "Navegación principal",
+    langSwitcher: "Selector de idioma",
+    navHub: "Hub",
+    navPartners: "Partners",
+    navBuilder: "Builder",
+    hubEyebrow: "Comunidad de creadores sin fronteras",
+    hubTitle: "Hub",
+    studioName: "Polilla Doméstica Creative Studios",
+    hubIntro: "Conectamos creadores de todo el mundo para colaborar, crear proyectos y compartir ideas.",
+    explorePartners: "Conoce a nuestros Partners",
+    joinPartners: "Cómo sumarse",
+    hubToc: "Apartados del Hub",
+    tocWhatIs: "1. Qué es atCreators",
+    tocPartnerMeaning: "2. Qué significa ser un @Partner",
+    tocTeam: "3. Sobre el equipo",
+    tocHowToJoin: "4. Cómo ser @Partner",
+    tocSocial: "5. Redes sociales",
+    tocContact: "6. Contacto directo",
+    whatIsTitle: "1. Qué es atCreators",
+    whatIsParagraphs: [
+      "¡Te damos la bienvenida, partner! Somos Polilla Doméstica Creative Studios y llevamos dos años trabajando en este proyecto. ¿Te interesa atCreators?",
+      "Somos atCreators, una comunidad sin fronteras. Buscamos trabajar con creadores de todo el mundo, sin importar su región, género o cantidad de seguidores o visitas. Nos enfocamos en encontrar personas con quienes colaborar cada día, proponer proyectos y organizar eventos sociales. No prometemos un «aumento de visitas» solo por unirte: no somos una agencia de streaming, y desde luego no mentimos.",
+      "El futuro no parece brillante para nosotros ahora mismo. El algoritmo juega en nuestra contra, las plataformas se vuelven más hostiles y la saturación del mercado frena el talento independiente. Pero podemos cambiar eso.",
+      "No pretendemos encajar en el sistema actual; buscamos construir un espacio alternativo donde pongamos nuestras propias reglas. Hoy somos un eslabón en la cadena, pero mañana seremos el puente que permita a miles de creadores, desarrolladores, músicos y artistas avanzar sin miedo y con total libertad."
+    ],
+    partnerMeaningTitle: "2. Qué significa ser un @Partner",
+    partnerMeaningParagraphs: [
+      "Si eres creador y te gustaría sumarte al equipo, puedes postularte hoy mismo. Aún no hay restricciones: ¿edad, género, país? Puedes unirte.",
+      "El Programa de Partners está pensado para quienes quieren ser parte integral del proyecto; no todo el mundo clasifica. El programa te permite aparecer en nuestro sitio web, participar en nuestros eventos y socializar con otros integrantes del programa."
+    ],
+    teamTitle: "3. Sobre el equipo",
+    teamParagraphs: [
+      "Somos Polilla Doméstica Creative Studios, un pequeño equipo de Uruguay donde desarrollamos todo tipo de cosas. No tenemos límites cerrados: si queremos, hacemos videojuegos, pero también hacemos casi cualquier otra cosa.",
+      "El equipo está liderado actualmente por Mathias Nicolás (ItsMatthias), nuestro desarrollador principal y fuente de creatividad."
+    ],
+    howToJoinTitle: "4. Cómo ser @Partner",
+    howToJoinParagraphs: [
+      "Puedes enviarnos un correo electrónico rápidamente: solo tienes que rellenar los campos del enlace mailto."
+    ],
+    applyBtn: "Enviar solicitud por correo (pdcstudios.team@gmail.com)",
+    mailDraft: {
+      subject: "Postulación Partner Program — atCreators",
+      body: [
+        "Hola equipo de Polilla Doméstica Creative Studios,",
+        "",
+        "Quiero postularme para ser @Partner en atCreators.",
+        "",
+        "Handle (@usuario):",
+        "Nombre:",
+        "Categoría o actividad:",
+        "Enlaces y presentación:"
+      ].join("\n")
+    },
+    socialTitle: "5. Redes sociales",
+    contactTitle: "6. Contacto directo",
+    contactLabel: "Correo oficial:",
+    partnersTitle: "Partners",
+    partnersSubtitle: "Directorio de creadores afiliados",
+    viewPartnerSite: "Ver sitio",
+    footerBrand: "atCreators — Polilla Doméstica Creative Studios",
+    missingContext: MISSING_CONTEXT_MESSAGE
+  },
+  en: {
+    pageTitle: "atCreators — Polilla Doméstica Creative Studios",
+    navMain: "Main navigation",
+    langSwitcher: "Language switcher",
+    navHub: "Hub",
+    navPartners: "Partners",
+    navBuilder: "Builder",
+    hubEyebrow: "A borderless creator community",
+    hubTitle: "Hub",
+    studioName: "Polilla Doméstica Creative Studios",
+    hubIntro: "We connect creators around the world to collaborate, build projects, and share ideas.",
+    explorePartners: "Meet our Partners",
+    joinPartners: "How to join",
+    hubToc: "Hub sections",
+    tocWhatIs: "1. What is atCreators",
+    tocPartnerMeaning: "2. What does it mean to be an @Partner",
+    tocTeam: "3. About the team",
+    tocHowToJoin: "4. How to join as @Partner",
+    tocSocial: "5. Social media",
+    tocContact: "6. Direct contact",
+    whatIsTitle: "1. What is atCreators",
+    whatIsParagraphs: [
+      "Welcome, partner! We're Polilla Doméstica Creative Studios, and we've been working on this project for the past two years. So, are you interested in atCreators?",
+      "Well. We're atCreators, a borderless community. We plan to work with creators from all over the world, regardless of region, gender, or even the number of followers or views. We focus on finding people to work with every day, proposing projects, and hosting social events. We don't promise an \"increase in views\" just for joining us-we're not a streaming agency, and we're certainly not liars.",
+      "The future doesn't look bright for us right now. The algorithm is working against us, platforms are becoming more hostile, and market saturation is stifling independent talent. But we can change that.",
+      "We don't intend to fit into the current system; we intend to build an alternative space where we set the rules. Today we're a link in the chain, but tomorrow we'll be the bridge that allows thousands of creators, developers, musicians, and artists to move forward without fear and with complete freedom."
+    ],
+    partnerMeaningTitle: "2. What does it mean to be an @Partner",
+    partnerMeaningParagraphs: [
+      "If you're a creator and would like to join the team, you can sign up today. There are no restrictions yet age, gender, country? You're welcome to join.",
+      "The Partner Program is for those who want to be an integral part of the project; not everyone qualifies. The program allows you to be featured on our website, participate in our events, and socialize with other members of the program."
+    ],
+    teamTitle: "3. About the team",
+    teamParagraphs: [
+      "We are Polilla Doméstica Creative Studios, a small team from Uruguay where we develop all sorts of things. We don't have any clear limits-if we want to, we make games, but we also do just about anything else.",
+      "The team is currently led by Mathias Nicolás (ItsMatthias), our lead developer and source of creativity."
+    ],
+    howToJoinTitle: "4. How to join as @Partner",
+    howToJoinParagraphs: [
+      "You can quickly send us an email — just fill in the fields in the mailto link."
+    ],
+    applyBtn: "Send application via email (pdcstudios.team@gmail.com)",
+    mailDraft: {
+      subject: "Partner Program Application — atCreators",
+      body: [
+        "Hi Polilla Doméstica Creative Studios team,",
+        "",
+        "I would like to apply to become an @Partner in atCreators.",
+        "",
+        "Handle (@username):",
+        "Name:",
+        "Category or activity:",
+        "Links and introduction:"
+      ].join("\n")
+    },
+    socialTitle: "5. Social media",
+    contactTitle: "6. Direct contact",
+    contactLabel: "Official email:",
+    partnersTitle: "Partners",
+    partnersSubtitle: "Affiliated creators directory",
+    viewPartnerSite: "View site",
+    footerBrand: "atCreators — Polilla Doméstica Creative Studios",
+    missingContext: MISSING_CONTEXT_MESSAGE
+  }
+};
+
+let currentLang = getInitialLanguage();
+
+const viewHub = document.getElementById("view-hub");
+const viewPartners = document.getElementById("view-partners");
+const partnersListEl = document.getElementById("partners-list");
+const navLinks = document.querySelectorAll(".main-nav .nav-link");
+const langButtons = document.querySelectorAll(".lang-btn");
+
+function getInitialLanguage() {
+  const saved = localStorage.getItem(STORAGE_LANG_KEY);
+  if (saved === "es" || saved === "en") return saved;
+  return navigator.language && navigator.language.toLowerCase().startsWith("en") ? "en" : "es";
+}
+
+function buildMailtoUrl(email, subject, body) {
+  const params = new URLSearchParams({ subject, body });
+  const query = params.toString().replace(/\+/g, "%20");
+  return `mailto:${email}?${query}`;
+}
+
+function updateMailtoDraft(dict) {
+  const mailtoLink = document.getElementById("mailto-apply-link");
+  if (!mailtoLink || !dict.mailDraft) return;
+  mailtoLink.href = buildMailtoUrl(
+    CONTACT_EMAIL,
+    dict.mailDraft.subject,
+    dict.mailDraft.body
+  );
+}
+
+function renderParagraphs(containerId, paragraphs) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = "";
+  paragraphs.forEach((text) => {
+    const p = document.createElement("p");
+    p.textContent = text;
+    container.appendChild(p);
+  });
+}
+
+function applyLanguage(lang) {
+  currentLang = lang === "en" ? "en" : "es";
+  localStorage.setItem(STORAGE_LANG_KEY, currentLang);
+  document.documentElement.lang = currentLang;
+
+  const dict = TRANSLATIONS[currentLang];
+  document.title = dict.pageTitle;
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n;
+    if (typeof dict[key] === "string") {
+      el.textContent = dict[key];
+    }
+  });
+
+  document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+    const key = el.dataset.i18nAriaLabel;
+    if (typeof dict[key] === "string") {
+      el.setAttribute("aria-label", dict[key]);
+    }
+  });
+
+  renderParagraphs("what-is-body", dict.whatIsParagraphs);
+  renderParagraphs("partner-meaning-body", dict.partnerMeaningParagraphs);
+  renderParagraphs("team-body", dict.teamParagraphs);
+  renderParagraphs("how-to-join-body", dict.howToJoinParagraphs);
+  updateMailtoDraft(dict);
+
+  langButtons.forEach((btn) => {
+    const isActive = btn.dataset.lang === currentLang;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-pressed", String(isActive));
+  });
+
+  if (viewPartners.classList.contains("active")) {
+    renderPartnersDirectory();
+  }
+}
+
+function setActiveNav(routeName) {
+  navLinks.forEach((link) => {
+    const isMatch = link.dataset.route === routeName;
+    link.classList.toggle("active", isMatch);
+  });
+}
+
+function showView(activeView) {
+  [viewHub, viewPartners].forEach((el) => {
+    el.classList.toggle("active", el === activeView);
+  });
+}
+
+function renderPartnersDirectory() {
+  const dict = TRANSLATIONS[currentLang];
+  const partnersData = Array.isArray(window.PARTNERS_DATA) ? window.PARTNERS_DATA : [];
+  partnersListEl.innerHTML = "";
+
+  if (partnersData.length === 0) {
+    const emptyBox = document.createElement("div");
+    emptyBox.className = "hub-card";
+
+    const msg = document.createElement("p");
+    msg.className = "missing-context";
+    msg.textContent = MISSING_CONTEXT_MESSAGE;
+
+    emptyBox.appendChild(msg);
+    partnersListEl.appendChild(emptyBox);
+    return;
+  }
+
+  partnersData.forEach((partner) => {
+    const card = document.createElement("article");
+    card.className = "partner-card";
+    card.setAttribute("role", "listitem");
+
+    const cardLink = document.createElement("a");
+    cardLink.className = "partner-card-link";
+    cardLink.href = partner.url || `./partners/${encodeURIComponent(partner.slug)}/index.html`;
+
+    const avatarBox = document.createElement("div");
+    avatarBox.className = "partner-avatar-box";
+    if (partner.avatar) {
+      const img = document.createElement("img");
+      img.src = partner.avatar;
+      img.alt = partner.handle || partner.slug || "Partner";
+      img.loading = "lazy";
+      avatarBox.appendChild(img);
+    } else {
+      avatarBox.textContent = "@";
+    }
+
+    const infoBox = document.createElement("div");
+    infoBox.className = "partner-info";
+
+    if (partner.banner) {
+      const bannerBg = document.createElement("div");
+      bannerBg.className = "partner-banner-bg";
+      bannerBg.style.backgroundImage = `url("${partner.banner}")`;
+      infoBox.appendChild(bannerBg);
+    }
+
+    const handleEl = document.createElement("div");
+    handleEl.className = "partner-handle";
+    handleEl.textContent = partner.handle || `@${partner.slug}`;
+    infoBox.appendChild(handleEl);
+
+    const nameEl = document.createElement("div");
+    nameEl.className = "partner-name";
+    if (partner.name) {
+      nameEl.textContent = partner.name;
+    }
+    infoBox.appendChild(nameEl);
+
+    const categoryEl = document.createElement("div");
+    categoryEl.className = "partner-category";
+    if (partner.category) {
+      categoryEl.textContent = partner.category;
+    }
+    infoBox.appendChild(categoryEl);
+
+    const actionBox = document.createElement("div");
+    actionBox.className = "partner-action";
+
+    const actionLabel = document.createElement("span");
+    actionLabel.className = "partner-link";
+    actionLabel.textContent = dict.viewPartnerSite;
+    actionBox.appendChild(actionLabel);
+
+    const actionArrow = document.createElement("span");
+    actionArrow.className = "partner-action-arrow";
+    actionArrow.setAttribute("aria-hidden", "true");
+    actionArrow.textContent = "↗";
+    actionBox.appendChild(actionArrow);
+
+    cardLink.appendChild(avatarBox);
+    cardLink.appendChild(infoBox);
+    cardLink.appendChild(actionBox);
+    card.appendChild(cardLink);
+    partnersListEl.appendChild(card);
+  });
+}
+
+function resolveRoute() {
+  const rawHash = window.location.hash || "#/hub";
+  const cleanPath = rawHash.replace(/^#/, "");
+
+  if (cleanPath === "/partners") {
+    setActiveNav("/partners");
+    renderPartnersDirectory();
+    showView(viewPartners);
+    return;
+  }
+
+  setActiveNav("/hub");
+  showView(viewHub);
+}
+
+langButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    applyLanguage(btn.dataset.lang);
+  });
+});
+
+window.addEventListener("hashchange", resolveRoute);
+window.addEventListener("DOMContentLoaded", () => {
+  applyLanguage(currentLang);
+  resolveRoute();
+});

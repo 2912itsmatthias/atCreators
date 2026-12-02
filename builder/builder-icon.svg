@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <mask id="center-hole">
+    <rect width="64" height="64" fill="#fff" />
+    <circle cx="32" cy="32" r="8" fill="#000" />
+  </mask>
+  <g fill="#FFD43B" mask="url(#center-hole)">
+    <circle cx="32" cy="32" r="20" />
+    <rect x="26" y="2" width="12" height="18" rx="2" />
+    <rect x="26" y="2" width="12" height="18" rx="2" transform="rotate(45 32 32)" />
+    <rect x="26" y="2" width="12" height="18" rx="2" transform="rotate(90 32 32)" />
+    <rect x="26" y="2" width="12" height="18" rx="2" transform="rotate(135 32 32)" />
+    <rect x="26" y="2" width="12" height="18" rx="2" transform="rotate(180 32 32)" />
+    <rect x="26" y="2" width="12" height="18" rx="2" transform="rotate(225 32 32)" />
+    <rect x="26" y="2" width="12" height="18" rx="2" transform="rotate(270 32 32)" />
+    <rect x="26" y="2" width="12" height="18" rx="2" transform="rotate(315 32 32)" />
+  </g>
+  <path
+    d="M15 13h34v11H36v28h-9V24H15z"
+    fill="#171a21"
+    stroke="#FFD43B"
+    stroke-linejoin="round"
+    stroke-width="2"
+    transform="rotate(-35 32 32)"
+  />
+</svg>

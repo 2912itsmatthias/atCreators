@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>atCreators — Partner Page Builder</title>
+  <meta name="theme-color" content="#171a21" />
+  <link rel="icon" type="image/svg+xml" href="builder-icon.svg" />
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1e232d;
+      --text: #eef1f6;
+      --muted: #a6b0c3;
+      --border: #2b3240;
+      --accent: #7aa2f7;
+      --accent-text: #0b101b;
+      --danger: #f7768e;
+      --radius: 10px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .builder-topbar {
+      height: 58px;
+      padding: 0 1rem;
+      background: rgba(23, 26, 33, 0.96);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      z-index: 2;
+    }
+
+    .builder-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+    }
+
+    .builder-title a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      line-height: 1;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .builder-brand-icon {
+      width: 24px;
+      height: 24px;
+      flex: none;
+    }
+
+    .badge-beta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      line-height: 1;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    .builder-badge-icon {
+      width: 16px;
+      height: 16px;
+      flex: none;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .lang-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.35rem 0.5rem;
+    }
+
+    .lang-switch button.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    button,
+    .file-btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.45rem 0.8rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    button:hover,
+    .file-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    button:focus-visible,
+    .file-btn:focus-within,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      filter: brightness(1.06);
+    }
+
+    button.danger {
+      color: var(--danger);
+    }
+
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(360px, 430px) minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .mobile-builder-notice {
+      display: none;
+    }
+
+    .editor-pane {
+      background: linear-gradient(180deg, var(--surface), #14171d);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      scrollbar-gutter: stable;
+    }
+
+    .preview-pane {
+      background: radial-gradient(ellipse at 50% 20%, #11141b, #090b0e 72%);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .preview-bar {
+      height: 40px;
+      padding: 0 1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .preview-bar span:first-child {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .preview-note {
+      flex: 1;
+      min-width: 0;
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-align: center;
+    }
+
+    #preview-path {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.75rem;
+    }
+
+    .preview-frame-wrap {
+      flex: 1;
+      padding: 1rem 1.2rem 1.2rem;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #preview-frame {
+      width: 100%;
+      height: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #0f1115;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    }
+
+    .panel-box {
+      background: linear-gradient(145deg, #11141a, var(--bg));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      transition: border-color 150ms ease;
+    }
+
+    .panel-box:focus-within {
+      border-color: rgba(122, 162, 247, 0.62);
+    }
+
+    .panel-box h2 {
+      margin: 0 0 0.75rem;
+      font-size: 0.95rem;
+      color: var(--accent);
+      letter-spacing: 0.01em;
+    }
+
+    .field {
+      margin-bottom: 0.75rem;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 0.45rem 0.6rem;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+    }
+
+    input[type="file"]::file-selector-button {
+      margin-right: 0.5rem;
+      padding: 0.35rem 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .upload-status {
+      display: block;
+      min-height: 1.1em;
+      margin-top: 0.25rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .upload-label {
+      display: block;
+      margin: 0.35rem 0 0.25rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .upload-note {
+      margin: 0.35rem 0 0.75rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .upload-status.error {
+      color: var(--danger);
+    }
+
+    .upload-status.success {
+      color: #9ece6a;
+    }
+
+    .image-framing-controls {
+      display: grid;
+      gap: 0.45rem;
+      margin: 0.45rem 0;
+      padding: 0.55rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .image-framing-controls label {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 0.25rem 0.5rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .image-framing-controls select,
+    .image-framing-controls input[type="range"] {
+      grid-column: 1 / -1;
+      width: 100%;
+    }
+
+    .image-framing-controls input[type="range"] {
+      accent-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: 2px solid rgba(122, 162, 247, 0.45);
+      outline-offset: 2px;
+      border-color: var(--accent);
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+    }
+
+    .color-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.35rem 0.55rem;
+      font-size: 0.8rem;
+    }
+
+    input[type="color"] {
+      width: 28px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .add-blocks-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .blocks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .block-card {
+      background: linear-gradient(145deg, var(--surface), #191d25);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem;
+      transition: border-color 150ms ease;
+    }
+
+    .block-card:focus-within {
+      border-color: rgba(122, 162, 247, 0.62);
+    }
+
+    .block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.55rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .block-actions {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .block-actions button {
+      padding: 0.2rem 0.45rem;
+      font-size: 0.78rem;
+    }
+
+    .link-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      margin-bottom: 0.4rem;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        height: auto;
+        overflow: auto;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-pane {
+        min-height: 75vh;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .builder-topbar {
+        height: auto;
+        min-height: 58px;
+        flex-wrap: wrap;
+        padding: 0.65rem 0.85rem;
+      }
+
+      .builder-title,
+      .topbar-actions {
+        width: 100%;
+      }
+
+      .topbar-actions {
+        justify-content: flex-start;
+      }
+
+      .preview-bar {
+        height: auto;
+        min-height: 40px;
+        flex-wrap: wrap;
+        gap: 0.25rem 0.75rem;
+        padding: 0.55rem 0.85rem;
+      }
+
+      .preview-frame-wrap {
+        min-height: 65vh;
+        padding: 0.75rem;
+      }
+    }
+
+    @media (max-width: 760px), (pointer: coarse) {
+      body {
+        display: grid;
+        place-items: center;
+        height: auto;
+        min-height: 100vh;
+        overflow: auto;
+        padding: 1rem;
+      }
+
+      .builder-topbar,
+      .workspace {
+        display: none;
+      }
+
+      .mobile-builder-notice {
+        display: block;
+        width: min(100%, 520px);
+        padding: 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: linear-gradient(145deg, var(--surface), #191d25);
+        text-align: center;
+      }
+
+      .mobile-builder-notice h1 {
+        margin: 0 0 0.75rem;
+        font-size: 1.35rem;
+      }
+
+      .mobile-builder-notice p {
+        margin: 0 0 1.25rem;
+        color: var(--muted);
+      }
+
+      .mobile-builder-notice a {
+        display: inline-flex;
+        justify-content: center;
+        padding: 0.6rem 1rem;
+        border-radius: 7px;
+        background: var(--accent);
+        color: var(--accent-text);
+        font-weight: 650;
+        text-decoration: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="builder-topbar">
+    <div class="builder-title">
+      <a href="../atcreators/index.html#/hub">
+        <img class="builder-brand-icon" src="../atcreators/favicon.svg" alt="" />
+        <span>atCreators</span>
+      </a>
+      <span class="badge-beta">
+        <img class="builder-badge-icon" src="builder-icon.svg" alt="" />
+        <span data-i18n="builderBadge">Partner Page Builder</span>
+      </span>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="lang-switch" role="group" aria-label="Selector de idioma" data-i18n-aria-label="languageSelector">
+        <button type="button" data-builder-lang="es" aria-pressed="false">ES</button>
+        <button type="button" data-builder-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <label class="file-btn" title="Cargar un proyecto .json guardado" data-i18n-title="loadProjectTitle">
+        <span data-i18n="loadProject">Cargar .json</span>
+        <input id="import-json" type="file" accept=".json,application/json" hidden />
+      </label>
+      <button type="button" id="export-json" data-i18n="saveProject">Guardar .json</button>
+      <button type="button" id="export-html" class="primary" data-i18n="downloadHtml">Descargar index.html</button>
+    </div>
+  </header>
+
+  <main class="mobile-builder-notice">
+    <h1>Partner Page Builder</h1>
+    <p data-i18n="mobileNoticeText">El builder solo está disponible en computadoras.</p>
+    <a href="../atcreators/index.html#/hub" data-i18n="mobileBackToHub">Volver a atCreators</a>
+  </main>
+
+  <div class="workspace">
+    <aside class="editor-pane">
+      <section class="panel-box">
+        <h2 data-i18n="identityTitle">1. Identidad del Partner</h2>
+        <div class="field">
+          <label for="inp-slug" data-i18n="slugLabel">Usuario / Carpeta (ej. example)</label>
+          <input id="inp-slug" type="text" placeholder="example" />
+        </div>
+        <div class="field">
+          <label for="inp-handle" data-i18n="handleLabel">Handle visible (ej. @example)</label>
+          <input id="inp-handle" type="text" placeholder="@example" />
+        </div>
+        <div class="field">
+          <label for="inp-name" data-i18n="nameLabel">Nombre (opcional)</label>
+          <input id="inp-name" type="text" placeholder="Lorem Ipsum" />
+        </div>
+        <div class="field">
+          <label for="inp-category" data-i18n="categoryLabel">Descripción para el directorio (opcional)</label>
+          <input id="inp-category" type="text" placeholder="Lorem ipsum dolor sit amet" />
+        </div>
+        <div class="field">
+          <label for="inp-lang-badge" data-i18n="languageBadgeLabel">Etiqueta de idioma (opcional)</label>
+          <input id="inp-lang-badge" type="text" placeholder="Lorem ipsum" />
+        </div>
+        <div class="field">
+          <label for="inp-avatar" data-i18n="avatarUrlLabel">URL de Avatar (opcional)</label>
+          <input id="inp-avatar" type="url" placeholder="https://example.com/avatar.png" />
+          <label for="inp-avatar-file" data-i18n="avatarUploadLabel">O sube un avatar (PNG, JPG o WebP; ideal 512 × 512, máx. 1024 × 1024 px y 1 MB)</label>
+          <input id="inp-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" />
+          <small id="inp-avatar-status" class="upload-status" aria-live="polite"></small>
+        </div>
+        <div class="field">
+          <label for="inp-banner" data-i18n="bannerUrlLabel">URL de Banner (opcional)</label>
+          <input id="inp-banner" type="url" placeholder="https://example.com/banner.png" />
+          <label for="inp-banner-file" data-i18n="bannerUploadLabel">O sube un banner (PNG, JPG o WebP; ideal 1800 × 350, máx. 2400 × 600 px y 2 MB)</label>
+          <input id="inp-banner-file" type="file" accept="image/png,image/jpeg,image/webp" />
+          <small id="inp-banner-status" class="upload-status" aria-live="polite"></small>
+        </div>
+        <p class="upload-note" data-i18n="uploadNote">Se aceptan archivos originales de hasta 20 MB y se optimizan al cargarlos. El total incrustado no puede superar 6 MB; las URLs externas no cuentan.</p>
+      </section>
+
+      <section class="panel-box">
+        <h2 data-i18n="designTitle">2. Colores y Tipografía (Zona del creador)</h2>
+        <div class="field">
+          <label for="inp-font" data-i18n="fontLabel">Tipografía</label>
+          <select id="inp-font">
+            <option value="system-ui, -apple-system, sans-serif" data-i18n="fontSans">Sans-serif (Moderna)</option>
+            <option value="Georgia, 'Times New Roman', serif" data-i18n="fontSerif">Serif (Editorial)</option>
+            <option value="ui-monospace, SFMono-Regular, Consolas, monospace" data-i18n="fontMono">Monospace (Técnica)</option>
+          </select>
+        </div>
+
+        <div class="color-grid">
+          <label class="color-item">
+            <span data-i18n="colorBackground">Fondo</span>
+            <input id="col-bg" type="color" value="#0f1115" />
+          </label>
+          <label class="color-item">
+            <span data-i18n="colorCards">Tarjetas</span>
+            <input id="col-card" type="color" value="#171a21" />
+          </label>
+          <label class="color-item">
+            <span data-i18n="colorText">Texto</span>
+            <input id="col-text" type="color" value="#eef1f6" />
+          </label>
+          <label class="color-item">
+            <span data-i18n="colorSecondary">Secundario</span>
+            <input id="col-muted" type="color" value="#a6b0c3" />
+          </label>
+          <label class="color-item">
+            <span data-i18n="colorAccent">Acento</span>
+            <input id="col-accent" type="color" value="#7aa2f7" />
+          </label>
+          <label class="color-item">
+            <span data-i18n="colorBorders">Bordes</span>
+            <input id="col-border" type="color" value="#2b3240" />
+          </label>
+        </div>
+      </section>
+
+      <section class="panel-box">
+        <h2 data-i18n="blocksTitle">3. Bloques de contenido</h2>
+        <div class="add-blocks-bar">
+          <button type="button" data-add-block="heading" data-i18n="addHeading">+ Título</button>
+          <button type="button" data-add-block="paragraph" data-i18n="addParagraph">+ Párrafo</button>
+          <button type="button" data-add-block="link" data-i18n="addLink">+ Botón / Enlace</button>
+          <button type="button" data-add-block="image" data-i18n="addImage">+ Imagen</button>
+        </div>
+        <div id="blocks-container" class="blocks-list"></div>
+      </section>
+    </aside>
+
+    <section class="preview-pane">
+      <div class="preview-bar">
+        <span data-i18n="previewTitle">Vista Previa</span>
+        <span class="preview-note" data-i18n="previewLinksNote">Los enlaces están inactivos en esta vista; funcionarán en el HTML exportado.</span>
+        <span id="preview-path">atcreators/partners/usuario/index.html</span>
+      </div>
+      <div class="preview-frame-wrap">
+        <iframe id="preview-frame" title="Vista previa de la página del Partner" data-i18n-title="previewFrameTitle"></iframe>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const BUILDER_TRANSLATIONS = {
+      es: {
+        documentTitle: "atCreators — Partner Page Builder",
+        languageSelector: "Selector de idioma",
+        builderBadge: "Partner Page Builder",
+        mobileNoticeText: "El builder solo está disponible en computadoras.",
+        mobileBackToHub: "Volver a atCreators",
+        loadProjectTitle: "Cargar un proyecto .json guardado",
+        loadProject: "Cargar .json",
+        saveProject: "Guardar .json",
+        downloadHtml: "Descargar index.html",
+        identityTitle: "1. Identidad del Partner",
+        slugLabel: "Usuario / Carpeta (ej. example)",
+        handleLabel: "Handle visible (ej. @example)",
+        nameLabel: "Nombre (opcional)",
+        categoryLabel: "Descripción para el directorio (opcional)",
+        languageBadgeLabel: "Etiqueta de idioma (opcional)",
+        avatarUrlLabel: "URL de Avatar (opcional)",
+        avatarUploadLabel: "O sube un avatar (PNG, JPG o WebP; ideal 512 × 512, máx. 1024 × 1024 px y 1 MB)",
+        bannerUrlLabel: "URL de Banner (opcional)",
+        bannerUploadLabel: "O sube un banner (PNG, JPG o WebP; ideal 1800 × 350, máx. 2400 × 600 px y 2 MB)",
+        uploadNote: "Se aceptan archivos originales de hasta 20 MB y se optimizan al cargarlos. El total incrustado no puede superar 6 MB; las URLs externas no cuentan.",
+        designTitle: "2. Colores y Tipografía (Zona del creador)",
+        fontLabel: "Tipografía",
+        fontSans: "Sans-serif (Moderna)",
+        fontSerif: "Serif (Editorial)",
+        fontMono: "Monospace (Técnica)",
+        colorBackground: "Fondo",
+        colorCards: "Tarjetas",
+        colorText: "Texto",
+        colorSecondary: "Secundario",
+        colorAccent: "Acento",
+        colorBorders: "Bordes",
+        blocksTitle: "3. Bloques de contenido",
+        addHeading: "+ Título",
+        addParagraph: "+ Párrafo",
+        addLink: "+ Botón / Enlace",
+        addImage: "+ Imagen",
+        previewTitle: "Vista Previa",
+        previewFrameTitle: "Vista previa de la página del Partner",
+        previewLinksNote: "Los enlaces están inactivos en esta vista; funcionarán en el HTML exportado.",
+        previewLinksDisabled: "Enlace inactivo en la vista previa; funcionará en el HTML exportado.",
+        blockHeading: "Título",
+        blockParagraph: "Párrafo",
+        blockLink: "Botón / Enlace",
+        blockImage: "Imagen",
+        blockGeneric: "Bloque",
+        moveBlockUp: "Mover bloque hacia arriba",
+        moveBlockDown: "Mover bloque hacia abajo",
+        deleteBlock: "Eliminar bloque",
+        headingPlaceholder: "Lorem ipsum",
+        paragraphPlaceholder: "Lorem ipsum dolor sit amet...",
+        linkLabelPlaceholder: "Example link",
+        linkMetaPlaceholder: "Example",
+        urlPlaceholder: "https://...",
+        imageUrlPlaceholder: "URL de la imagen (https://...)",
+        imageUploadAria: "Subir imagen del bloque (PNG, JPG o WebP)",
+        imageUploadLabel: "O sube una imagen (PNG, JPG o WebP; máx. 1920 × 1920 px y 2 MB)",
+        framingGroup: "Ajuste del encuadre de la imagen",
+        imageFit: "Ajuste de la imagen",
+        fitLabel: "Ajuste",
+        fitCover: "Recortar para llenar",
+        fitContain: "Mostrar imagen completa",
+        focusHorizontal: "Foco horizontal",
+        focusVertical: "Foco vertical",
+        imageAltPlaceholder: "Descripción / Pie de foto (opcional)",
+        avatar: "avatar",
+        banner: "banner",
+        image: "imagen",
+        fileTypeError: "Formato no admitido. Elige una imagen PNG, JPG o WebP.",
+        sourceFileSizeError: "El archivo supera el límite de carga de 20 MB.",
+        unsupportedBrowserError: "Este navegador no admite la optimización de imágenes. Prueba con uno actualizado.",
+        openImageError: "No se pudo abrir la imagen. Verifica que el archivo no esté dañado.",
+        tooManyPixelsError: "La imagen tiene demasiados píxeles para procesarla.",
+        prepareImageError: "No se pudo preparar la imagen en este navegador.",
+        encodeImageError: "No se pudo codificar la imagen.",
+        readImageError: "No se pudo leer el archivo de imagen.",
+        invalidImageResultError: "El archivo de imagen produjo un resultado no válido.",
+        validatingImage: "Validando y optimizando imagen...",
+        fieldImageSizeError: "La imagen de {field} debe pesar como máximo {size} después de optimizarla.",
+        totalImageSizeError: "Las imágenes incrustadas no pueden superar {size} en total.",
+        imageReady: "Imagen lista: {width} × {height} px, {size}{resized}.",
+        resized: " (redimensionada)",
+        processImageError: "No se pudo procesar la imagen.",
+        externalUrlStatus: "Se usará la URL externa.",
+        embeddedImageStatus: "Imagen incrustada en este proyecto.",
+        jsonInvalidError: "El archivo JSON no es válido."
+      },
+      en: {
+        documentTitle: "atCreators — Partner Page Builder",
+        languageSelector: "Language selector",
+        builderBadge: "Partner Page Builder",
+        mobileNoticeText: "The builder is only available on desktop.",
+        mobileBackToHub: "Back to atCreators",
+        loadProjectTitle: "Load a saved .json project",
+        loadProject: "Load .json",
+        saveProject: "Save .json",
+        downloadHtml: "Download index.html",
+        identityTitle: "1. Partner identity",
+        slugLabel: "Username / Folder (e.g. example)",
+        handleLabel: "Visible handle (e.g. @example)",
+        nameLabel: "Name (optional)",
+        categoryLabel: "Directory description (optional)",
+        languageBadgeLabel: "Language badge (optional)",
+        avatarUrlLabel: "Avatar URL (optional)",
+        avatarUploadLabel: "Or upload an avatar (PNG, JPG, or WebP; ideal 512 × 512, max. 1024 × 1024 px and 1 MB)",
+        bannerUrlLabel: "Banner URL (optional)",
+        bannerUploadLabel: "Or upload a banner (PNG, JPG, or WebP; ideal 1800 × 350, max. 2400 × 600 px and 2 MB)",
+        uploadNote: "Original files up to 20 MB are accepted and optimized on upload. Embedded images must total no more than 6 MB; external URLs do not count.",
+        designTitle: "2. Colors and typography (Creator area)",
+        fontLabel: "Typography",
+        fontSans: "Sans-serif (Modern)",
+        fontSerif: "Serif (Editorial)",
+        fontMono: "Monospace (Technical)",
+        colorBackground: "Background",
+        colorCards: "Cards",
+        colorText: "Text",
+        colorSecondary: "Secondary",
+        colorAccent: "Accent",
+        colorBorders: "Borders",
+        blocksTitle: "3. Content blocks",
+        addHeading: "+ Heading",
+        addParagraph: "+ Paragraph",
+        addLink: "+ Button / Link",
+        addImage: "+ Image",
+        previewTitle: "Preview",
+        previewFrameTitle: "Partner page preview",
+        previewLinksNote: "Links are disabled in this preview; they will work in the exported HTML.",
+        previewLinksDisabled: "Link disabled in preview; it will work in the exported HTML.",
+        blockHeading: "Heading",
+        blockParagraph: "Paragraph",
+        blockLink: "Button / Link",
+        blockImage: "Image",
+        blockGeneric: "Block",
+        moveBlockUp: "Move block up",
+        moveBlockDown: "Move block down",
+        deleteBlock: "Delete block",
+        headingPlaceholder: "Lorem ipsum",
+        paragraphPlaceholder: "Lorem ipsum dolor sit amet...",
+        linkLabelPlaceholder: "Example link",
+        linkMetaPlaceholder: "Example",
+        urlPlaceholder: "https://...",
+        imageUrlPlaceholder: "Image URL (https://...)",
+        imageUploadAria: "Upload block image (PNG, JPG, or WebP)",
+        imageUploadLabel: "Or upload an image (PNG, JPG, or WebP; max. 1920 × 1920 px and 2 MB)",
+        framingGroup: "Image framing controls",
+        imageFit: "Image fit",
+        fitLabel: "Fit",
+        fitCover: "Crop to fill",
+        fitContain: "Show full image",
+        focusHorizontal: "Horizontal focus",
+        focusVertical: "Vertical focus",
+        imageAltPlaceholder: "Description / Caption (optional)",
+        avatar: "avatar",
+        banner: "banner",
+        image: "image",
+        fileTypeError: "Unsupported format. Choose a PNG, JPG, or WebP image.",
+        sourceFileSizeError: "The file exceeds the 20 MB upload limit.",
+        unsupportedBrowserError: "This browser does not support image optimization. Try an up-to-date browser.",
+        openImageError: "Could not open the image. Check that the file is not damaged.",
+        tooManyPixelsError: "The image has too many pixels to process.",
+        prepareImageError: "Could not prepare the image in this browser.",
+        encodeImageError: "Could not encode the image.",
+        readImageError: "Could not read the image file.",
+        invalidImageResultError: "The image file produced an invalid result.",
+        validatingImage: "Validating and optimizing image...",
+        fieldImageSizeError: "The {field} image must be no larger than {size} after optimization.",
+        totalImageSizeError: "Embedded images cannot exceed {size} in total.",
+        imageReady: "Image ready: {width} × {height} px, {size}{resized}.",
+        resized: " (resized)",
+        processImageError: "Could not process the image.",
+        externalUrlStatus: "The external URL will be used.",
+        embeddedImageStatus: "Image embedded in this project.",
+        jsonInvalidError: "The JSON file is invalid."
+      }
+    };
+    const BUILDER_LANG_KEY = "atcreators_lang";
+    let builderLang = (() => {
+      const saved = localStorage.getItem(BUILDER_LANG_KEY);
+      if (saved === "es" || saved === "en") return saved;
+      return navigator.language?.toLowerCase().startsWith("en") ? "en" : "es";
+    })();
+
+    function tr(key, values = {}) {
+      let text = BUILDER_TRANSLATIONS[builderLang][key] || BUILDER_TRANSLATIONS.es[key] || key;
+      Object.entries(values).forEach(([name, value]) => {
+        text = text.replaceAll(`{${name}}`, String(value));
+      });
+      return text;
+    }
+
+    function applyBuilderLanguage(lang, persist = false) {
+      builderLang = lang === "en" ? "en" : "es";
+      if (persist) localStorage.setItem(BUILDER_LANG_KEY, builderLang);
+      document.documentElement.lang = builderLang;
+      document.title = tr("documentTitle");
+
+      document.querySelectorAll("[data-i18n]").forEach((element) => {
+        element.textContent = tr(element.dataset.i18n);
+      });
+      document.querySelectorAll("[data-i18n-title]").forEach((element) => {
+        element.title = tr(element.dataset.i18nTitle);
+      });
+      document.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
+        element.setAttribute("aria-label", tr(element.dataset.i18nAriaLabel));
+      });
+
+      document.querySelectorAll("[data-builder-lang]").forEach((button) => {
+        const active = button.dataset.builderLang === builderLang;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+
+      syncInputsFromState();
+      renderBlocksEditor();
+      updatePreview();
+    }
+
+    const IMAGE_UPLOAD_RULES = {
+      avatar: { maxBytes: 1 * 1024 * 1024, maxWidth: 1024, maxHeight: 1024 },
+      banner: { maxBytes: 2 * 1024 * 1024, maxWidth: 2400, maxHeight: 600 },
+      block: { maxBytes: 2 * 1024 * 1024, maxWidth: 1920, maxHeight: 1920 }
+    };
+    const MAX_TOTAL_IMAGE_BYTES = 6 * 1024 * 1024;
+    const MAX_SOURCE_IMAGE_BYTES = 20 * 1024 * 1024;
+    const ALLOWED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+
+    const state = {
+      slug: "example",
+      handle: "@example",
+      name: "Lorem Ipsum",
+      category: "Lorem ipsum dolor sit amet",
+      langBadge: "Lorem ipsum",
+      avatar: "",
+      banner: "",
+      font: "system-ui, -apple-system, sans-serif",
+      colors: {
+        bg: "#0f1115",
+        card: "#171a21",
+        text: "#eef1f6",
+        muted: "#a6b0c3",
+        accent: "#7aa2f7",
+        border: "#2b3240"
+      },
+      blocks: [
+        {
+          id: crypto.randomUUID(),
+          type: "paragraph",
+          text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+        },
+        {
+          id: crypto.randomUUID(),
+          type: "link",
+          label: "Example link",
+          meta: "Example",
+          url: "https://example.com"
+        }
+      ]
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function sanitizeUrl(url) {
+      const trimmed = String(url ?? "").trim();
+      if (!trimmed) return "";
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return "";
+    }
+
+    function sanitizeImageSource(source) {
+      const trimmed = String(source ?? "").trim();
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      if (/^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/]+={0,2}$/i.test(trimmed)) return trimmed;
+      return "";
+    }
+
+    function sanitizeImagePosition(value) {
+      if (value === null || value === undefined || value === "") return 50;
+      const position = Number(value);
+      return Number.isFinite(position) ? Math.min(100, Math.max(0, position)) : 50;
+    }
+
+    function embeddedImageBytes(source) {
+      const match = /^data:image\/(?:png|jpeg|webp);base64,([a-z0-9+/]+={0,2})$/i.exec(String(source ?? ""));
+      if (!match) return 0;
+      const base64 = match[1];
+      const padding = base64.endsWith("==") ? 2 : base64.endsWith("=") ? 1 : 0;
+      return Math.floor(base64.length * 3 / 4) - padding;
+    }
+
+    function totalEmbeddedImageBytes() {
+      return embeddedImageBytes(state.avatar)
+        + embeddedImageBytes(state.banner)
+        + state.blocks.reduce((total, block) => total + embeddedImageBytes(block.url), 0);
+    }
+
+    function formatFileSize(bytes) {
+      return bytes >= 1024 * 1024
+        ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+        : bytes < 1024
+          ? `${bytes} B`
+          : `${Math.round(bytes / 1024)} KB`;
+    }
+
+    function setUploadStatus(element, message, status = "") {
+      element.textContent = message;
+      element.classList.toggle("error", status === "error");
+      element.classList.toggle("success", status === "success");
+    }
+
+    async function optimizeImageFile(file, rules) {
+      const imageType = file.type.toLowerCase();
+      if (!ALLOWED_IMAGE_TYPES.has(imageType)) {
+        throw new Error(tr("fileTypeError"));
+      }
+      if (file.size > MAX_SOURCE_IMAGE_BYTES) {
+        throw new Error(tr("sourceFileSizeError"));
+      }
+      if (typeof createImageBitmap !== "function") {
+        throw new Error(tr("unsupportedBrowserError"));
+      }
+
+      let bitmap;
+      try {
+        bitmap = await createImageBitmap(file);
+      } catch {
+        throw new Error(tr("openImageError"));
+      }
+      let canvas;
+      try {
+        if (bitmap.width * bitmap.height > 40000000) {
+          throw new Error(tr("tooManyPixelsError"));
+        }
+
+        const scale = Math.min(1, rules.maxWidth / bitmap.width, rules.maxHeight / bitmap.height);
+        const width = Math.max(1, Math.round(bitmap.width * scale));
+        const height = Math.max(1, Math.round(bitmap.height * scale));
+        canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error(tr("prepareImageError"));
+        context.drawImage(bitmap, 0, 0, width, height);
+
+        const blob = await new Promise((resolve, reject) => {
+          canvas.toBlob(
+            (result) => result ? resolve(result) : reject(new Error(tr("encodeImageError"))),
+            imageType,
+            imageType === "image/png" ? undefined : 0.85
+          );
+        });
+
+        return { blob, width, height, resized: scale < 1 };
+      } finally {
+        bitmap.close();
+        if (canvas) {
+          canvas.width = 0;
+          canvas.height = 0;
+        }
+      }
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error(tr("readImageError")));
+        reader.onload = () => {
+          if (typeof reader.result === "string") resolve(reader.result);
+          else reject(new Error(tr("invalidImageResultError")));
+        };
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function uploadImageFile(file, kind, currentSource, onReady, statusElement) {
+      if (!file) return;
+      const rules = IMAGE_UPLOAD_RULES[kind];
+      setUploadStatus(statusElement, tr("validatingImage"));
+
+      try {
+        const result = await optimizeImageFile(file, rules);
+        if (result.blob.size > rules.maxBytes) {
+          throw new Error(tr("fieldImageSizeError", {
+            field: tr(kind === "block" ? "image" : kind),
+            size: formatFileSize(rules.maxBytes)
+          }));
+        }
+
+        const totalBytes = totalEmbeddedImageBytes() - embeddedImageBytes(currentSource) + result.blob.size;
+        if (totalBytes > MAX_TOTAL_IMAGE_BYTES) {
+          throw new Error(tr("totalImageSizeError", { size: formatFileSize(MAX_TOTAL_IMAGE_BYTES) }));
+        }
+
+        const dataUrl = await blobToDataUrl(result.blob);
+        onReady(dataUrl);
+        const resizedText = result.resized ? tr("resized") : "";
+        setUploadStatus(
+          statusElement,
+          tr("imageReady", {
+            width: result.width,
+            height: result.height,
+            size: formatFileSize(result.blob.size),
+            resized: resizedText
+          }),
+          "success"
+        );
+      } catch (error) {
+        console.error("No se pudo cargar la imagen.", error);
+        setUploadStatus(
+          statusElement,
+          error instanceof Error ? error.message : tr("processImageError"),
+          "error"
+        );
+      }
+    }
+
+    function sanitizeFont(font) {
+      switch (font) {
+        case "Georgia, 'Times New Roman', serif":
+        case "ui-monospace, SFMono-Regular, Consolas, monospace":
+        case "system-ui, -apple-system, sans-serif":
+          return font;
+        default:
+          return "system-ui, -apple-system, sans-serif";
+      }
+    }
+
+    function buildExportHtml(data) {
+      const cleanSlug = (data.slug || "partner").replace(/[^a-zA-Z0-9_-]/g, "") || "partner";
+      const safeSlug = escapeHtml(cleanSlug);
+      const safeHandle = escapeHtml(data.handle || `@${data.slug || "Partner"}`);
+      const safeName = escapeHtml(data.name);
+      const safeCategory = escapeHtml(data.category);
+      const safeBadge = escapeHtml(data.langBadge);
+      const safeAvatar = sanitizeImageSource(data.avatar);
+      const safeBanner = sanitizeImageSource(data.banner);
+
+      const blocksHtml = data.blocks
+        .map((block) => {
+          if (block.type === "heading") {
+            return `<h2 class="cp-heading">${escapeHtml(block.text)}</h2>`;
+          }
+          if (block.type === "paragraph") {
+            return `<p class="cp-paragraph">${escapeHtml(block.text)}</p>`;
+          }
+          if (block.type === "link") {
+            const href = sanitizeUrl(block.url) || "#";
+            const meta = block.meta ? `<span class="cp-link-meta">${escapeHtml(block.meta)}</span>` : "";
+            return `
+              <a class="cp-link-btn" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">
+                <span>${escapeHtml(block.label || href)}</span>
+                ${meta}
+              </a>
+            `;
+          }
+          if (block.type === "image") {
+            const src = sanitizeImageSource(block.url);
+            if (!src) return "";
+            const alt = escapeHtml(block.alt || "Imagen del creador");
+            const fit = block.fit === "contain" ? "contain" : "cover";
+            const positionX = sanitizeImagePosition(block.positionX);
+            const positionY = sanitizeImagePosition(block.positionY);
+            return `
+              <figure class="cp-figure">
+                <img src="${escapeHtml(src)}" alt="${alt}" loading="lazy" style="object-fit: ${fit}; object-position: ${positionX}% ${positionY}%;" />
+                ${block.alt ? `<figcaption>${alt}</figcaption>` : ""}
+              </figure>
+            `;
+          }
+          return "";
+        })
+        .join("\n");
+
+      const openTag = "<" + "script>";
+      const closeTag = "<" + "/script>";
+      const bodyCloseTag = "<" + "/body>";
+      const htmlCloseTag = "<" + "/html>";
+
+      return `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${safeHandle} — atCreators Partner</title>
+  <meta name="theme-color" content="#171a21" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <meta name="atcreators-partner-slug" content="${safeSlug}" />
+  <meta name="atcreators-partner-handle" content="${safeHandle}" />
+  <meta name="atcreators-partner-name" content="${safeName}" />
+  <meta name="atcreators-partner-category" content="${safeCategory}" />
+  <meta name="atcreators-partner-avatar" content="${escapeHtml(safeAvatar)}" />
+  <meta name="atcreators-partner-banner" content="${escapeHtml(safeBanner)}" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: ${escapeHtml(data.colors.bg)};
+      color: ${escapeHtml(data.colors.text)};
+      font-family: ${sanitizeFont(data.font)};
+      line-height: 1.6;
+    }
+
+    .ac-shell-header {
+      background: #171a21;
+      border-bottom: 1px solid #2b3240;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .ac-shell-container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .ac-shell-header-inner {
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .ac-shell-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #eef1f6;
+      text-decoration: none;
+    }
+
+    .ac-brand-icon {
+      width: 24px;
+      height: 24px;
+      flex: none;
+    }
+
+    .ac-shell-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .ac-shell-nav {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .ac-shell-nav a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      color: #a6b0c3;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .ac-nav-icon {
+      width: 17px;
+      height: 17px;
+      flex: none;
+    }
+
+    .ac-shell-nav a.active,
+    .ac-shell-nav a:hover {
+      color: #eef1f6;
+      background: #1e232d;
+    }
+
+    .ac-shell-lang {
+      display: inline-flex;
+      border: 1px solid #2b3240;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #0f1115;
+    }
+
+    .ac-shell-lang button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #a6b0c3;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.35rem 0.6rem;
+      cursor: pointer;
+    }
+
+    .ac-shell-lang button.active,
+    .ac-shell-lang button:hover {
+      background: #1e232d;
+      color: #eef1f6;
+    }
+
+    .ac-shell-main {
+      flex: 1;
+      padding: 1.75rem 1rem 3rem;
+    }
+
+    .ac-shell-back {
+      display: inline-block;
+      margin-bottom: 1.25rem;
+      color: #7aa2f7;
+      text-decoration: none;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.95rem;
+    }
+
+    .ac-shell-back:hover {
+      text-decoration: underline;
+    }
+
+    .ac-shell-footer {
+      border-top: 1px solid #2b3240;
+      background: #171a21;
+      padding: 1rem 0;
+      font-size: 0.9rem;
+      color: #a6b0c3;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .ac-shell-footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .ac-shell-footer a {
+      color: #7aa2f7;
+      text-decoration: none;
+    }
+
+    .ac-shell-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .creator-canvas {
+      --cp-card: ${escapeHtml(data.colors.card)};
+      --cp-text: ${escapeHtml(data.colors.text)};
+      --cp-muted: ${escapeHtml(data.colors.muted)};
+      --cp-accent: ${escapeHtml(data.colors.accent)};
+      --cp-border: ${escapeHtml(data.colors.border)};
+    }
+
+    .cp-banner {
+      width: 100%;
+      height: 175px;
+      border-radius: 10px;
+      border: 1px solid var(--cp-border);
+      background-color: var(--cp-card);
+      background-image: url("${escapeHtml(safeBanner)}");
+      background-size: cover;
+      background-position: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .cp-card {
+      background: var(--cp-card);
+      border: 1px solid var(--cp-border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .cp-badge {
+      display: inline-block;
+      border: 1px solid var(--cp-border);
+      color: var(--cp-accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .cp-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .cp-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--cp-border);
+      flex-shrink: 0;
+    }
+
+    .cp-handle {
+      margin: 0;
+      font-size: 1.75rem;
+      color: var(--cp-text);
+    }
+
+    .cp-name {
+      margin: 0.15rem 0 0;
+      color: var(--cp-muted);
+    }
+
+    .cp-blocks {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .cp-heading {
+      margin: 0.5rem 0 0;
+      font-size: 1.3rem;
+      color: var(--cp-text);
+    }
+
+    .cp-paragraph {
+      margin: 0;
+      color: var(--cp-text);
+      white-space: pre-line;
+    }
+
+    .cp-link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1.1rem;
+      background: var(--cp-card);
+      border: 1px solid var(--cp-border);
+      border-radius: 8px;
+      color: var(--cp-text);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .cp-link-btn:hover {
+      border-color: var(--cp-accent);
+    }
+
+    .cp-link-meta {
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--cp-muted);
+    }
+
+    .cp-figure {
+      margin: 0;
+      background: var(--cp-card);
+      border: 1px solid var(--cp-border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .cp-figure img {
+      width: 100%;
+      max-height: 420px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cp-figure figcaption {
+      padding: 0.6rem 0.9rem;
+      font-size: 0.85rem;
+      color: var(--cp-muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="ac-shell-header">
+    <div class="ac-shell-container ac-shell-header-inner">
+      <a href="../../index.html#/hub" class="ac-shell-brand">
+        <img class="ac-brand-icon" src="../../favicon.svg" alt="" />
+        <span>atCreators</span>
+      </a>
+      <div class="ac-shell-controls">
+        <nav class="ac-shell-nav" id="shell-main-nav" aria-label="Navegación principal">
+          <a href="../../index.html#/hub" id="shell-nav-hub">Hub</a>
+          <a href="../../index.html#/partners" id="shell-nav-partners" class="active">Partners</a>
+          <a href="../../../builder/builder.html">
+            <img class="ac-nav-icon" src="../../../builder/builder-icon.svg" alt="" />
+            <span>Builder</span>
+          </a>
+        </nav>
+        <div class="ac-shell-lang" id="shell-lang-switcher" role="group" aria-label="Selector de idioma">
+          <button type="button" data-shell-lang="es">ES</button>
+          <button type="button" data-shell-lang="en">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="ac-shell-container ac-shell-main">
+    <a href="../../index.html#/partners" id="shell-back-link" class="ac-shell-back">← Volver a Partners</a>
+
+    <div class="creator-canvas">
+      ${safeBanner ? `<div class="cp-banner" role="img" aria-label="Banner de ${safeHandle}"></div>` : ""}
+
+      <section class="cp-card">
+        ${safeBadge ? `<div class="cp-badge">${safeBadge}</div>` : ""}
+        <div class="cp-header">
+          ${safeAvatar ? `<img class="cp-avatar" src="${escapeHtml(safeAvatar)}" alt="Avatar de ${safeHandle}" />` : ""}
+          <div>
+            <h1 class="cp-handle">${safeHandle}</h1>
+            ${safeName ? `<p class="cp-name">${safeName}</p>` : ""}
+          </div>
+        </div>
+      </section>
+
+      <section class="cp-blocks">
+        ${blocksHtml}
+      </section>
+    </div>
+  </main>
+
+  <footer class="ac-shell-footer">
+    <div class="ac-shell-container ac-shell-footer-inner">
+      <span>atCreators — Polilla Doméstica Creative Studios</span>
+      <a href="mailto:pdcstudios.team@gmail.com">pdcstudios.team@gmail.com</a>
+    </div>
+  </footer>
+
+  ${openTag}
+    (function () {
+      var KEY = "atcreators_lang";
+      var backEl = document.getElementById("shell-back-link");
+      var navEl = document.getElementById("shell-main-nav");
+      var langGroupEl = document.getElementById("shell-lang-switcher");
+      var btns = document.querySelectorAll("[data-shell-lang]");
+
+      function getLang() {
+        try {
+          var saved = localStorage.getItem(KEY);
+          if (saved === "es" || saved === "en") return saved;
+        } catch (e) {}
+        return navigator.language && navigator.language.toLowerCase().startsWith("en") ? "en" : "es";
+      }
+
+      function applyShellLang(lang, persist) {
+        var current = lang === "en" ? "en" : "es";
+        if (persist) {
+          try { localStorage.setItem(KEY, current); } catch (e) {}
+        }
+        document.documentElement.lang = current;
+        backEl.textContent = current === "en" ? "← Back to Partners" : "← Volver a Partners";
+        navEl.setAttribute("aria-label", current === "en" ? "Main navigation" : "Navegación principal");
+        langGroupEl.setAttribute("aria-label", current === "en" ? "Language switcher" : "Selector de idioma");
+        btns.forEach(function (b) {
+          var active = b.getAttribute("data-shell-lang") === current;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+      }
+
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          applyShellLang(b.getAttribute("data-shell-lang"), true);
+        });
+      });
+
+      applyShellLang(getLang(), false);
+    })();
+  ${closeTag}
+${bodyCloseTag}
+${htmlCloseTag}`;
+    }
+
+    function updatePreview() {
+      const iframe = document.getElementById("preview-frame");
+      const pathLabel = document.getElementById("preview-path");
+      const cleanSlug = (state.slug || "usuario").replace(/[^a-zA-Z0-9_-]/g, "") || "usuario";
+      pathLabel.textContent = `atcreators/partners/${cleanSlug}/index.html`;
+      const previewBase = new URL(
+        `../atcreators/partners/${encodeURIComponent(cleanSlug)}/`,
+        window.location.href
+      ).href;
+      const scriptOpen = "<" + "script>";
+      const scriptClose = "<" + "/script>";
+      const bodyCloseTag = "<" + "/body>";
+      const disabledLinkMessage = JSON.stringify(tr("previewLinksDisabled"));
+      const disablePreviewLinks = `${scriptOpen}
+        document.querySelectorAll("a").forEach((link) => {
+          link.removeAttribute("href");
+          link.removeAttribute("target");
+          link.setAttribute("aria-disabled", "true");
+          link.setAttribute("tabindex", "-1");
+          link.setAttribute("title", ${disabledLinkMessage});
+          link.style.cursor = "default";
+        });
+      ${scriptClose}`;
+      const previewHtml = buildExportHtml(state).replace(
+        new RegExp(bodyCloseTag, "i"),
+        `${disablePreviewLinks}${bodyCloseTag}`
+      );
+      iframe.srcdoc = previewHtml.replace(
+        /<head>/i,
+        `<head>\n  <base href="${escapeHtml(previewBase)}">`
+      );
+    }
+
+    function renderBlocksEditor() {
+      const container = document.getElementById("blocks-container");
+      container.innerHTML = "";
+
+      state.blocks.forEach((block, index) => {
+        const card = document.createElement("div");
+        card.className = "block-card";
+
+        const labels = {
+          heading: tr("blockHeading"),
+          paragraph: tr("blockParagraph"),
+          link: tr("blockLink"),
+          image: tr("blockImage")
+        };
+
+        const head = document.createElement("div");
+        head.className = "block-head";
+        const blockLabel = document.createElement("span");
+        blockLabel.textContent = labels[block.type] || tr("blockGeneric");
+        head.appendChild(blockLabel);
+
+        const actions = document.createElement("div");
+        actions.className = "block-actions";
+
+        const btnUp = document.createElement("button");
+        btnUp.type = "button";
+        btnUp.textContent = "↑";
+        btnUp.setAttribute("aria-label", tr("moveBlockUp"));
+        btnUp.disabled = index === 0;
+        btnUp.onclick = () => {
+          [state.blocks[index - 1], state.blocks[index]] = [state.blocks[index], state.blocks[index - 1]];
+          renderBlocksEditor();
+          updatePreview();
+        };
+
+        const btnDown = document.createElement("button");
+        btnDown.type = "button";
+        btnDown.textContent = "↓";
+        btnDown.setAttribute("aria-label", tr("moveBlockDown"));
+        btnDown.disabled = index === state.blocks.length - 1;
+        btnDown.onclick = () => {
+          [state.blocks[index + 1], state.blocks[index]] = [state.blocks[index], state.blocks[index + 1]];
+          renderBlocksEditor();
+          updatePreview();
+        };
+
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "danger";
+        btnDel.textContent = "×";
+        btnDel.setAttribute("aria-label", tr("deleteBlock"));
+        btnDel.onclick = () => {
+          state.blocks.splice(index, 1);
+          renderBlocksEditor();
+          updatePreview();
+        };
+
+        actions.append(btnUp, btnDown, btnDel);
+        head.appendChild(actions);
+        card.appendChild(head);
+
+        if (block.type === "heading") {
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.placeholder = tr("headingPlaceholder");
+          inp.value = block.text || "";
+          inp.oninput = (e) => {
+            block.text = e.target.value;
+            updatePreview();
+          };
+          card.appendChild(inp);
+        } else if (block.type === "paragraph") {
+          const ta = document.createElement("textarea");
+          ta.placeholder = tr("paragraphPlaceholder");
+          ta.value = block.text || "";
+          ta.oninput = (e) => {
+            block.text = e.target.value;
+            updatePreview();
+          };
+          card.appendChild(ta);
+        } else if (block.type === "link") {
+          const row = document.createElement("div");
+          row.className = "link-row";
+
+          const inpLabel = document.createElement("input");
+          inpLabel.type = "text";
+          inpLabel.placeholder = tr("linkLabelPlaceholder");
+          inpLabel.value = block.label || "";
+          inpLabel.oninput = (e) => {
+            block.label = e.target.value;
+            updatePreview();
+          };
+
+          const inpMeta = document.createElement("input");
+          inpMeta.type = "text";
+          inpMeta.placeholder = tr("linkMetaPlaceholder");
+          inpMeta.value = block.meta || "";
+          inpMeta.oninput = (e) => {
+            block.meta = e.target.value;
+            updatePreview();
+          };
+
+          const inpUrl = document.createElement("input");
+          inpUrl.type = "url";
+          inpUrl.placeholder = tr("urlPlaceholder");
+          inpUrl.value = block.url || "";
+          inpUrl.oninput = (e) => {
+            block.url = e.target.value;
+            updatePreview();
+          };
+
+          row.append(inpLabel, inpMeta);
+          card.append(row, inpUrl);
+        } else if (block.type === "image") {
+          const inpUrl = document.createElement("input");
+          inpUrl.type = "url";
+          inpUrl.placeholder = tr("imageUrlPlaceholder");
+          inpUrl.value = sanitizeUrl(block.url);
+          inpUrl.style.marginBottom = "0.4rem";
+          inpUrl.oninput = (e) => {
+            block.url = e.target.value;
+            fileInput.value = "";
+            setUploadStatus(status, e.target.value ? tr("externalUrlStatus") : "");
+            updatePreview();
+          };
+
+          const fileInput = document.createElement("input");
+          fileInput.type = "file";
+          fileInput.accept = "image/png,image/jpeg,image/webp";
+          fileInput.setAttribute("aria-label", tr("imageUploadAria"));
+
+          const uploadLabel = document.createElement("label");
+          uploadLabel.className = "upload-label";
+          uploadLabel.textContent = tr("imageUploadLabel");
+
+          const status = document.createElement("small");
+          status.className = "upload-status";
+          status.setAttribute("aria-live", "polite");
+          if (embeddedImageBytes(block.url)) {
+            setUploadStatus(status, tr("embeddedImageStatus"), "success");
+          }
+
+          const framingControls = document.createElement("div");
+          framingControls.className = "image-framing-controls";
+          framingControls.setAttribute("role", "group");
+          framingControls.setAttribute("aria-label", tr("framingGroup"));
+
+          const fitLabel = document.createElement("label");
+          fitLabel.append(tr("fitLabel"));
+          const fitSelect = document.createElement("select");
+          fitSelect.setAttribute("aria-label", tr("imageFit"));
+          [
+            ["cover", tr("fitCover")],
+            ["contain", tr("fitContain")]
+          ].forEach(([value, label]) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = label;
+            fitSelect.appendChild(option);
+          });
+          fitSelect.value = block.fit === "contain" ? "contain" : "cover";
+          fitSelect.addEventListener("change", () => {
+            block.fit = fitSelect.value;
+            updatePreview();
+          });
+          fitLabel.appendChild(fitSelect);
+          framingControls.appendChild(fitLabel);
+
+          const addPositionControl = (label, property) => {
+            const positionLabel = document.createElement("label");
+            const text = document.createElement("span");
+            text.textContent = label;
+            const valueText = document.createElement("span");
+            const slider = document.createElement("input");
+            slider.type = "range";
+            slider.min = "0";
+            slider.max = "100";
+            slider.step = "1";
+            slider.value = String(sanitizeImagePosition(block[property]));
+            slider.setAttribute("aria-label", label);
+            valueText.textContent = `${slider.value}%`;
+            slider.addEventListener("input", () => {
+              block[property] = Number(slider.value);
+              valueText.textContent = `${slider.value}%`;
+            });
+            slider.addEventListener("change", updatePreview);
+            positionLabel.append(text, valueText, slider);
+            framingControls.appendChild(positionLabel);
+          };
+
+          addPositionControl(tr("focusHorizontal"), "positionX");
+          addPositionControl(tr("focusVertical"), "positionY");
+
+          fileInput.addEventListener("change", async () => {
+            const file = fileInput.files?.[0];
+            if (!file) return;
+            fileInput.disabled = true;
+            try {
+              await uploadImageFile(file, "block", block.url, (dataUrl) => {
+                block.url = dataUrl;
+                inpUrl.value = "";
+                updatePreview();
+              }, status);
+            } finally {
+              fileInput.disabled = false;
+              fileInput.value = "";
+            }
+          });
+
+          const inpAlt = document.createElement("input");
+          inpAlt.type = "text";
+          inpAlt.placeholder = tr("imageAltPlaceholder");
+          inpAlt.value = block.alt || "";
+          inpAlt.oninput = (e) => {
+            block.alt = e.target.value;
+            updatePreview();
+          };
+
+          card.append(inpUrl, uploadLabel, fileInput, status, framingControls, inpAlt);
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    function syncInputsFromState() {
+      document.getElementById("inp-slug").value = state.slug;
+      document.getElementById("inp-handle").value = state.handle;
+      document.getElementById("inp-name").value = state.name;
+      document.getElementById("inp-category").value = state.category || "";
+      document.getElementById("inp-lang-badge").value = state.langBadge;
+      document.getElementById("inp-avatar").value = sanitizeUrl(state.avatar);
+      document.getElementById("inp-banner").value = sanitizeUrl(state.banner);
+      document.getElementById("inp-font").value = state.font;
+      setUploadStatus(
+        document.getElementById("inp-avatar-status"),
+        embeddedImageBytes(state.avatar)
+          ? tr("embeddedImageStatus")
+          : (state.avatar ? tr("externalUrlStatus") : ""),
+        embeddedImageBytes(state.avatar) ? "success" : ""
+      );
+      setUploadStatus(
+        document.getElementById("inp-banner-status"),
+        embeddedImageBytes(state.banner)
+          ? tr("embeddedImageStatus")
+          : (state.banner ? tr("externalUrlStatus") : ""),
+        embeddedImageBytes(state.banner) ? "success" : ""
+      );
+      document.getElementById("inp-avatar-file").value = "";
+      document.getElementById("inp-banner-file").value = "";
+
+      document.getElementById("col-bg").value = state.colors.bg;
+      document.getElementById("col-card").value = state.colors.card;
+      document.getElementById("col-text").value = state.colors.text;
+      document.getElementById("col-muted").value = state.colors.muted;
+      document.getElementById("col-accent").value = state.colors.accent;
+      document.getElementById("col-border").value = state.colors.border;
+    }
+
+    function bindStaticInputs() {
+      const textBindings = [
+        ["inp-slug", "slug"],
+        ["inp-handle", "handle"],
+        ["inp-name", "name"],
+        ["inp-category", "category"],
+        ["inp-lang-badge", "langBadge"],
+        ["inp-font", "font"]
+      ];
+
+      textBindings.forEach(([id, key]) => {
+        document.getElementById(id).addEventListener("input", (e) => {
+          state[key] = e.target.value;
+          updatePreview();
+        });
+      });
+
+      [["avatar", "inp-avatar"], ["banner", "inp-banner"]].forEach(([key, id]) => {
+        const input = document.getElementById(id);
+        const fileInput = document.getElementById(`inp-${key}-file`);
+        const status = document.getElementById(`inp-${key}-status`);
+        input.addEventListener("input", (e) => {
+          state[key] = e.target.value;
+          fileInput.value = "";
+          setUploadStatus(status, e.target.value ? tr("externalUrlStatus") : "");
+          updatePreview();
+        });
+        fileInput.addEventListener("change", async () => {
+          const file = fileInput.files?.[0];
+          if (!file) return;
+          fileInput.disabled = true;
+          try {
+            await uploadImageFile(file, key, state[key], (dataUrl) => {
+              state[key] = dataUrl;
+              input.value = "";
+              updatePreview();
+            }, status);
+          } finally {
+            fileInput.disabled = false;
+            fileInput.value = "";
+          }
+        });
+      });
+
+      const colorBindings = [
+        ["col-bg", "bg"],
+        ["col-card", "card"],
+        ["col-text", "text"],
+        ["col-muted", "muted"],
+        ["col-accent", "accent"],
+        ["col-border", "border"]
+      ];
+
+      colorBindings.forEach(([id, key]) => {
+        document.getElementById(id).addEventListener("input", (e) => {
+          state.colors[key] = e.target.value;
+          updatePreview();
+        });
+      });
+
+      document.querySelectorAll("[data-add-block]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const type = btn.dataset.addBlock;
+          const defaults = {
+            heading: { type: "heading", text: "Lorem ipsum" },
+            paragraph: { type: "paragraph", text: "" },
+            link: { type: "link", label: "Example link", meta: "", url: "https://example.com" },
+            image: { type: "image", url: "", alt: "", fit: "cover", positionX: 50, positionY: 50 }
+          };
+          state.blocks.push({ id: crypto.randomUUID(), ...defaults[type] });
+          renderBlocksEditor();
+          updatePreview();
+        });
+      });
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("export-html").addEventListener("click", () => {
+      downloadFile("index.html", buildExportHtml(state), "text/html;charset=utf-8");
+    });
+
+    document.getElementById("export-json").addEventListener("click", () => {
+      const cleanSlug = (state.slug || "partner").replace(/[^a-zA-Z0-9_-]/g, "") || "partner";
+      downloadFile(`${cleanSlug}-config.json`, JSON.stringify(state, null, 2), "application/json");
+    });
+
+    document.getElementById("import-json").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          Object.assign(state, parsed, {
+            colors: { ...state.colors, ...(parsed.colors || {}) },
+            blocks: Array.isArray(parsed.blocks) ? parsed.blocks : []
+          });
+          syncInputsFromState();
+          renderBlocksEditor();
+          updatePreview();
+        } catch (err) {
+          alert(tr("jsonInvalidError"));
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    bindStaticInputs();
+    document.querySelectorAll("[data-builder-lang]").forEach((button) => {
+      button.addEventListener("click", () => {
+        applyBuilderLanguage(button.dataset.builderLang, true);
+      });
+    });
+    applyBuilderLanguage(builderLang);
+  </script>
+</body>
+</html>
