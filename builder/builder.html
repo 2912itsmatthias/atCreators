@@ -687,6 +687,7 @@
           <button type="button" data-add-block="paragraph" data-i18n="addParagraph">+ Párrafo</button>
           <button type="button" data-add-block="link" data-i18n="addLink">+ Botón / Enlace</button>
           <button type="button" data-add-block="image" data-i18n="addImage">+ Imagen</button>
+          <button type="button" data-add-block="youtube" data-i18n="addYoutube">+ Video de YouTube</button>
         </div>
         <div id="blocks-container" class="blocks-list"></div>
       </section>
@@ -743,6 +744,7 @@
         addParagraph: "+ Párrafo",
         addLink: "+ Botón / Enlace",
         addImage: "+ Imagen",
+        addYoutube: "+ Video de YouTube",
         previewTitle: "Vista Previa",
         previewFrameTitle: "Vista previa de la página del Partner",
         previewLinksNote: "Los enlaces están inactivos en esta vista; funcionarán en el HTML exportado.",
@@ -751,6 +753,7 @@
         blockParagraph: "Párrafo",
         blockLink: "Botón / Enlace",
         blockImage: "Imagen",
+        blockYoutube: "Video de YouTube",
         blockGeneric: "Bloque",
         moveBlockUp: "Mover bloque hacia arriba",
         moveBlockDown: "Mover bloque hacia abajo",
@@ -771,6 +774,11 @@
         focusHorizontal: "Foco horizontal",
         focusVertical: "Foco vertical",
         imageAltPlaceholder: "Descripción / Pie de foto (opcional)",
+        youtubeUrlPlaceholder: "Enlace de YouTube (youtube.com o youtu.be)",
+        youtubeUrlAria: "Enlace del video de YouTube",
+        invalidYoutubeUrl: "Pega un enlace válido de YouTube (youtube.com o youtu.be).",
+        youtubeAdsNote: "YouTube puede mostrar anuncios según sus propias condiciones.",
+        youtubePlayerTitle: "Reproductor de YouTube",
         avatar: "avatar",
         banner: "banner",
         image: "imagen",
@@ -830,6 +838,7 @@
         addParagraph: "+ Paragraph",
         addLink: "+ Button / Link",
         addImage: "+ Image",
+        addYoutube: "+ YouTube video",
         previewTitle: "Preview",
         previewFrameTitle: "Partner page preview",
         previewLinksNote: "Links are disabled in this preview; they will work in the exported HTML.",
@@ -838,6 +847,7 @@
         blockParagraph: "Paragraph",
         blockLink: "Button / Link",
         blockImage: "Image",
+        blockYoutube: "YouTube video",
         blockGeneric: "Block",
         moveBlockUp: "Move block up",
         moveBlockDown: "Move block down",
@@ -858,6 +868,11 @@
         focusHorizontal: "Horizontal focus",
         focusVertical: "Vertical focus",
         imageAltPlaceholder: "Description / Caption (optional)",
+        youtubeUrlPlaceholder: "YouTube link (youtube.com or youtu.be)",
+        youtubeUrlAria: "YouTube video link",
+        invalidYoutubeUrl: "Enter a valid YouTube link (youtube.com or youtu.be).",
+        youtubeAdsNote: "YouTube may show ads under its own terms.",
+        youtubePlayerTitle: "YouTube video player",
         avatar: "avatar",
         banner: "banner",
         image: "image",
@@ -979,6 +994,32 @@
       if (!trimmed) return "";
       if (/^https?:\/\//i.test(trimmed)) return trimmed;
       return "";
+    }
+
+    function getYouTubeVideoId(value) {
+      let url;
+      try {
+        url = new URL(String(value ?? "").trim());
+      } catch {
+        return "";
+      }
+
+      if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return "";
+      const host = url.hostname.toLowerCase().replace(/^www\./, "");
+      const path = url.pathname.split("/").filter(Boolean);
+      let videoId = "";
+
+      if (host === "youtu.be") {
+        videoId = path[0] || "";
+      } else if (["youtube.com", "m.youtube.com", "youtube-nocookie.com"].includes(host)) {
+        if (url.pathname === "/watch") {
+          videoId = url.searchParams.get("v") || "";
+        } else if (["embed", "shorts", "live"].includes(path[0])) {
+          videoId = path[1] || "";
+        }
+      }
+
+      return /^[A-Za-z0-9_-]{11}$/.test(videoId) ? videoId : "";
     }
 
     function sanitizeImageSource(source) {
@@ -1179,6 +1220,22 @@
                 <img src="${escapeHtml(src)}" alt="${alt}" loading="lazy" style="object-fit: ${fit}; object-position: ${positionX}% ${positionY}%;" />
                 ${block.alt ? `<figcaption>${alt}</figcaption>` : ""}
               </figure>
+            `;
+          }
+          if (block.type === "youtube") {
+            const videoId = getYouTubeVideoId(block.url);
+            if (!videoId) return "";
+            return `
+              <div class="cp-video">
+                <iframe
+                  src="https://www.youtube-nocookie.com/embed/${videoId}"
+                  title="${escapeHtml(tr("youtubePlayerTitle"))}"
+                  loading="lazy"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allow="encrypted-media; picture-in-picture"
+                  allowfullscreen
+                ></iframe>
+              </div>
             `;
           }
           return "";
@@ -1488,6 +1545,22 @@
       font-size: 0.85rem;
       color: var(--cp-muted);
     }
+
+    .cp-video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 1px solid var(--cp-border);
+      border-radius: 10px;
+      background: var(--cp-card);
+    }
+
+    .cp-video iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
   </style>
 </head>
 <body>
@@ -1634,7 +1707,8 @@ ${htmlCloseTag}`;
           heading: tr("blockHeading"),
           paragraph: tr("blockParagraph"),
           link: tr("blockLink"),
-          image: tr("blockImage")
+          image: tr("blockImage"),
+          youtube: tr("blockYoutube")
         };
 
         const head = document.createElement("div");
@@ -1841,6 +1915,34 @@ ${htmlCloseTag}`;
           };
 
           card.append(inpUrl, uploadLabel, fileInput, status, framingControls, inpAlt);
+        } else if (block.type === "youtube") {
+          const inpUrl = document.createElement("input");
+          inpUrl.type = "url";
+          inpUrl.placeholder = tr("youtubeUrlPlaceholder");
+          inpUrl.setAttribute("aria-label", tr("youtubeUrlAria"));
+          inpUrl.value = block.url || "";
+
+          const status = document.createElement("small");
+          status.className = "upload-status";
+          status.setAttribute("aria-live", "polite");
+
+          const note = document.createElement("small");
+          note.className = "upload-note";
+          note.textContent = tr("youtubeAdsNote");
+
+          const validateAndUpdate = () => {
+            block.url = inpUrl.value;
+            const invalid = Boolean(inpUrl.value.trim()) && !getYouTubeVideoId(inpUrl.value);
+            setUploadStatus(status, invalid ? tr("invalidYoutubeUrl") : "", invalid ? "error" : "");
+            updatePreview();
+          };
+
+          inpUrl.addEventListener("input", validateAndUpdate);
+          if (inpUrl.value) {
+            const invalid = !getYouTubeVideoId(inpUrl.value);
+            setUploadStatus(status, invalid ? tr("invalidYoutubeUrl") : "", invalid ? "error" : "");
+          }
+          card.append(inpUrl, status, note);
         }
 
         container.appendChild(card);
@@ -1948,7 +2050,8 @@ ${htmlCloseTag}`;
             heading: { type: "heading", text: "Lorem ipsum" },
             paragraph: { type: "paragraph", text: "" },
             link: { type: "link", label: "Example link", meta: "", url: "https://example.com" },
-            image: { type: "image", url: "", alt: "", fit: "cover", positionX: 50, positionY: 50 }
+            image: { type: "image", url: "", alt: "", fit: "cover", positionX: 50, positionY: 50 },
+            youtube: { type: "youtube", url: "" }
           };
           state.blocks.push({ id: crypto.randomUUID(), ...defaults[type] });
           renderBlocksEditor();
