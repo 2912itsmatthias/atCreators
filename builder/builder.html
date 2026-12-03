@@ -1561,6 +1561,46 @@
       height: 100%;
       border: 0;
     }
+
+    @media (max-width: 640px) {
+      .ac-shell-header-inner {
+        flex-wrap: wrap;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+      }
+
+      .ac-shell-controls {
+        width: 100%;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .ac-shell-nav {
+        flex-wrap: wrap;
+      }
+
+      .ac-shell-nav a {
+        padding: 0.4rem 0.6rem;
+      }
+
+      .cp-header > div {
+        min-width: 0;
+      }
+
+      .cp-handle {
+        font-size: clamp(1.15rem, 6vw, 1.75rem);
+      }
+
+      .ac-shell-nav a.ac-shell-builder-link {
+        display: none;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .ac-shell-nav a.ac-shell-builder-link {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1574,7 +1614,7 @@
         <nav class="ac-shell-nav" id="shell-main-nav" aria-label="Navegación principal">
           <a href="../../index.html#/hub" id="shell-nav-hub">Hub</a>
           <a href="../../index.html#/partners" id="shell-nav-partners" class="active">Partners</a>
-          <a href="../../../builder/builder.html">
+          <a class="ac-shell-builder-link" href="../../../builder/builder.html">
             <img class="ac-nav-icon" src="../../../builder/builder-icon.svg" alt="" />
             <span>Builder</span>
           </a>
