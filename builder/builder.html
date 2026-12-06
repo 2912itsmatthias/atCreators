@@ -1331,7 +1331,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; script-src 'sha256-ZnUwAsAo+UYRt7aMf1KDsr8vjagRaes8egzMtw5rCFs='" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; script-src 'sha256-tgEOhbmNknc9nJsykP5V8NL302PWK0jC/OJO7BUPrsg='" />
   <title>${safeHandle} — atCreators Partner</title>
   <meta name="theme-color" content="#171a21" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
@@ -1738,6 +1738,7 @@
   </footer>
 
   ${openTag}
+    // Si editás este script, recalculá su SHA-256 y actualizá el hash en: (1) la CSP de buildExportHtml en este archivo, (2) TRUSTED_INLINE_SCRIPT_HASHES en scripts/generate_partners_data.py. Si no, el navegador lo bloqueará y el selector de idioma dejará de funcionar.
     (function () {
       var KEY = "atcreators_lang";
       var backEl = document.getElementById("shell-back-link");

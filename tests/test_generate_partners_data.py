@@ -16,6 +16,7 @@ import scripts.generate_partners_data as generator
 SAFE_SCRIPT = "document.documentElement.lang = 'es';"
 SAFE_SCRIPT_HASH = "sha256-" + b64encode(sha256(SAFE_SCRIPT.encode()).digest()).decode()
 TEST_TRUSTED_HASHES = {SAFE_SCRIPT_HASH}
+PRODUCTION_TRUSTED_HASHES = set(generator.TRUSTED_INLINE_SCRIPT_HASHES)
 
 
 def partner_html(
@@ -74,6 +75,30 @@ class GeneratePartnersDataTests(unittest.TestCase):
                 Path("index.html"),
                 partner_html(body='<img src="x" onerror="alert(1)">'),
             )
+
+    def test_rejects_external_resources_in_style_blocks_and_attributes(self) -> None:
+        css_cases = (
+            partner_html(body='<style>.x { background: url(https://evil.example/p.gif); }</style>'),
+            partner_html(body='<div style="background: url(https://evil.example/p.gif)"></div>'),
+            partner_html(body='<style>@import url(https://evil.example/x.css);</style>'),
+        )
+        for html in css_cases:
+            with self.subTest(html=html):
+                with self.assertRaisesRegex(
+                    ValueError,
+                    "CSS que carga recursos externos no está permitido",
+                ):
+                    generator.validate_partner_html(Path("index.html"), html)
+
+    def test_current_itsmatthias_page_still_passes_validation(self) -> None:
+        path = generator.PARTNERS_DIR / "ItsMatthias" / "index.html"
+        html = path.read_text(encoding="utf-8")
+        with patch.object(
+            generator,
+            "TRUSTED_INLINE_SCRIPT_HASHES",
+            PRODUCTION_TRUSTED_HASHES,
+        ):
+            generator.validate_partner_html(path, html)
 
         with self.assertRaisesRegex(ValueError, "YouTube privacy-enhanced"):
             generator.validate_partner_html(

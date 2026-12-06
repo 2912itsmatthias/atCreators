@@ -29,11 +29,19 @@ IMAGE_DATA_URI_PATTERN = re.compile(
     r"data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})",
     re.IGNORECASE,
 )
+CSS_ESCAPE_PATTERN = re.compile(r"\\([0-9a-fA-F]{1,6})(?:[ \t\r\n\f])?|\\([^\r\n\f])")
+CSS_URL_START_PATTERN = re.compile(r"\burl\s*\(", re.IGNORECASE)
+CSS_URL_PATTERN = re.compile(r"\burl\s*\(([^)]*)\)", re.IGNORECASE | re.DOTALL)
+CSS_UNSAFE_RESOURCE_PATTERN = re.compile(
+    r"@import\b|image-set\s*\(|\bsrc\s*\(",
+    re.IGNORECASE,
+)
 MAX_EMBEDDED_IMAGE_BYTES = 6 * 1024 * 1024
 MAX_IMAGE_PIXELS = 40_000_000
 TRUSTED_INLINE_SCRIPT_HASHES = {
     "sha256-nk90qpKLwv/e9FiGmpM4i8O52Eo2MvuuWCbYdm00kgQ=",
     "sha256-ZnUwAsAo+UYRt7aMf1KDsr8vjagRaes8egzMtw5rCFs=",
+    "sha256-tgEOhbmNknc9nJsykP5V8NL302PWK0jC/OJO7BUPrsg=",
 }
 
 
@@ -47,6 +55,7 @@ class PartnerHtmlParser(HTMLParser):
         self.iframe_count = 0
         self.csp: dict[str, list[str]] = {}
         self._script_parts: list[str] | None = None
+        self._style_parts: list[str] | None = None
         self._in_head = False
         self._seen_resource = False
         self._csp_seen = False
@@ -58,6 +67,9 @@ class PartnerHtmlParser(HTMLParser):
         values = dict(attrs)
         if any(name.lower().startswith("on") for name, _ in attrs):
             raise ValueError(f"{self.path}: inline event handlers are not allowed")
+        for name, value in attrs:
+            if name.lower() == "style":
+                self._validate_css(value or "")
 
         if tag.lower() == "meta":
             name = (values.get("name") or "").lower()
@@ -107,16 +119,30 @@ class PartnerHtmlParser(HTMLParser):
             ):
                 raise ValueError(f"{self.path}: only YouTube privacy-enhanced embeds are allowed")
 
-        elif tag.lower() in {"link", "style", "img"}:
+        elif tag.lower() == "style":
+            self._seen_resource = True
+            if self._style_parts is not None:
+                raise ValueError(f"{self.path}: nested style tags are not allowed")
+            self._style_parts = []
+
+        elif tag.lower() in {"link", "img"}:
             self._seen_resource = True
 
     def handle_data(self, data: str) -> None:
         if self._script_parts is not None:
             self._script_parts.append(data)
+        if self._style_parts is not None:
+            self._style_parts.append(data)
 
     def handle_endtag(self, tag: str) -> None:
         if tag.lower() == "head":
             self._in_head = False
+            return
+        if tag.lower() == "style":
+            if self._style_parts is None:
+                raise ValueError(f"{self.path}: unmatched closing style tag")
+            self._validate_css("".join(self._style_parts))
+            self._style_parts = None
             return
         if tag.lower() != "script":
             return
@@ -129,6 +155,38 @@ class PartnerHtmlParser(HTMLParser):
             raise ValueError(f"{self.path}: unapproved inline script")
         self.script_hashes.add(script_hash)
         self._script_parts = None
+
+    def _validate_css(self, css: str) -> None:
+        error = f"{self.path}: CSS que carga recursos externos no está permitido"
+        normalized_css = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
+
+        def decode_escape(match: re.Match[str]) -> str:
+            code_point = match.group(1)
+            if code_point is None:
+                return match.group(2)
+            value = int(code_point, 16)
+            if value == 0 or value > 0x10FFFF or 0xD800 <= value <= 0xDFFF:
+                return "\uFFFD"
+            return chr(value)
+
+        normalized_css = CSS_ESCAPE_PATTERN.sub(decode_escape, normalized_css)
+        if CSS_UNSAFE_RESOURCE_PATTERN.search(normalized_css):
+            raise ValueError(error)
+
+        url_starts = list(CSS_URL_START_PATTERN.finditer(normalized_css))
+        url_matches = list(CSS_URL_PATTERN.finditer(normalized_css))
+        if len(url_starts) != len(url_matches):
+            raise ValueError(error)
+
+        for match in url_matches:
+            value = match.group(1).strip()
+            if len(value) >= 2 and value[0] in {"'", '"'} and value[-1] == value[0]:
+                value = value[1:-1].strip()
+            if re.fullmatch(r"\./[A-Za-z0-9_-]+\.webp", value, re.IGNORECASE):
+                continue
+            if value.lower().startswith("data:image/"):
+                continue
+            raise ValueError(error)
 
 
 def parse_content_security_policy(value: str, path: Path) -> dict[str, list[str]]:
@@ -183,6 +241,9 @@ def validate_partner_html(path: Path, html: str) -> PartnerHtmlParser:
         raise ValueError(f"{path}: malformed or hidden script tag")
     if parser.iframe_count != len(re.findall(r"<\s*iframe\b", html, re.IGNORECASE)):
         raise ValueError(f"{path}: malformed or hidden iframe tag")
+    if parser._style_parts is not None:
+        parser._validate_css("".join(parser._style_parts))
+        raise ValueError(f"{path}: unclosed style tag")
     if parser._script_parts is not None:
         raise ValueError(f"{path}: unclosed script tag")
     if not parser.csp:

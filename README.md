@@ -66,6 +66,10 @@ python scripts/generate_partners_data.py
 
 The generator rejects pages with unapproved scripts, inline event handlers, or non-YouTube iframes. It also checks the page's Content Security Policy, converts embedded images to WebP assets in the Partner folder, and regenerates `atcreators/partners-data.js`; do not edit that generated file by hand. GitHub Actions runs this validation and generation before deploying.
 
+## Cambiar el script de las páginas de Partner
+
+Si editás el script inline que exporta el Builder, recalculá su hash SHA-256 y actualizá el valor en la CSP de `buildExportHtml` en `builder/builder.html` y en `TRUSTED_INLINE_SCRIPT_HASHES` de `scripts/generate_partners_data.py`. El hash incluye el comentario y los espacios; si no coincide, el navegador bloqueará el script y el selector de idioma dejará de funcionar.
+
 ## License and permissions
 
 This repository is publicly viewable, but it is not open source and is not provided under an open-source license. All rights are reserved by Polilla Doméstica Creative Studios, subject to any rights held by the creators of Partner-submitted content. Only Polilla Doméstica Creative Studios is authorized to modify this project. See [LICENSE](./LICENSE) for the full terms.
