@@ -1,0 +1,156 @@
+from __future__ import annotations
+
+from base64 import b64encode
+from hashlib import sha256
+from io import BytesIO
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from PIL import Image
+
+import scripts.generate_partners_data as generator
+
+
+SAFE_SCRIPT = "document.documentElement.lang = 'es';"
+SAFE_SCRIPT_HASH = "sha256-" + b64encode(sha256(SAFE_SCRIPT.encode()).digest()).decode()
+TEST_TRUSTED_HASHES = {SAFE_SCRIPT_HASH}
+
+
+def partner_html(
+    body: str = "",
+    script: str = SAFE_SCRIPT,
+    extra_csp: str = "",
+    avatar: str = "",
+    csp_hash: str | None = None,
+) -> str:
+    script_hash = csp_hash or "sha256-" + b64encode(sha256(script.encode()).digest()).decode()
+    csp = (
+        "default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; "
+        "frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; "
+        f"script-src '{script_hash}'{extra_csp}"
+    )
+    return f"""<!DOCTYPE html>
+<html><head>
+<meta http-equiv="Content-Security-Policy" content="{csp}" />
+<meta name="atcreators-partner-slug" content="sample" />
+<meta name="atcreators-partner-handle" content="@sample" />
+<meta name="atcreators-partner-avatar" content="{avatar}" />
+</head><body>{body}<script>{script}</script></body></html>"""
+
+
+def png_data_uri() -> str:
+    image = Image.new("RGB", (4, 4), color=(30, 50, 70))
+    data = BytesIO()
+    image.save(data, format="PNG")
+    return "data:image/png;base64," + b64encode(data.getvalue()).decode()
+
+
+class GeneratePartnersDataTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.trusted_scripts = patch.object(
+            generator,
+            "TRUSTED_INLINE_SCRIPT_HASHES",
+            TEST_TRUSTED_HASHES,
+        )
+        self.trusted_scripts.start()
+        self.addCleanup(self.trusted_scripts.stop)
+
+    def test_rejects_unapproved_inline_script(self) -> None:
+        html = partner_html(script="alert('untrusted')", csp_hash=SAFE_SCRIPT_HASH)
+        with self.assertRaisesRegex(ValueError, "unapproved inline script"):
+            generator.validate_partner_html(Path("index.html"), html)
+
+        with self.assertRaisesRegex(ValueError, "malformed or hidden script tag"):
+            generator.validate_partner_html(
+                Path("index.html"),
+                partner_html(body="<!-- <script> -->"),
+            )
+
+    def test_rejects_event_handlers_and_untrusted_iframes(self) -> None:
+        with self.assertRaisesRegex(ValueError, "inline event handlers"):
+            generator.validate_partner_html(
+                Path("index.html"),
+                partner_html(body='<img src="x" onerror="alert(1)">'),
+            )
+
+        with self.assertRaisesRegex(ValueError, "YouTube privacy-enhanced"):
+            generator.validate_partner_html(
+                Path("index.html"),
+                partner_html(body='<iframe src="https://attacker.example/embed/video"></iframe>'),
+            )
+
+        with self.assertRaisesRegex(ValueError, "meta refresh redirects"):
+            generator.validate_partner_html(
+                Path("index.html"),
+                partner_html(body='<meta http-equiv="refresh" content="0;url=https://attacker.example">'),
+            )
+
+    def test_allows_only_youtube_privacy_enhanced_iframes(self) -> None:
+        html = partner_html(
+            body='<iframe src="https://www.youtube-nocookie.com/embed/abcdefghijk"></iframe>'
+        )
+        parsed = generator.validate_partner_html(Path("index.html"), html)
+        self.assertEqual(parsed.metadata["slug"], "sample")
+
+    def test_externalizes_embedded_images_to_webp_assets(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            partner_dir = Path(temp_dir) / "sample"
+            partner_dir.mkdir()
+            source = png_data_uri()
+            index_file = partner_dir / "index.html"
+            index_file.write_text(
+                partner_html(
+                    body=f'<img src="{source}" alt="Avatar">',
+                    avatar=source,
+                ),
+                encoding="utf-8",
+            )
+
+            partner = generator.load_partner(partner_dir)
+
+            self.assertEqual(partner["avatar"], "./partners/sample/avatar.webp")
+            self.assertTrue((partner_dir / "avatar.webp").is_file())
+            self.assertNotIn("data:image/", index_file.read_text(encoding="utf-8"))
+            with Image.open(partner_dir / "avatar.webp") as image:
+                self.assertEqual(image.format, "WEBP")
+
+    def test_rejects_csp_that_allows_untrusted_sources(self) -> None:
+        html = partner_html(extra_csp="; script-src 'unsafe-inline'")
+        with self.assertRaisesRegex(ValueError, "duplicate Content Security Policy directive"):
+            generator.validate_partner_html(Path("index.html"), html)
+
+        html = partner_html().replace(
+            f"script-src '{SAFE_SCRIPT_HASH}'",
+            "script-src 'unsafe-inline'",
+        )
+        with self.assertRaisesRegex(ValueError, "only allow approved script hashes"):
+            generator.validate_partner_html(Path("index.html"), html)
+
+    def test_requires_csp_before_page_resources(self) -> None:
+        html = partner_html().replace(
+            '<meta http-equiv="Content-Security-Policy"',
+            '<style>body { color: red; }</style><meta http-equiv="Content-Security-Policy"',
+        )
+        with self.assertRaisesRegex(ValueError, "must precede page resources"):
+            generator.validate_partner_html(Path("index.html"), html)
+
+    def test_normalizes_external_image_urls_before_using_them_in_css(self) -> None:
+        normalized = generator.normalize_https_image_url(
+            'https://images.example/avatar");body{color:red}',
+            Path("index.html"),
+            "avatar",
+        )
+        self.assertNotIn('"', normalized)
+        self.assertIn("%22", normalized)
+        with self.assertRaisesRegex(ValueError, "invalid external avatar image URL"):
+            generator.normalize_https_image_url(
+                "https://images.example/\nmalicious",
+                Path("index.html"),
+                "avatar",
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

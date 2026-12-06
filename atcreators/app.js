@@ -1,7 +1,9 @@
 const STORAGE_LANG_KEY = "atcreators_lang";
 const CONTACT_EMAIL = "pdcstudios.team@gmail.com";
-const MISSING_CONTEXT_MESSAGE =
-  "Without added context, we couldn't add this yet. Please wait or notify the team.";
+const MISSING_CONTEXT_MESSAGES = {
+  es: "Aún no hay información para mostrar. Espera un momento o avisa al equipo.",
+  en: "We don't have any information to show yet. Please wait or notify the team."
+};
 
 const TRANSLATIONS = {
   es: {
@@ -66,7 +68,7 @@ const TRANSLATIONS = {
     partnersSubtitle: "Directorio de creadores afiliados",
     viewPartnerSite: "Ver sitio",
     footerBrand: "atCreators — Polilla Doméstica Creative Studios",
-    missingContext: MISSING_CONTEXT_MESSAGE
+    missingContext: MISSING_CONTEXT_MESSAGES.es
   },
   en: {
     pageTitle: "atCreators — Polilla Doméstica Creative Studios",
@@ -91,18 +93,18 @@ const TRANSLATIONS = {
     whatIsTitle: "1. What is atCreators",
     whatIsParagraphs: [
       "Welcome, partner! We're Polilla Doméstica Creative Studios, and we've been working on this project for the past two years. So, are you interested in atCreators?",
-      "Well. We're atCreators, a borderless community. We plan to work with creators from all over the world, regardless of region, gender, or even the number of followers or views. We focus on finding people to work with every day, proposing projects, and hosting social events. We don't promise an \"increase in views\" just for joining us-we're not a streaming agency, and we're certainly not liars.",
+      "Well, we're atCreators, a borderless community. We plan to work with creators from all over the world, regardless of region, gender, or even the number of followers or views. We focus on finding people to work with every day, proposing projects, and hosting social events. We don't promise an \"increase in views\" just for joining us—we're not a streaming agency, and we're certainly not liars.",
       "The future doesn't look bright for us right now. The algorithm is working against us, platforms are becoming more hostile, and market saturation is stifling independent talent. But we can change that.",
       "We don't intend to fit into the current system; we intend to build an alternative space where we set the rules. Today we're a link in the chain, but tomorrow we'll be the bridge that allows thousands of creators, developers, musicians, and artists to move forward without fear and with complete freedom."
     ],
     partnerMeaningTitle: "2. What does it mean to be an @Partner",
     partnerMeaningParagraphs: [
-      "If you're a creator and would like to join the team, you can sign up today. There are no restrictions yet age, gender, country? You're welcome to join.",
+      "If you're a creator and would like to join the team, you can apply today. There are no restrictions based on age, gender, or country. Everyone is welcome to apply.",
       "The Partner Program is for those who want to be an integral part of the project; not everyone qualifies. The program allows you to be featured on our website, participate in our events, and socialize with other members of the program."
     ],
     teamTitle: "3. About the team",
     teamParagraphs: [
-      "We are Polilla Doméstica Creative Studios, a small team from Uruguay where we develop all sorts of things. We don't have any clear limits-if we want to, we make games, but we also do just about anything else.",
+      "We are Polilla Doméstica Creative Studios, a small team from Uruguay where we develop all sorts of things. We don't set strict limits—if we want to make games, we do, but we're also open to almost anything else.",
       "The team is currently led by Mathias Nicolás (ItsMatthias), our lead developer and source of creativity."
     ],
     howToJoinTitle: "4. How to join as @Partner",
@@ -130,7 +132,7 @@ const TRANSLATIONS = {
     partnersSubtitle: "Affiliated creators directory",
     viewPartnerSite: "View site",
     footerBrand: "atCreators — Polilla Doméstica Creative Studios",
-    missingContext: MISSING_CONTEXT_MESSAGE
+    missingContext: MISSING_CONTEXT_MESSAGES.en
   }
 };
 
@@ -238,7 +240,7 @@ function renderPartnersDirectory() {
 
     const msg = document.createElement("p");
     msg.className = "missing-context";
-    msg.textContent = MISSING_CONTEXT_MESSAGE;
+    msg.textContent = dict.missingContext;
 
     emptyBox.appendChild(msg);
     partnersListEl.appendChild(emptyBox);

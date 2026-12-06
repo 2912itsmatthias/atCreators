@@ -5,11 +5,18 @@ Run from the project root with: python scripts/generate_partners_data.py
 
 from __future__ import annotations
 
+from base64 import b64decode, b64encode
+from hashlib import sha256
 from html.parser import HTMLParser
+from io import BytesIO
 import json
 from pathlib import Path
 import re
 import sys
+from urllib.parse import quote, urlsplit, urlunsplit
+import warnings
+
+from PIL import Image, UnidentifiedImageError
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -18,35 +25,283 @@ OUTPUT_FILE = PROJECT_ROOT / "atcreators" / "partners-data.js"
 META_PREFIX = "atcreators-partner-"
 META_FIELDS = {"slug", "handle", "name", "category", "avatar", "banner"}
 SLUG_PATTERN = re.compile(r"[A-Za-z0-9_-]+\Z")
+IMAGE_DATA_URI_PATTERN = re.compile(
+    r"data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})",
+    re.IGNORECASE,
+)
+MAX_EMBEDDED_IMAGE_BYTES = 6 * 1024 * 1024
+MAX_IMAGE_PIXELS = 40_000_000
+TRUSTED_INLINE_SCRIPT_HASHES = {
+    "sha256-nk90qpKLwv/e9FiGmpM4i8O52Eo2MvuuWCbYdm00kgQ=",
+    "sha256-ZnUwAsAo+UYRt7aMf1KDsr8vjagRaes8egzMtw5rCFs=",
+}
 
 
-class PartnerMetadataParser(HTMLParser):
-    def __init__(self) -> None:
+class PartnerHtmlParser(HTMLParser):
+    def __init__(self, path: Path) -> None:
         super().__init__(convert_charrefs=True)
+        self.path = path
         self.metadata: dict[str, str] = {}
+        self.script_hashes: set[str] = set()
+        self.script_count = 0
+        self.iframe_count = 0
+        self.csp: dict[str, list[str]] = {}
+        self._script_parts: list[str] | None = None
+        self._in_head = False
+        self._seen_resource = False
+        self._csp_seen = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag.lower() != "meta":
-            return
+        if tag.lower() == "head":
+            self._in_head = True
 
         values = dict(attrs)
-        name = (values.get("name") or "").lower()
-        if not name.startswith(META_PREFIX):
-            return
+        if any(name.lower().startswith("on") for name, _ in attrs):
+            raise ValueError(f"{self.path}: inline event handlers are not allowed")
 
-        field = name.removeprefix(META_PREFIX)
-        if field not in META_FIELDS:
-            return
-        if field in self.metadata:
-            raise ValueError(f"duplicate metadata field '{field}'")
+        if tag.lower() == "meta":
+            name = (values.get("name") or "").lower()
+            if name.startswith(META_PREFIX):
+                field = name.removeprefix(META_PREFIX)
+                if field in META_FIELDS:
+                    if field in self.metadata:
+                        raise ValueError(f"{self.path}: duplicate metadata field '{field}'")
+                    self.metadata[field] = values.get("content") or ""
 
-        self.metadata[field] = values.get("content") or ""
+            http_equiv = (values.get("http-equiv") or "").lower()
+            if http_equiv == "refresh":
+                raise ValueError(f"{self.path}: meta refresh redirects are not allowed")
+            if http_equiv == "content-security-policy":
+                if not self._in_head:
+                    raise ValueError(f"{self.path}: Content-Security-Policy metadata must be in the head")
+                if self._csp_seen:
+                    raise ValueError(f"{self.path}: duplicate Content-Security-Policy metadata")
+                if self._seen_resource:
+                    raise ValueError(f"{self.path}: Content-Security-Policy metadata must precede page resources")
+                self._csp_seen = True
+                self.csp = parse_content_security_policy(values.get("content") or "", self.path)
+
+        elif tag.lower() == "script":
+            self._seen_resource = True
+            self.script_count += 1
+            if self._script_parts is not None:
+                raise ValueError(f"{self.path}: nested script tags are not allowed")
+            if attrs:
+                raise ValueError(f"{self.path}: script tags with attributes are not allowed")
+            self._script_parts = []
+
+        elif tag.lower() == "iframe":
+            self._seen_resource = True
+            self.iframe_count += 1
+            src = values.get("src") or ""
+            parsed_url = urlsplit(src)
+            if (
+                parsed_url.scheme != "https"
+                or parsed_url.hostname != "www.youtube-nocookie.com"
+                or parsed_url.username
+                or parsed_url.password
+                or not re.fullmatch(r"/embed/[A-Za-z0-9_-]{11}", parsed_url.path)
+                or parsed_url.query
+                or parsed_url.fragment
+                or "srcdoc" in values
+            ):
+                raise ValueError(f"{self.path}: only YouTube privacy-enhanced embeds are allowed")
+
+        elif tag.lower() in {"link", "style", "img"}:
+            self._seen_resource = True
+
+    def handle_data(self, data: str) -> None:
+        if self._script_parts is not None:
+            self._script_parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() == "head":
+            self._in_head = False
+            return
+        if tag.lower() != "script":
+            return
+        if self._script_parts is None:
+            raise ValueError(f"{self.path}: unmatched closing script tag")
+
+        script = "".join(self._script_parts).encode("utf-8")
+        script_hash = "sha256-" + b64encode(sha256(script).digest()).decode("ascii")
+        if script_hash not in TRUSTED_INLINE_SCRIPT_HASHES:
+            raise ValueError(f"{self.path}: unapproved inline script")
+        self.script_hashes.add(script_hash)
+        self._script_parts = None
+
+
+def parse_content_security_policy(value: str, path: Path) -> dict[str, list[str]]:
+    directives: dict[str, list[str]] = {}
+    for raw_directive in value.split(";"):
+        parts = raw_directive.split()
+        if not parts:
+            continue
+        name = parts[0].lower()
+        if name in directives:
+            raise ValueError(f"{path}: duplicate Content Security Policy directive '{name}'")
+        directives[name] = parts[1:]
+
+    required = {
+        "default-src": ["'none'"],
+        "img-src": ["'self'", "https:", "data:"],
+        "style-src": ["'unsafe-inline'"],
+        "frame-src": ["https://www.youtube-nocookie.com"],
+        "base-uri": ["'none'"],
+        "form-action": ["'none'"],
+    }
+    for name, sources in required.items():
+        if directives.get(name) != sources:
+            raise ValueError(f"{path}: Content Security Policy must set {name} to {' '.join(sources)}")
+
+    if set(directives) - (set(required) | {"script-src"}):
+        raise ValueError(f"{path}: Content Security Policy contains unsupported directives")
+
+    script_sources = directives.get("script-src", [])
+    if script_sources == ["'none'"] or not script_sources:
+        return directives
+    allowed_script_hashes = {
+        source[1:-1]
+        for source in script_sources
+        if source.startswith("'") and source.endswith("'")
+    }
+    if (
+        not script_sources
+        or len(allowed_script_hashes) != len(script_sources)
+        or not allowed_script_hashes.issubset(TRUSTED_INLINE_SCRIPT_HASHES)
+    ):
+        raise ValueError(f"{path}: Content Security Policy must only allow approved script hashes")
+    return directives
+
+
+def validate_partner_html(path: Path, html: str) -> PartnerHtmlParser:
+    parser = PartnerHtmlParser(path)
+    parser.feed(html)
+    parser.close()
+
+    if parser.script_count != len(re.findall(r"<\s*script\b", html, re.IGNORECASE)):
+        raise ValueError(f"{path}: malformed or hidden script tag")
+    if parser.iframe_count != len(re.findall(r"<\s*iframe\b", html, re.IGNORECASE)):
+        raise ValueError(f"{path}: malformed or hidden iframe tag")
+    if parser._script_parts is not None:
+        raise ValueError(f"{path}: unclosed script tag")
+    if not parser.csp:
+        raise ValueError(f"{path}: missing required Content-Security-Policy metadata")
+    script_sources = parser.csp.get("script-src", [])
+    csp_script_hashes = {source[1:-1] for source in script_sources if source.startswith("'") and source.endswith("'")}
+    if parser.script_hashes:
+        if parser.script_hashes != csp_script_hashes:
+            raise ValueError(f"{path}: Content-Security-Policy must authorize only its trusted inline script")
+    elif script_sources and script_sources != ["'none'"]:
+        raise ValueError(f"{path}: Content-Security-Policy must not authorize unused scripts")
+    return parser
+
+
+def decode_image(data_uri: str, path: Path) -> bytes:
+    match = IMAGE_DATA_URI_PATTERN.fullmatch(data_uri)
+    if not match:
+        raise ValueError(f"{path}: unsupported embedded image format")
+
+    if len(match.group(2)) > MAX_EMBEDDED_IMAGE_BYTES * 4 // 3 + 4:
+        raise ValueError(f"{path}: embedded image exceeds the size limit")
+    try:
+        image_bytes = b64decode(match.group(2), validate=True)
+    except ValueError as error:
+        raise ValueError(f"{path}: invalid embedded image data") from error
+    if len(image_bytes) > MAX_EMBEDDED_IMAGE_BYTES:
+        raise ValueError(f"{path}: embedded image exceeds the size limit")
+
+    expected_format = {"png": "PNG", "jpeg": "JPEG", "webp": "WEBP"}[match.group(1).lower()]
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(BytesIO(image_bytes)) as image:
+                if image.format != expected_format:
+                    raise ValueError(f"{path}: embedded image MIME type does not match its content")
+                if image.width * image.height > MAX_IMAGE_PIXELS:
+                    raise ValueError(f"{path}: embedded image exceeds the pixel limit")
+                image.load()
+                has_alpha = "A" in image.getbands() or "transparency" in image.info
+                converted = image.convert("RGBA" if has_alpha else "RGB")
+                output = BytesIO()
+                converted.save(output, format="WEBP", quality=85, method=6)
+                return output.getvalue()
+    except (Image.DecompressionBombError, Image.DecompressionBombWarning, UnidentifiedImageError, OSError) as error:
+        raise ValueError(f"{path}: embedded image could not be decoded safely") from error
+
+
+def externalize_embedded_images(folder: Path, html: str, metadata: dict[str, str]) -> str:
+    matches = list(IMAGE_DATA_URI_PATTERN.finditer(html))
+    if not matches:
+        return html
+
+    image_sources = list(dict.fromkeys(match.group(0) for match in matches))
+    source_to_name: dict[str, str] = {}
+    for field in ("avatar", "banner"):
+        source = metadata.get(field, "")
+        if IMAGE_DATA_URI_PATTERN.fullmatch(source):
+            source_to_name.setdefault(source, f"{field}.webp")
+
+    next_image_number = 1
+    for source in image_sources:
+        if source not in source_to_name:
+            source_to_name[source] = f"image-{next_image_number}.webp"
+            next_image_number += 1
+
+    total_bytes = 0
+    image_assets: list[tuple[str, bytes]] = []
+    for source, filename in source_to_name.items():
+        image_bytes = decode_image(source, folder / filename)
+        total_bytes += len(b64decode(IMAGE_DATA_URI_PATTERN.fullmatch(source).group(2)))
+        if total_bytes > MAX_EMBEDDED_IMAGE_BYTES:
+            raise ValueError(f"{folder / 'index.html'}: embedded images exceed the total size limit")
+        image_assets.append((filename, image_bytes))
+
+    for filename, image_bytes in image_assets:
+        (folder / filename).write_bytes(image_bytes)
+
+    return IMAGE_DATA_URI_PATTERN.sub(
+        lambda match: f"./{source_to_name[match.group(0)]}",
+        html,
+    )
+
+
+def normalize_https_image_url(value: str, path: Path, field: str) -> str:
+    if any(ord(character) < 0x20 for character in value):
+        raise ValueError(f"{path}: invalid external {field} image URL")
+
+    try:
+        parsed_url = urlsplit(value)
+        hostname = parsed_url.hostname or ""
+        port = parsed_url.port
+    except ValueError as error:
+        raise ValueError(f"{path}: invalid external {field} image URL") from error
+    if (
+        parsed_url.scheme.lower() != "https"
+        or not re.fullmatch(r"[A-Za-z0-9.-]+", hostname)
+        or parsed_url.username
+        or parsed_url.password
+    ):
+        raise ValueError(f"{path}: invalid external {field} image URL")
+
+    netloc = hostname.lower() + (f":{port}" if port else "")
+    safe_url_characters = "/:@!$&'()*+,;=-._~%"
+    safe_query_characters = safe_url_characters + "?"
+    return urlunsplit(
+        (
+            "https",
+            netloc,
+            quote(parsed_url.path, safe=safe_url_characters),
+            quote(parsed_url.query, safe=safe_query_characters),
+            quote(parsed_url.fragment, safe=safe_query_characters),
+        )
+    )
 
 
 def load_partner(folder: Path) -> dict[str, str]:
     index_file = folder / "index.html"
-    parser = PartnerMetadataParser()
-    parser.feed(index_file.read_text(encoding="utf-8-sig"))
+    html = index_file.read_text(encoding="utf-8-sig")
+    parser = validate_partner_html(index_file, html)
 
     slug = folder.name
     if not SLUG_PATTERN.fullmatch(slug):
@@ -62,13 +317,33 @@ def load_partner(folder: Path) -> dict[str, str]:
             f"{index_file}: metadata slug '{metadata['slug']}' does not match folder '{slug}'"
         )
 
+    updated_html = externalize_embedded_images(folder, html, metadata)
+    if updated_html != html:
+        index_file.write_text(updated_html, encoding="utf-8")
+        html = updated_html
+        parser = validate_partner_html(index_file, html)
+        metadata = parser.metadata
+
+    def directory_image(field: str) -> str:
+        value = metadata.get(field, "").strip()
+        if not value:
+            return ""
+        if re.match(r"https://", value, re.IGNORECASE):
+            return normalize_https_image_url(value, index_file, field)
+        if not re.fullmatch(r"\./[A-Za-z0-9_-]+\.webp", value):
+            raise ValueError(f"{index_file}: {field} must reference a local WebP asset or HTTPS URL")
+        asset = folder / value[2:]
+        if not asset.is_file():
+            raise ValueError(f"{index_file}: missing {field} image asset '{value[2:]}'")
+        return f"./partners/{slug}/{asset.name}"
+
     return {
         "slug": slug,
         "handle": metadata["handle"] or f"@{slug}",
         "name": metadata.get("name", ""),
         "category": metadata.get("category", ""),
-        "avatar": metadata.get("avatar", ""),
-        "banner": metadata.get("banner", ""),
+        "avatar": directory_image("avatar"),
+        "banner": directory_image("banner"),
         "url": f"./partners/{slug}/index.html",
     }
 

@@ -30,6 +30,7 @@ atcreators/
 │   └── workflows/
 │       └── pages.yml
 ├── index.html                 # Redirects the Pages site root to the Hub
+├── requirements-build.txt     # Python dependency for image conversion
 └── scripts/
     └── generate_partners_data.py
 ```
@@ -51,13 +52,19 @@ Each Partner page must include metadata in its `<head>` using these names:
 
 The slug must match the Partner's folder name. Optional metadata fields are `name`, `category`, `avatar`, and `banner`, using the same `atcreators-partner-` prefix.
 
-After adding or updating a Partner page, run this from the repository root:
+Before running the generator locally, install the build dependency:
+
+```bash
+python -m pip install -r requirements-build.txt
+```
+
+Then validate and process Partner pages from the repository root:
 
 ```bash
 python scripts/generate_partners_data.py
 ```
 
-This regenerates `atcreators/partners-data.js`; do not edit that generated file by hand.
+The generator rejects pages with unapproved scripts, inline event handlers, or non-YouTube iframes. It also checks the page's Content Security Policy, converts embedded images to WebP assets in the Partner folder, and regenerates `atcreators/partners-data.js`; do not edit that generated file by hand. GitHub Actions runs this validation and generation before deploying.
 
 ## License and permissions
 
