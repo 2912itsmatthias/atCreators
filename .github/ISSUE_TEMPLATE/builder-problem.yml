@@ -1,7 +1,7 @@
 name: Builder problem
 description: The Profile Builder fails, refuses to export, or produces a package that looks wrong.
 title: "[Builder] "
-labels: ["builder"]
+labels: ["bug"]
 body:
   - type: markdown
     attributes:

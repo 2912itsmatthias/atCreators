@@ -34,8 +34,17 @@
       margin: 1rem auto 0;
     }
 
+    .not-found-code {
+      margin: 0;
+      color: var(--brand-gold);
+      font-size: clamp(4rem, 11vw, 7rem);
+      font-weight: 800;
+      letter-spacing: -0.06em;
+      line-height: 0.85;
+    }
+
     .not-found h1 {
-      margin: 0.25rem 0 0.75rem;
+      margin: 0.6rem 0 0.75rem;
       font-size: clamp(2rem, 5vw, 3rem);
       letter-spacing: -0.035em;
       line-height: 1.05;
@@ -129,7 +138,7 @@
   <main class="container main-content">
     <section class="not-found">
       <div class="not-found-copy">
-        <p class="eyebrow">Error 404</p>
+        <p class="not-found-code">404</p>
         <h1 data-i18n="notFoundHeading">Page not found</h1>
         <p class="not-found-text" data-i18n="notFoundDescription">The link may be outdated or the page may have moved.</p>
         <div class="hub-hero-actions">

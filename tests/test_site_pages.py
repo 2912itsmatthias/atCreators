@@ -71,6 +71,13 @@ class NotFoundPageTests(unittest.TestCase):
         self.assertIn("Spark", self.html)
         self.assertIn('data-i18n-alt="sparkAlt"', self.html)
 
+    def test_the_error_code_leads_the_message(self) -> None:
+        self.assertIn('<p class="not-found-code">404</p>', self.html)
+        # It has to read as a number, not as part of the sentence after it.
+        code = self.html.index('class="not-found-code"')
+        self.assertLess(code, self.html.index("<h1"), "404 comes before the heading")
+        self.assertIn(".not-found-code {", self.html, "the code needs its own size")
+
     def test_figure_structure_is_valid(self) -> None:
         # figcaption must be a direct child of figure, otherwise browsers relocate it.
         figure = re.search(r"<figure[^>]*>(.*?)</figure>", self.html, re.DOTALL)

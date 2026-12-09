@@ -1,7 +1,7 @@
 name: Broken profile
 description: A published Partner page shows the wrong content, a broken image or a dead link.
 title: "[Profile] "
-labels: ["profile"]
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
