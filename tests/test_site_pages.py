@@ -1,0 +1,127 @@
+"""Checks for the site-level pages that are not Partner profiles.
+
+The 404 page is served by GitHub Pages at whatever URL failed, so its asset paths
+only work because the page computes the site root at runtime. These tests keep
+that contract, the translations and the mascot asset from drifting.
+"""
+
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PAGE_404 = ROOT / "404.html"
+LANGUAGE_FILE = ROOT / "atcreators" / "site-language.js"
+SPARK = ROOT / "atcreators" / "spark.webp"
+
+
+def translation_keys(source: str, language: str) -> set[str]:
+    """Collect the keys of one language block in site-language.js."""
+    start = source.index(f"    {language}: {{")
+    end = source.index("\n    }", start)
+    block = source[start:end]
+    return set(re.findall(r"^\s{6}([A-Za-z0-9_]+):", block, re.MULTILINE))
+
+
+class NotFoundPageTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.html = PAGE_404.read_text(encoding="utf-8")
+        cls.language_source = LANGUAGE_FILE.read_text(encoding="utf-8")
+
+    def test_page_exists(self) -> None:
+        self.assertTrue(PAGE_404.is_file(), "404.html must live at the site root")
+
+    def test_computes_site_root_before_any_asset(self) -> None:
+        # A relative asset path breaks at /atCreators/atcreators/zorra, because the
+        # browser resolves it against the failed URL, not against the site root.
+        base_script = self.html.index("location.pathname")
+        first_asset = self.html.index("<link rel=\"icon\"")
+        self.assertLess(base_script, first_asset, "the base href must be written before assets are requested")
+        self.assertIn("document.write('<base href=\"' + base + '\">')", self.html)
+        # On a project page the repository name is the first path segment. It cannot
+        # be found by searching for "atcreators": the repository is called
+        # "atCreators", so the case differs and a deep-as-/atcreators search fails.
+        self.assertIn("location.hostname", self.html, "the site root depends on the host")
+        self.assertIn('segments[0]', self.html, "project pages use the first segment as the base")
+        self.assertIn('location.protocol === "file:"', self.html, "local preview needs a relative base")
+
+    def test_relative_assets_resolve_from_the_site_root(self) -> None:
+        # Ignore the inline script: its document.write string is not a real asset.
+        markup = re.sub(r"<script\b[^>]*>.*?</script>", "", self.html, flags=re.DOTALL)
+        references = re.findall(r'(?:href|src)="([^"]+)"', markup)
+        local = [value for value in references if not value.startswith(("http", "#", "mailto:"))]
+        self.assertTrue(local, "the page must reference its own assets")
+        for reference in local:
+            with self.subTest(reference=reference):
+                path = reference.split("#", 1)[0]
+                self.assertFalse(path.startswith("/"), "use base-relative paths, not root-relative ones")
+                self.assertTrue((ROOT / path).exists(), f"{reference} does not exist")
+
+    def test_links_to_the_hub_and_the_directory(self) -> None:
+        self.assertIn('href="atcreators/index.html#/hub"', self.html)
+        self.assertIn('href="atcreators/index.html#/partners"', self.html)
+
+    def test_uses_the_split_layout_with_the_mascot(self) -> None:
+        self.assertIn('class="not-found"', self.html)
+        self.assertIn('src="atcreators/spark.webp"', self.html)
+        self.assertIn("grid-template-columns", self.html)
+        # The caption and the alternative text must name the character.
+        self.assertIn("<figcaption", self.html)
+        self.assertIn("Spark", self.html)
+        self.assertIn('data-i18n-alt="sparkAlt"', self.html)
+
+    def test_figure_structure_is_valid(self) -> None:
+        # figcaption must be a direct child of figure, otherwise browsers relocate it.
+        figure = re.search(r"<figure[^>]*>(.*?)</figure>", self.html, re.DOTALL)
+        self.assertIsNotNone(figure)
+        self.assertNotIn("<div>", figure.group(1))
+
+    def test_every_translation_key_exists_in_both_languages(self) -> None:
+        english = translation_keys(self.language_source, "en")
+        spanish = translation_keys(self.language_source, "es")
+        self.assertEqual(english, spanish, "both language blocks must define the same keys")
+
+        attributes = {
+            "data-i18n": "textContent",
+            "data-i18n-title": "title",
+            "data-i18n-description": "description",
+            "data-i18n-alt": "alt",
+            "data-i18n-aria-label": "aria-label",
+        }
+        used = set()
+        for attribute in attributes:
+            used.update(re.findall(rf'{attribute}="([^"]+)"', self.html))
+
+        self.assertTrue(used)
+        for key in sorted(used):
+            with self.subTest(key=key):
+                self.assertIn(key, english, f"{key} is missing from the English dictionary")
+
+    def test_default_copy_is_english(self) -> None:
+        # The markup ships English text so the page reads correctly before JS runs.
+        self.assertIn(">Page not found</h1>", self.html)
+        self.assertIn("The link may be outdated or the page may have moved.", self.html)
+
+
+class SparkAssetTests(unittest.TestCase):
+    def test_asset_is_a_webp_with_transparency(self) -> None:
+        self.assertTrue(SPARK.is_file(), "atcreators/spark.webp must exist")
+        data = SPARK.read_bytes()
+        self.assertEqual(data[8:12], b"WEBP", "the mascot must be a real WebP file")
+        self.assertLess(len(data), 400 * 1024, "the mascot should stay small")
+
+        try:
+            from PIL import Image
+        except ImportError:  # pragma: no cover - Pillow is a build dependency
+            self.skipTest("Pillow is not installed")
+
+        with Image.open(SPARK) as image:
+            self.assertEqual(image.mode, "RGBA", "the mascot needs an alpha channel")
+            self.assertEqual(image.getchannel("A").getextrema()[0], 0, "the background must be transparent")
+            width, height = image.size
+            self.assertGreater(height, width, "the mascot is a portrait crop")
+
+
+if __name__ == "__main__":
+    unittest.main()

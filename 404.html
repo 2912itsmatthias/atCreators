@@ -6,8 +6,112 @@
   <title data-i18n-title="notFoundTitle">Page not found — atCreators</title>
   <meta name="description" content="The requested page could not be found." data-i18n-description="notFoundDescription" />
   <meta name="robots" content="noindex, follow" />
+  <script>
+    // GitHub Pages serves this file at whatever URL failed, at any depth, so a
+    // relative path like "atcreators/styles.css" would resolve against the broken
+    // URL instead of the site root. Work out the root before anything is fetched.
+    (function () {
+      var segments = location.pathname.split("/").filter(Boolean);
+      var base = "/";
+      if (location.protocol === "file:") {
+        base = "./";
+      } else if (/\.github\.io$/i.test(location.hostname) && segments.length) {
+        // Project page: the first segment is the repository name.
+        base = "/" + segments[0] + "/";
+      }
+      document.write('<base href="' + base + '">');
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="atcreators/favicon.svg" />
   <link rel="stylesheet" href="atcreators/styles.css" />
+  <style>
+    .not-found {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+      align-items: center;
+      gap: 2.5rem;
+      max-width: 960px;
+      margin: 1rem auto 0;
+    }
+
+    .not-found h1 {
+      margin: 0.25rem 0 0.75rem;
+      font-size: clamp(2rem, 5vw, 3rem);
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+    }
+
+    .not-found-text {
+      margin: 0;
+      max-width: 34ch;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    .not-found .hub-hero-actions {
+      margin-top: 1.75rem;
+    }
+
+    .not-found-art {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0;
+    }
+
+    .not-found-art::before {
+      content: "";
+      position: absolute;
+      inset: 12% 6% 6%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 212, 59, 0.18), transparent 68%);
+      pointer-events: none;
+    }
+
+    .not-found-art img {
+      position: relative;
+      width: 100%;
+      max-width: 330px;
+      height: auto;
+      filter: drop-shadow(0 22px 44px rgba(0, 0, 0, 0.45));
+    }
+
+    .not-found-caption {
+      position: relative;
+      margin: 0.35rem 0 0;
+      color: var(--brand-gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 760px) {
+      .not-found {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        text-align: center;
+      }
+
+      .not-found-text {
+        margin: 0 auto;
+      }
+
+      .not-found .hub-hero-actions {
+        justify-content: center;
+        margin-top: 1.25rem;
+      }
+
+      .not-found-art {
+        order: -1;
+      }
+
+      .not-found-art img {
+        max-width: 190px;
+      }
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -23,14 +127,20 @@
     </div>
   </header>
   <main class="container main-content">
-    <section class="hub-card">
-      <p class="eyebrow">Error 404</p>
-      <h1 data-i18n="notFoundHeading">Page not found</h1>
-      <p data-i18n="notFoundDescription">The link may be outdated or the page may have moved.</p>
-      <div class="hub-hero-actions">
-        <a class="btn-primary" href="atcreators/index.html#/hub" data-i18n="goToHub">Go to Hub</a>
-        <a class="btn-secondary" href="atcreators/index.html#/partners" data-i18n="viewPartners">View Partners</a>
+    <section class="not-found">
+      <div class="not-found-copy">
+        <p class="eyebrow">Error 404</p>
+        <h1 data-i18n="notFoundHeading">Page not found</h1>
+        <p class="not-found-text" data-i18n="notFoundDescription">The link may be outdated or the page may have moved.</p>
+        <div class="hub-hero-actions">
+          <a class="btn-primary" href="atcreators/index.html#/hub" data-i18n="goToHub">Go to Hub</a>
+          <a class="btn-secondary" href="atcreators/index.html#/partners" data-i18n="viewPartners">View Partners</a>
+        </div>
       </div>
+      <figure class="not-found-art">
+        <img src="atcreators/spark.webp" width="640" height="1026" alt="Spark, the atCreators mascot, smiling with one hand behind his head." data-i18n-alt="sparkAlt" />
+        <figcaption class="not-found-caption">Spark</figcaption>
+      </figure>
     </section>
   </main>
   <script src="atcreators/site-language.js"></script>

@@ -51,6 +51,7 @@
       notFoundTitle: "Page not found — atCreators",
       notFoundHeading: "Page not found",
       notFoundDescription: "The link may be outdated or the page may have moved.",
+      sparkAlt: "Spark, the atCreators mascot, smiling with one hand behind his head.",
       goToHub: "Go to Hub",
       viewPartners: "View Partners"
     },
@@ -105,6 +106,7 @@
       notFoundTitle: "Página no encontrada — atCreators",
       notFoundHeading: "Página no encontrada",
       notFoundDescription: "El enlace puede estar desactualizado o la página pudo haberse movido.",
+      sparkAlt: "Spark, la mascota de atCreators, sonriendo con una mano detrás de la cabeza.",
       goToHub: "Ir al Hub",
       viewPartners: "Ver Partners"
     }
@@ -139,6 +141,10 @@
 
     document.querySelectorAll("[data-i18n-aria-label]").forEach(function (element) {
       element.setAttribute("aria-label", dictionary[element.dataset.i18nAriaLabel]);
+    });
+
+    document.querySelectorAll("[data-i18n-alt]").forEach(function (element) {
+      element.setAttribute("alt", dictionary[element.dataset.i18nAlt]);
     });
 
     document.querySelectorAll("[data-site-i18n]").forEach(function (element) {
