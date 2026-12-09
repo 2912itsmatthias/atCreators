@@ -273,13 +273,18 @@
 
     .export-panel {
       border-color: rgba(122, 162, 247, 0.55);
-      max-height: 40vh;
-      overflow-y: auto;
+      flex: none;
+      scroll-margin-top: 0.5rem;
     }
 
     .export-summary {
       margin: 0 0 0.5rem;
       font-size: 0.85rem;
+      overflow-wrap: anywhere;
+    }
+
+    .export-summary.failed {
+      color: var(--danger);
     }
 
     .export-details {
@@ -289,6 +294,8 @@
       color: var(--muted);
       display: grid;
       gap: 0.25rem;
+      max-height: 22vh;
+      overflow-y: auto;
     }
 
     .export-details .bad {
@@ -811,7 +818,6 @@
   </div>
 
   <script src="../atcreators/partner-tags.js"></script>
-  <script src="../atcreators/partners-data.js"></script>
   <script src="builder-export.js"></script>
   <script>
     const CREATOR_LANGUAGES = [
@@ -960,7 +966,6 @@
         exportFailed: "No se pudo generar el paquete: {reason}",
         exportSlugInvalid: "El Usuario / Carpeta solo admite letras, números, guiones o guiones bajos (máx. 64).",
         exportSlugReserved: "Ese nombre está reservado. Elige otro Usuario / Carpeta.",
-        exportSlugCollision: "Ya existe un Partner publicado con ese Usuario / Carpeta. Elige otro para no sobrescribirlo.",
         exportImageDownloading: "Descargando {role}...",
         exportImageLocalized: "{file} se guardó como imagen local.",
         exportImageExternal: "{role}: no se pudo descargar; se conserva la URL externa.",
@@ -1084,7 +1089,6 @@
         exportFailed: "Could not build the package: {reason}",
         exportSlugInvalid: "User / Folder accepts only letters, numbers, hyphens or underscores (max. 64).",
         exportSlugReserved: "That name is reserved. Pick another User / Folder.",
-        exportSlugCollision: "A published Partner already uses that User / Folder. Pick another one to avoid overwriting it.",
         exportImageDownloading: "Downloading {role}...",
         exportImageLocalized: "{file} was saved as a local image.",
         exportImageExternal: "{role}: the download failed; the external URL is kept.",
@@ -2727,7 +2731,7 @@ ${htmlCloseTag}`;
       const detailsEl = document.getElementById("export-details");
       panel.hidden = false;
       summaryEl.textContent = summary;
-      summaryEl.style.color = failed ? "var(--danger)" : "";
+      summaryEl.className = failed ? "export-summary failed" : "export-summary";
       detailsEl.replaceChildren();
       entries.forEach((entry) => {
         const item = document.createElement("li");
@@ -2741,15 +2745,6 @@ ${htmlCloseTag}`;
     document.getElementById("export-panel-close").addEventListener("click", () => {
       document.getElementById("export-panel").hidden = true;
     });
-
-    function existingPublishedSlugs() {
-      const data = Array.isArray(window.PARTNERS_DATA) ? window.PARTNERS_DATA : [];
-      return new Set(
-        data
-          .map((partner) => String(partner && partner.slug ? partner.slug : "").toLowerCase())
-          .filter(Boolean)
-      );
-    }
 
     function dataUriToBytes(source) {
       const match = /^data:image\/(?:png|jpeg|webp);base64,([a-z0-9+/]+={0,2})$/i.exec(String(source ?? ""));
@@ -2904,10 +2899,6 @@ ${htmlCloseTag}`;
       }
       if (problem === "reserved") {
         renderExportPanel(tr("exportSlugReserved"), [], true);
-        return;
-      }
-      if (existingPublishedSlugs().has(slug.toLowerCase())) {
-        renderExportPanel(tr("exportSlugCollision"), [], true);
         return;
       }
 

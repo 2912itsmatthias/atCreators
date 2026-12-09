@@ -51,10 +51,10 @@ The Partner Page Builder is available at <https://2912itsmatthias.github.io/atCr
 
 ## Publish a new Partner
 
-1. Open the Builder and fill in the profile. The **User / Folder** field is the Partner slug (`atcreators-partner-slug`); it accepts 1–64 letters, numbers, hyphens or underscores and must not reuse the slug of a published Partner.
+1. Open the Builder and fill in the profile. The **User / Folder** field is the Partner slug (`atcreators-partner-slug`); it accepts 1-64 letters, numbers, hyphens or underscores. Reusing the slug of a published Partner is allowed, so an existing Partner can rebuild their own page; PDCS reviews the package before anything is replaced.
 2. Use **ZIP package** to download `{slug}.zip`. The archive contains exactly one folder, `{slug}/`, with `index.html`, the canonical `avatar.webp` / `banner.webp` / `image-NN.webp` files used by the page (a repeated source image is stored once and shared), and any other images the page references. An optional `export-report.txt` sits next to that folder and lists which images were localized, which ones kept an external URL, and why. It never contains full URLs, tokens or local paths, and no manifest is written inside `{slug}/`.
 3. Send the ZIP for review. Publishing is controlled by Polilla Doméstica Creative Studios (PDCS); the Builder never pushes to the repository and never publishes on its own.
-4. After approval, PDCS copies **only** the `{slug}/` folder into `atcreators/partners/{slug}/`, runs the generator, and commits both the new folder and the regenerated `partners-data.js` / `sitemap.xml`.
+4. After approval, PDCS copies **only** the `{slug}/` folder into `atcreators/partners/{slug}/`, replacing the previous version of that profile if it exists, then runs the generator and commits both the folder and the regenerated `partners-data.js` / `sitemap.xml`.
 
 ### Images and external URLs
 

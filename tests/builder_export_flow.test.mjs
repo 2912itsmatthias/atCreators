@@ -77,7 +77,7 @@ function makeElement(tagName = "div") {
   return element;
 }
 
-function createHarness({ partners = [{ slug: "ItsMatthias" }] } = {}) {
+function createHarness() {
   const elements = new Map();
   const downloads = [];
   const blobs = new Map();
@@ -112,7 +112,6 @@ function createHarness({ partners = [{ slug: "ItsMatthias" }] } = {}) {
   const window = {
     location: { href: "http://127.0.0.1:8765/builder/builder.html" },
     PARTNER_TAGS: [],
-    PARTNERS_DATA: partners,
     confirm: () => true,
     alert: (message) => alerts.push(String(message)),
     dispatchEvent() {},
@@ -280,15 +279,20 @@ test("exports a clean partner package that passes the Python generator", async (
   }
 });
 
-test("collision with a published partner slug is blocked", async () => {
-  const harness = createHarness({ partners: [{ slug: "ItsMatthias" }] });
-  vm.runInContext("state.slug = 'itsmatthias'", harness.context);
-  await vm.runInContext("exportPartnerPackage()", harness.context);
-  assert.equal(harness.downloads.length, 0);
-  assert.match(
-    harness.elements.get("export-summary").textContent,
-    /published Partner/i
+test("reusing a published slug is allowed so a Partner can rebuild their page", async () => {
+  const harness = createHarness();
+  await exportWith(
+    harness,
+    { slug: "ItsMatthias", handle: "@ItsMatthias", name: "Rebuild", avatar: "", banner: "", blocks: [] },
+    async () => {
+      throw new Error("no network expected");
+    }
   );
+
+  assert.equal(harness.downloads.length, 1, "the rebuild must export");
+  assert.equal(harness.downloads[0].name, "ItsMatthias.zip");
+  const entries = ACExport.readZip(new Uint8Array(await harness.downloads[0].blob.arrayBuffer()));
+  assert.ok(entries.some((entry) => entry.name === "ItsMatthias/index.html"));
 });
 
 test("a reserved slug is rejected", async () => {
