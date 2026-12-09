@@ -189,6 +189,22 @@ class GeneratePartnersDataTests(unittest.TestCase):
             {"cosplayer", "worldbuilder"},
         )
 
+    def test_builder_creator_languages_have_bilingual_names(self) -> None:
+        builder = generator.PROJECT_ROOT / "builder" / "builder.html"
+        source = builder.read_text(encoding="utf-8")
+        catalog_source = source.split("const BUILDER_TRANSLATIONS", 1)[0]
+        entries = re.findall(
+            r'\{ id: "([a-z]{2})", en: "([^"]+)", es: "([^"]+)" \}',
+            catalog_source,
+        )
+        expected_ids = {
+            "en", "es", "pt", "fr", "de", "it", "ja", "ko", "zh", "ru",
+            "ar", "hi", "nl", "pl", "tr", "sv", "uk", "id", "th", "vi",
+            "el", "he", "no", "da", "fi", "cs", "ro", "hu", "bn", "ur",
+        }
+        self.assertEqual({language_id for language_id, _, _ in entries}, expected_ids)
+        self.assertTrue(all(english and spanish for _, english, spanish in entries))
+
     def test_allows_only_youtube_privacy_enhanced_iframes(self) -> None:
         html = partner_html(
             body='<iframe src="https://www.youtube-nocookie.com/embed/abcdefghijk"></iframe>'

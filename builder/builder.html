@@ -688,8 +688,10 @@
           </fieldset>
         </div>
         <div class="field">
-          <label for="inp-lang-badge" data-i18n="languageBadgeLabel">Etiqueta de idioma (opcional)</label>
-          <input id="inp-lang-badge" type="text" placeholder="Lorem ipsum" />
+          <label for="inp-creator-language" data-i18n="creatorLanguageLabel">Idioma que habla el creador (opcional)</label>
+          <input id="inp-creator-language" type="search" list="creator-language-options" autocomplete="off" placeholder="Buscar idioma..." data-i18n-placeholder="creatorLanguagePlaceholder" aria-describedby="creator-language-help" />
+          <datalist id="creator-language-options"></datalist>
+          <small id="creator-language-help" data-i18n="creatorLanguageHelp">Busca y selecciona un idioma. La etiqueta se mostrará en el idioma elegido por cada visitante.</small>
         </div>
         <div class="field">
           <label for="inp-avatar" data-i18n="avatarUrlLabel">URL de Avatar (opcional)</label>
@@ -774,6 +776,39 @@
 
   <script src="../atcreators/partner-tags.js"></script>
   <script>
+    const CREATOR_LANGUAGES = [
+      { id: "en", en: "English", es: "Inglés" },
+      { id: "es", en: "Spanish", es: "Español" },
+      { id: "pt", en: "Portuguese", es: "Portugués" },
+      { id: "fr", en: "French", es: "Francés" },
+      { id: "de", en: "German", es: "Alemán" },
+      { id: "it", en: "Italian", es: "Italiano" },
+      { id: "ja", en: "Japanese", es: "Japonés" },
+      { id: "ko", en: "Korean", es: "Coreano" },
+      { id: "zh", en: "Chinese", es: "Chino" },
+      { id: "ru", en: "Russian", es: "Ruso" },
+      { id: "ar", en: "Arabic", es: "Árabe" },
+      { id: "hi", en: "Hindi", es: "Hindi" },
+      { id: "nl", en: "Dutch", es: "Neerlandés" },
+      { id: "pl", en: "Polish", es: "Polaco" },
+      { id: "tr", en: "Turkish", es: "Turco" },
+      { id: "sv", en: "Swedish", es: "Sueco" },
+      { id: "uk", en: "Ukrainian", es: "Ucraniano" },
+      { id: "id", en: "Indonesian", es: "Indonesio" },
+      { id: "th", en: "Thai", es: "Tailandés" },
+      { id: "vi", en: "Vietnamese", es: "Vietnamita" },
+      { id: "el", en: "Greek", es: "Griego" },
+      { id: "he", en: "Hebrew", es: "Hebreo" },
+      { id: "no", en: "Norwegian", es: "Noruego" },
+      { id: "da", en: "Danish", es: "Danés" },
+      { id: "fi", en: "Finnish", es: "Finés" },
+      { id: "cs", en: "Czech", es: "Checo" },
+      { id: "ro", en: "Romanian", es: "Rumano" },
+      { id: "hu", en: "Hungarian", es: "Húngaro" },
+      { id: "bn", en: "Bengali", es: "Bengalí" },
+      { id: "ur", en: "Urdu", es: "Urdu" }
+    ];
+
     const BUILDER_TRANSLATIONS = {
       es: {
         documentTitle: "atCreators — Partner Page Builder",
@@ -793,7 +828,9 @@
         tagSelectionHelp: "Elige hasta seis etiquetas. Se mostrarán en el idioma seleccionado por cada visitante.",
         tagLimitReached: "Puedes seleccionar hasta seis etiquetas.",
         tagSelectionCount: "{count} de 6 seleccionadas.",
-        languageBadgeLabel: "Etiqueta de idioma (opcional)",
+        creatorLanguageLabel: "Idioma que habla el creador (opcional)",
+        creatorLanguagePlaceholder: "Buscar idioma...",
+        creatorLanguageHelp: "Busca y selecciona un idioma. La etiqueta se mostrará en el idioma elegido por cada visitante.",
         avatarUrlLabel: "URL de Avatar (opcional)",
         avatarUploadLabel: "O sube un avatar (PNG, JPG o WebP; ideal 512 × 512, máx. 1024 × 1024 px y 1 MB)",
         bannerUrlLabel: "URL de Banner (opcional)",
@@ -890,7 +927,9 @@
         tagSelectionHelp: "Choose up to six tags. Visitors will see them in their selected language.",
         tagLimitReached: "You can select up to six tags.",
         tagSelectionCount: "{count} of 6 selected.",
-        languageBadgeLabel: "Language badge (optional)",
+        creatorLanguageLabel: "Creator's spoken language (optional)",
+        creatorLanguagePlaceholder: "Search languages...",
+        creatorLanguageHelp: "Search for and select a language. Visitors will see the badge in their selected language.",
         avatarUrlLabel: "Avatar URL (optional)",
         avatarUploadLabel: "Or upload an avatar (PNG, JPG, or WebP; ideal 512 × 512, max. 1024 × 1024 px and 1 MB)",
         bannerUrlLabel: "Banner URL (optional)",
@@ -997,6 +1036,9 @@
       document.querySelectorAll("[data-i18n-title]").forEach((element) => {
         element.title = tr(element.dataset.i18nTitle);
       });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+        element.setAttribute("placeholder", tr(element.dataset.i18nPlaceholder));
+      });
       document.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
         element.setAttribute("aria-label", tr(element.dataset.i18nAriaLabel));
       });
@@ -1026,7 +1068,7 @@
       handle: "@example",
       name: "Lorem Ipsum",
       tags: [],
-      langBadge: "Lorem ipsum",
+      creatorLanguage: "",
       avatar: "",
       banner: "",
       font: "system-ui, -apple-system, sans-serif",
@@ -1070,6 +1112,33 @@
 
     function sanitizeImportedString(value, fallback) {
       return typeof value === "string" ? value : fallback;
+    }
+
+    function normalizeLanguageName(value) {
+      return String(value ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+        .toLowerCase();
+    }
+
+    function sanitizeCreatorLanguage(value) {
+      if (value === null || value === undefined || value === "") return "";
+      if (typeof value !== "string") {
+        throw new Error("Creator language must be a language ID or name.");
+      }
+
+      const source = value.trim();
+      if (!source || normalizeLanguageName(source) === "lorem ipsum") return "";
+      const legacyBadge = source.match(/^(?:this\s+@creator\s+speaks|este\s+@?creador\s+habla)\s+(.+?)\.?$/i);
+      const candidate = normalizeLanguageName(legacyBadge ? legacyBadge[1] : source);
+      const language = CREATOR_LANGUAGES.find((item) =>
+        [item.id, item.en, item.es].some((name) => normalizeLanguageName(name) === candidate)
+      );
+      if (!language) {
+        throw new Error("Creator language is not supported.");
+      }
+      return language.id;
     }
 
     function sanitizePartnerTags(value) {
@@ -1341,7 +1410,17 @@
       const safeHandle = escapeHtml(data.handle || `@${data.slug || "Partner"}`);
       const safeName = escapeHtml(data.name);
       const safeTags = sanitizePartnerTags(data.tags || []);
-      const safeBadge = escapeHtml(data.langBadge);
+      const creatorLanguageId = sanitizeCreatorLanguage(data.creatorLanguage ?? data.langBadge);
+      const creatorLanguage = CREATOR_LANGUAGES.find((item) => item.id === creatorLanguageId);
+      const safeBadgeEnglish = creatorLanguage
+        ? escapeHtml(`This @Creator speaks ${creatorLanguage.en}`)
+        : "";
+      const safeBadgeSpanish = creatorLanguage
+        ? escapeHtml(`Este @Creador habla ${creatorLanguage.es}`)
+        : "";
+      const badgeHtml = creatorLanguage
+        ? `<div class="cp-badge" id="creator-language-badge" data-badge-en="${safeBadgeEnglish}" data-badge-es="${safeBadgeSpanish}">${safeBadgeEnglish}</div>`
+        : "";
       const safeAvatar = sanitizeImageSource(data.avatar);
       const safeBanner = sanitizeImageSource(data.banner);
       const colors = {
@@ -1415,7 +1494,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; script-src 'sha256-9Wf/rINIu9c+4eGABzBY4gWfHnOCwOvsfGrulDl1k2w='" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; script-src 'sha256-UY2hZ/FNDf36+UcpWa6zpel9DujTXaw0E8XOULKWrR0='" />
   <title>${safeHandle} — atCreators Partner</title>
   <meta name="theme-color" content="#171a21" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
@@ -1811,7 +1890,7 @@
       ${safeBanner ? `<div class="cp-banner" role="img" aria-label="Banner de ${safeHandle}"></div>` : ""}
 
       <section class="cp-card">
-        ${safeBadge ? `<div class="cp-badge">${safeBadge}</div>` : ""}
+        ${badgeHtml}
         <div class="cp-header">
           ${safeAvatar ? `<img class="cp-avatar" src="${escapeHtml(safeAvatar)}" alt="Avatar de ${safeHandle}" />` : ""}
           <div>
@@ -1850,6 +1929,7 @@
       var legalNavEl = document.getElementById("shell-legal-nav");
       var privacyLinkEl = document.getElementById("shell-privacy-link");
       var termsLinkEl = document.getElementById("shell-terms-link");
+      var creatorLanguageBadgeEl = document.getElementById("creator-language-badge");
       var btns = document.querySelectorAll("[data-shell-lang]");
 
       function getLang() {
@@ -1872,6 +1952,11 @@
         legalNavEl.setAttribute("aria-label", current === "en" ? "Legal information" : "Información legal");
         privacyLinkEl.textContent = current === "en" ? "Privacy" : "Privacidad";
         termsLinkEl.textContent = current === "en" ? "Terms" : "Términos";
+        if (creatorLanguageBadgeEl) {
+          creatorLanguageBadgeEl.textContent = creatorLanguageBadgeEl.getAttribute(
+            current === "en" ? "data-badge-en" : "data-badge-es"
+          );
+        }
         btns.forEach(function (b) {
           var active = b.getAttribute("data-shell-lang") === current;
           b.classList.toggle("active", active);
@@ -2211,12 +2296,27 @@ ${htmlCloseTag}`;
       status.textContent = tr("tagSelectionCount", { count: state.tags.length });
     }
 
+    function renderCreatorLanguageOptions() {
+      const datalist = document.getElementById("creator-language-options");
+      datalist.replaceChildren();
+      CREATOR_LANGUAGES.forEach((language) => {
+        const option = document.createElement("option");
+        option.value = language[builderLang];
+        option.label = `${language.en} / ${language.es}`;
+        datalist.appendChild(option);
+      });
+    }
+
     function syncInputsFromState() {
       document.getElementById("inp-slug").value = state.slug;
       document.getElementById("inp-handle").value = state.handle;
       document.getElementById("inp-name").value = state.name;
       renderTagOptions();
-      document.getElementById("inp-lang-badge").value = state.langBadge;
+      renderCreatorLanguageOptions();
+      const creatorLanguage = CREATOR_LANGUAGES.find((item) => item.id === state.creatorLanguage);
+      document.getElementById("inp-creator-language").value = creatorLanguage
+        ? creatorLanguage[builderLang]
+        : "";
       document.getElementById("inp-avatar").value = sanitizeUrl(state.avatar);
       document.getElementById("inp-banner").value = sanitizeUrl(state.banner);
       document.getElementById("inp-font").value = state.font;
@@ -2250,7 +2350,6 @@ ${htmlCloseTag}`;
         ["inp-slug", "slug"],
         ["inp-handle", "handle"],
         ["inp-name", "name"],
-        ["inp-lang-badge", "langBadge"],
         ["inp-font", "font"]
       ];
 
@@ -2259,6 +2358,30 @@ ${htmlCloseTag}`;
           state[key] = e.target.value;
           updatePreview();
         });
+      });
+
+      const creatorLanguageInput = document.getElementById("inp-creator-language");
+      const getSelectedCreatorLanguage = () => {
+        const value = normalizeLanguageName(creatorLanguageInput.value);
+        return CREATOR_LANGUAGES.find((item) =>
+          normalizeLanguageName(item[builderLang]) === value
+        );
+      };
+      creatorLanguageInput.addEventListener("input", () => {
+        const selected = getSelectedCreatorLanguage();
+        const selectedId = selected?.id ?? "";
+        if (state.creatorLanguage !== selectedId) {
+          state.creatorLanguage = selectedId;
+          updatePreview();
+        }
+      });
+      creatorLanguageInput.addEventListener("change", () => {
+        const selected = getSelectedCreatorLanguage();
+        const selectedId = selected?.id ?? "";
+        const changed = state.creatorLanguage !== selectedId;
+        state.creatorLanguage = selectedId;
+        creatorLanguageInput.value = selected ? selected[builderLang] : "";
+        if (changed) updatePreview();
       });
 
       [["avatar", "inp-avatar"], ["banner", "inp-banner"]].forEach(([key, id]) => {
@@ -2367,7 +2490,9 @@ ${htmlCloseTag}`;
           state.handle = sanitizeImportedString(parsed.handle, state.handle);
           state.name = sanitizeImportedString(parsed.name, state.name);
           state.tags = sanitizePartnerTags(parsed.tags ?? []);
-          state.langBadge = sanitizeImportedString(parsed.langBadge, state.langBadge);
+          state.creatorLanguage = sanitizeCreatorLanguage(
+            parsed.creatorLanguage ?? parsed.langBadge ?? ""
+          );
           state.avatar = importedAvatar;
           state.banner = importedBanner;
           state.font = sanitizeFont(parsed.font);
