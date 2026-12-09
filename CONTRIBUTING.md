@@ -43,6 +43,13 @@ Include in the message:
   Images served from a temporary URL will stop working; upload the file to the Builder instead.
 - Screenshots that contain personal data you do not want published.
 
+## If you are under 18
+
+Say your age in the application. PDCS keeps a deliberate distance from minors for its own policies and
+for the law of each region, so an application from someone under 18 is reviewed case by case and may
+require authorization from a parent or guardian. It can be accepted, but it is less likely, and the
+review takes longer. Do not send identity documents or your address unless we ask for them.
+
 ## Review
 
 PDCS checks every package before it goes live: the page structure, the images, the links and the

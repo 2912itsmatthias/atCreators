@@ -63,6 +63,11 @@ The directory is curated. Every profile is reviewed and published by Polilla Dom
 Studios, and there is no open sign-up: a creator who wants to join writes to
 <pdcstudios.team@gmail.com> and PDCS decides whether the profile is accepted.
 
+Applications are reviewed without regard to gender or country. With people under 18, PDCS keeps a
+deliberate distance for its own policies and for the law of each region: a minor's application is
+handled case by case, may require authorization from a parent or guardian, and is less likely to be
+accepted, though it is not ruled out.
+
 ## Privacy
 
 The site stores your language choice and your cookie preference in your browser's local storage. No

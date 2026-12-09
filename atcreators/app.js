@@ -35,7 +35,7 @@ const TRANSLATIONS = {
     ],
     partnerMeaningTitle: "2. Qué significa ser un @Partner",
     partnerMeaningParagraphs: [
-      "Si eres creador y te gustaría sumarte al equipo, puedes postularte hoy mismo. Aún no hay restricciones: ¿edad, género, país? Puedes unirte.",
+      "Si eres creador y te gustaría sumarte al equipo, puedes postularte hoy mismo: no hay restricciones por género ni por país. Con menores de edad tomamos distancia por nuestras políticas y por la legislación de cada región: una postulación de alguien menor de 18 años se evalúa caso por caso, puede requerir la autorización de un adulto responsable y tiene menos probabilidades de ser aceptada, aunque no está descartada.",
       "El Programa de Partners está pensado para quienes quieren ser parte integral del proyecto; no todo el mundo clasifica. El programa te permite aparecer en nuestro sitio web, participar en nuestros eventos y socializar con otros integrantes del programa."
     ],
     teamTitle: "3. Sobre el equipo",
@@ -57,6 +57,7 @@ const TRANSLATIONS = {
         "",
         "Handle (@usuario):",
         "Nombre:",
+        "Edad:",
         "Categoría o actividad:",
         "Enlaces y presentación:"
       ].join("\n")
@@ -99,7 +100,7 @@ const TRANSLATIONS = {
     ],
     partnerMeaningTitle: "2. What does it mean to be an @Partner",
     partnerMeaningParagraphs: [
-      "If you're a creator and would like to join the team, you can apply today. There are no restrictions based on age, gender, or country. Everyone is welcome to apply.",
+      "If you're a creator and would like to join the team, you can apply today: there are no restrictions based on gender or country. With minors we keep our distance, because of our own policies and the law in each region: an application from someone under 18 is reviewed case by case, may require authorization from a parent or guardian, and is less likely to be accepted, though it is not ruled out.",
       "The Partner Program is for those who want to be an integral part of the project; not everyone qualifies. The program allows you to be featured on our website, participate in our events, and socialize with other members of the program."
     ],
     teamTitle: "3. About the team",
@@ -121,6 +122,7 @@ const TRANSLATIONS = {
         "",
         "Handle (@username):",
         "Name:",
+        "Age:",
         "Category or activity:",
         "Links and introduction:"
       ].join("\n")
