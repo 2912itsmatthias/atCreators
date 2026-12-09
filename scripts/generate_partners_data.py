@@ -90,6 +90,7 @@ TRUSTED_INLINE_SCRIPT_HASHES = {
     "sha256-EfJUDvysn9UNw1dJRWBq6rNBPqopBzilU8CDdSVKszw=",
     "sha256-9Wf/rINIu9c+4eGABzBY4gWfHnOCwOvsfGrulDl1k2w=",
     "sha256-UY2hZ/FNDf36+UcpWa6zpel9DujTXaw0E8XOULKWrR0=",
+    "sha256-3F2PabeQkLmDYLouzcUW7zXgQvXB+kHVjGX00L5UCw4=",
 }
 
 

@@ -5,9 +5,12 @@ window.PARTNERS_DATA = [
     "handle": "@ItsMatthias",
     "name": "Mathias Nicolás",
     "tags": [
-      "game-dev",
+      "gaming",
+      "vtuber",
+      "variety",
       "illustrator",
-      "variety"
+      "game-dev",
+      "worldbuilder"
     ],
     "avatar": "./partners/ItsMatthias/avatar.webp",
     "banner": "./partners/ItsMatthias/banner.webp",
