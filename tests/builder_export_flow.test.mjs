@@ -1,0 +1,480 @@
+/*
+ * End-to-end test for the Builder ZIP export workflow.
+ *
+ * No desktop browser is available in this environment, so this harness runs the
+ * real inline Builder script from builder/builder.html inside a Node VM with a
+ * minimal DOM stub. It exercises exportPartnerPackage() exactly as the browser
+ * would, captures the generated ZIP, and then validates the extracted folder
+ * with scripts/generate_partners_data.py (Pillow).
+ */
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createRequire } from "node:module";
+import test from "node:test";
+import vm from "node:vm";
+
+const require = createRequire(import.meta.url);
+const ACExport = require("../builder/builder-export.js");
+
+const BUILDER_HTML = readFileSync(new URL("../builder/builder.html", import.meta.url), "utf8");
+const PARTNER_TAGS = readFileSync(new URL("../atcreators/partner-tags.js", import.meta.url), "utf8");
+
+const PNG_DATA_URI =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFUlEQVR4nGPkEpH7z8DAwMAEIkAYABHUAT8rZ+6mAAAAAElFTkSuQmCC";
+const WEBP_BYTES = Uint8Array.from(
+  Buffer.from(
+    "UklGRkgAAABXRUJQVlA4IDwAAAAQAwCdASogACAAPm00lkekIyIhKAgAgA2JZQB2AACKtrAA/vAb3/+hRsomKf//2ln/1LP/qWf4qAAAAAA=",
+    "base64"
+  )
+);
+
+function makeElement(tagName = "div") {
+  const element = {
+    tagName: tagName.toUpperCase(),
+    className: "",
+    hidden: false,
+    disabled: false,
+    value: "",
+    textContent: "",
+    innerHTML: "",
+    title: "",
+    type: "",
+    maxLength: 0,
+    width: 0,
+    height: 0,
+    src: "",
+    href: "",
+    download: "",
+    srcdoc: "",
+    checked: false,
+    dataset: {},
+    style: {},
+    children: [],
+    files: [],
+    classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } },
+    setAttribute() {},
+    removeAttribute() {},
+    getAttribute() { return null; },
+    append(...children) { element.children.push(...children); },
+    appendChild(child) { element.children.push(child); return child; },
+    prepend(child) { element.children.unshift(child); return child; },
+    replaceChildren(...children) { element.children = children; },
+    remove() {},
+    addEventListener() {},
+    removeEventListener() {},
+    querySelectorAll() { return []; },
+    querySelector() { return null; },
+    scrollIntoView() {},
+    focus() {},
+    click() {},
+    getContext() { return { drawImage() {} }; },
+    toBlob(callback) { callback(new Blob([WEBP_BYTES], { type: "image/webp" })); }
+  };
+  return element;
+}
+
+function createHarness({ partners = [{ slug: "ItsMatthias" }] } = {}) {
+  const elements = new Map();
+  const downloads = [];
+  const blobs = new Map();
+  const alerts = [];
+
+  const document = {
+    title: "",
+    documentElement: makeElement("html"),
+    body: makeElement("body"),
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, makeElement(id.includes("frame") ? "iframe" : "div"));
+      return elements.get(id);
+    },
+    querySelectorAll() { return []; },
+    querySelector() { return null; },
+    createElement(tagName) {
+      const element = makeElement(tagName);
+      if (tagName === "a") {
+        element.click = () => {
+          const blob = blobs.get(element.href);
+          downloads.push({ name: element.download, blob });
+        };
+      }
+      return element;
+    },
+    createTextNode(text) { return { textContent: text }; }
+  };
+
+  // In a browser window === globalThis. Mirror that so `window.ACExport`,
+  // `window.PARTNER_TAGS` and the UMD wrapper of builder-export.js all resolve
+  // to the same object the inline script sees.
+  const window = {
+    location: { href: "http://127.0.0.1:8765/builder/builder.html" },
+    PARTNER_TAGS: [],
+    PARTNERS_DATA: partners,
+    confirm: () => true,
+    alert: (message) => alerts.push(String(message)),
+    dispatchEvent() {},
+    addEventListener() {}
+  };
+  window.window = window;
+
+  const context = Object.assign(window, {
+    document,
+    localStorage: {
+      _data: new Map(),
+      getItem(key) { return this._data.has(key) ? this._data.get(key) : null; },
+      setItem(key, value) { this._data.set(key, String(value)); }
+    },
+    crypto: globalThis.crypto,
+    fetch: async () => {
+      throw new Error("network disabled in harness");
+    },
+    createImageBitmap: async () => ({ width: 32, height: 32, close() {} }),
+    AbortController,
+    Blob,
+    URL: class extends URL {
+      static createObjectURL(blob) {
+        const href = `blob:harness/${blobs.size}`;
+        blobs.set(href, blob);
+        return href;
+      }
+      static revokeObjectURL() {}
+    },
+    TextEncoder,
+    TextDecoder,
+    atob: (value) => Buffer.from(value, "base64").toString("binary"),
+    btoa: (value) => Buffer.from(value, "binary").toString("base64"),
+    console,
+    setTimeout,
+    clearTimeout,
+    ACExport,
+    Promise,
+    Map,
+    Set,
+    Math,
+    JSON,
+    Date,
+    Error,
+    Number,
+    String,
+    Boolean,
+    Array,
+    Object
+  });
+  vm.createContext(context);
+
+  vm.runInContext(PARTNER_TAGS, context, { filename: "partner-tags.js" });
+  vm.runInContext(
+    readFileSync(new URL("../builder/builder-export.js", import.meta.url), "utf8"),
+    context,
+    { filename: "builder-export.js" }
+  );
+
+  const inlineScripts = Array.from(
+    BUILDER_HTML.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g),
+    (match) => match[1]
+  );
+  assert.equal(inlineScripts.length, 1, "builder.html should expose exactly one inline script");
+  vm.runInContext(inlineScripts[0], context, { filename: "builder-inline.js" });
+
+  return { context, window, document, downloads, alerts, elements };
+}
+
+async function exportWith(harness, patch, fetchImpl) {
+  harness.window.fetch = fetchImpl;
+  harness.context.fetch = fetchImpl;
+  vm.runInContext(`Object.assign(state, ${JSON.stringify(patch)})`, harness.context);
+  await vm.runInContext("exportPartnerPackage()", harness.context);
+  return harness;
+}
+
+test("exports a clean partner package that passes the Python generator", async () => {
+  const harness = createHarness();
+  const fetched = [];
+  const fetchImpl = async (url) => {
+    fetched.push(url);
+    if (url.includes("cdn.example")) {
+      throw new TypeError("Failed to fetch");
+    }
+    return {
+      ok: true,
+      headers: { get: (name) => (name.toLowerCase() === "content-length" ? String(WEBP_BYTES.length) : null) },
+      arrayBuffer: async () => WEBP_BYTES.slice().buffer
+    };
+  };
+
+  await exportWith(
+    harness,
+    {
+      slug: "NewPartnerQa",
+      handle: "@NewPartnerQa",
+      name: "QA Partner",
+      avatar: PNG_DATA_URI,
+      banner: "https://images.example/banner.webp?token=secret",
+      blocks: [
+        { id: "1", type: "paragraph", text: "Hello" },
+        { id: "2", type: "image", url: "https://cdn.example/photo.webp?oh=leak", alt: "blocked", fit: "cover", positionX: 50, positionY: 50 },
+        { id: "3", type: "link", label: "Site", meta: "", url: "https://example.com" }
+      ]
+    },
+    fetchImpl
+  );
+
+  assert.equal(harness.downloads.length, 1, "exactly one ZIP download");
+  assert.equal(harness.downloads[0].name, "NewPartnerQa.zip");
+  assert.ok(harness.downloads[0].blob instanceof Blob);
+
+  const archive = new Uint8Array(await harness.downloads[0].blob.arrayBuffer());
+  const entries = ACExport.readZip(archive);
+  const names = entries.map((entry) => entry.name).sort();
+  assert.deepEqual(names, [
+    "NewPartnerQa/avatar.webp",
+    "NewPartnerQa/banner.webp",
+    "NewPartnerQa/index.html",
+    "export-report.txt"
+  ]);
+
+  const html = new TextDecoder().decode(entries.find((entry) => entry.name.endsWith("index.html")).data);
+  assert.ok(html.includes('src="./avatar.webp"'), "avatar rewritten to local file");
+  assert.ok(html.includes('content="./banner.webp"'), "banner metadata rewritten");
+  assert.ok(html.includes('url("./banner.webp")'), "banner CSS reference rewritten");
+  assert.ok(html.includes("cdn.example/photo.webp"), "failed download keeps its external URL");
+  assert.equal(html.includes("data:image/"), false, "no embedded data URI survives");
+  assert.equal(html.includes("token=secret"), false, "successful download no longer leaks its URL");
+  assert.equal(html.includes("manifest.json"), false);
+
+  const report = new TextDecoder().decode(entries.find((entry) => entry.name === "export-report.txt").data);
+  assert.ok(report.includes("NewPartnerQa/index.html"));
+  assert.ok(report.includes("cdn.example"), "external host reported");
+  assert.equal(report.includes("oh=leak"), false, "expiring query token not copied into the report");
+  assert.equal(report.includes("token=secret"), false);
+
+  // The extracted {slug}/ folder must pass the existing partner generator.
+  const directory = mkdtempSync(join(tmpdir(), "atcreators-e2e-"));
+  try {
+    const zipPath = join(directory, "package.zip");
+    writeFileSync(zipPath, Buffer.from(archive));
+    const script = [
+      "import sys, zipfile",
+      "from pathlib import Path",
+      "sys.path.insert(0, sys.argv[2])",
+      "from scripts import generate_partners_data as generator",
+      "root = Path(sys.argv[1])",
+      "with zipfile.ZipFile(sys.argv[3]) as archive:",
+      "    archive.extractall(root)",
+      "folder = root / 'NewPartnerQa'",
+      "partner = generator.load_partner(folder)",
+      "print(partner['slug'], partner['avatar'], partner['banner'])"
+    ].join("\n");
+    const output = execFileSync(
+      "python",
+      ["-c", script, directory, process.cwd(), zipPath],
+      { encoding: "utf-8" }
+    ).trim();
+    assert.equal(output, "NewPartnerQa ./partners/NewPartnerQa/avatar.webp ./partners/NewPartnerQa/banner.webp");
+    assert.equal(readFileSync(join(directory, "NewPartnerQa", "avatar.webp")).subarray(8, 12).toString(), "WEBP");
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("collision with a published partner slug is blocked", async () => {
+  const harness = createHarness({ partners: [{ slug: "ItsMatthias" }] });
+  vm.runInContext("state.slug = 'itsmatthias'", harness.context);
+  await vm.runInContext("exportPartnerPackage()", harness.context);
+  assert.equal(harness.downloads.length, 0);
+  assert.match(
+    harness.elements.get("export-summary").textContent,
+    /published Partner/i
+  );
+});
+
+test("a reserved slug is rejected", async () => {
+  const harness = createHarness();
+  vm.runInContext("state.slug = 'builder'", harness.context);
+  await vm.runInContext("exportPartnerPackage()", harness.context);
+  assert.equal(harness.downloads.length, 0);
+  assert.match(harness.elements.get("export-summary").textContent, /reserved/i);
+});
+
+test("an image whose bytes are not an image keeps its external URL", async () => {
+  const harness = createHarness();
+  const fakeBytes = new TextEncoder().encode("<!DOCTYPE html><p>not an image</p>");
+
+  await exportWith(
+    harness,
+    {
+      slug: "FakeImage",
+      handle: "@FakeImage",
+      name: "Fake Image",
+      avatar: PNG_DATA_URI,
+      banner: "https://images.example/fake.webp",
+      blocks: []
+    },
+    async () => ({
+      ok: true,
+      headers: { get: () => String(fakeBytes.length) },
+      arrayBuffer: async () => fakeBytes.slice().buffer
+    })
+  );
+
+  assert.equal(harness.downloads.length, 1);
+  const archive = new Uint8Array(await harness.downloads[0].blob.arrayBuffer());
+  const entries = ACExport.readZip(archive);
+  const names = entries.map((entry) => entry.name).sort();
+  assert.deepEqual(names, [
+    "FakeImage/avatar.webp",
+    "FakeImage/index.html",
+    "export-report.txt"
+  ], "the invalid image must not be written as banner.webp");
+
+  const html = new TextDecoder().decode(entries.find((entry) => entry.name.endsWith("index.html")).data);
+  assert.ok(html.includes("https://images.example/fake.webp"), "external URL is preserved");
+
+  const badEntries = harness.elements
+    .get("export-details")
+    .children.filter((item) => item.className === "bad");
+  assert.equal(badEntries.length, 1, "the panel marks the failed image");
+});
+
+test("an image above the size limit keeps its external URL", async () => {
+  const harness = createHarness();
+  await exportWith(
+    harness,
+    {
+      slug: "HugeImage",
+      handle: "@HugeImage",
+      name: "Huge Image",
+      avatar: "",
+      banner: "https://images.example/huge.webp",
+      blocks: []
+    },
+    async () => ({
+      ok: true,
+      headers: {
+        get: (name) =>
+          name.toLowerCase() === "content-length" ? String(64 * 1024 * 1024) : null
+      },
+      arrayBuffer: async () => new ArrayBuffer(0)
+    })
+  );
+
+  const archive = new Uint8Array(await harness.downloads[0].blob.arrayBuffer());
+  const names = ACExport.readZip(archive).map((entry) => entry.name);
+  assert.equal(names.includes("HugeImage/banner.webp"), false);
+  assert.ok(names.includes("HugeImage/index.html"));
+});
+
+test("a fully local export ships no report", async () => {
+  const harness = createHarness();
+  const webpDataUri = `data:image/webp;base64,${Buffer.from(WEBP_BYTES).toString("base64")}`;
+
+  await exportWith(
+    harness,
+    {
+      slug: "AllLocal",
+      handle: "@AllLocal",
+      name: "All Local",
+      avatar: PNG_DATA_URI,
+      banner: webpDataUri,
+      blocks: []
+    },
+    async () => {
+      throw new Error("no network expected");
+    }
+  );
+
+  const archive = new Uint8Array(await harness.downloads[0].blob.arrayBuffer());
+  const names = ACExport.readZip(archive).map((entry) => entry.name).sort();
+  assert.deepEqual(names, [
+    "AllLocal/avatar.webp",
+    "AllLocal/banner.webp",
+    "AllLocal/index.html"
+  ]);
+});
+
+test("separators and traversal segments are rejected before any work", async () => {
+  const harness = createHarness();
+  for (const slug of ["../evil", "a/b", "a\\b", "", "..."]) {
+    vm.runInContext("state.slug = " + JSON.stringify(slug), harness.context);
+    await vm.runInContext("exportPartnerPackage()", harness.context);
+    assert.equal(harness.downloads.length, 0, `slug ${JSON.stringify(slug)} must not export`);
+  }
+});
+
+test("exported page CSP hash matches its inline script and the generator allowlist", async () => {
+  const harness = createHarness();
+  await exportWith(
+    harness,
+    { slug: "HashCheck", handle: "@HashCheck", name: "Hash Check", avatar: "", banner: "", blocks: [] },
+    async () => {
+      throw new Error("no network expected");
+    }
+  );
+
+  const archive = new Uint8Array(await harness.downloads[0].blob.arrayBuffer());
+  const entries = ACExport.readZip(archive);
+  const html = new TextDecoder().decode(entries.find((entry) => entry.name === "HashCheck/index.html").data);
+
+  const cspHash = /script-src 'sha256-([A-Za-z0-9+/=]+)'/.exec(html);
+  assert.ok(cspHash, "the exported page must ship a script-src hash");
+  const inline = /<script>([\s\S]*?)<\/script>/.exec(html);
+  assert.ok(inline, "the exported page must contain one inline script");
+
+  const digest = createHash("sha256").update(inline[1], "utf8").digest("base64");
+  assert.equal(cspHash[1], digest, "the CSP hash must match the inline script it allows");
+
+  const generatorSource = readFileSync(
+    new URL("../scripts/generate_partners_data.py", import.meta.url),
+    "utf8"
+  );
+  assert.ok(
+    generatorSource.includes(`"sha256-${digest}"`),
+    "the Builder export hash must be listed in TRUSTED_INLINE_SCRIPT_HASHES"
+  );
+});
+
+test("preview markup disables links without changing the exported page", async () => {
+  const harness = createHarness();
+  vm.runInContext(
+    `Object.assign(state, { slug: "PreviewCheck", handle: "@PreviewCheck", name: "Preview Check",
+       avatar: "", banner: "",
+       blocks: [{ id: "1", type: "link", label: "Site", meta: "", url: "https://example.com/page" }] })`,
+    harness.context
+  );
+
+  const preview = vm.runInContext("buildExportHtml(state, { preview: true })", harness.context);
+  const exported = vm.runInContext("buildExportHtml(state)", harness.context);
+
+  assert.ok(preview.includes('aria-disabled="true"'), "preview links must be inert");
+  assert.equal(preview.includes('href="https://example.com/page"'), false, "preview must not carry a real link");
+  assert.ok(exported.includes('href="https://example.com/page"'), "the exported page keeps the real link");
+  assert.ok(exported.includes('rel="noopener noreferrer"'), "exported external links stay safe");
+});
+
+test("export does not modify the repository partner folder", async () => {
+  const harness = createHarness();
+  const before = new Map();
+  const partnersDir = new URL("../atcreators/partners/", import.meta.url);
+  const { readdirSync, statSync } = await import("node:fs");
+  for (const name of readdirSync(partnersDir).sort()) {
+    const file = new URL(name, partnersDir);
+    before.set(name, statSync(file).size);
+  }
+
+  await exportWith(
+    harness,
+    { slug: "IsolationCheck", avatar: "", banner: "", blocks: [] },
+    async () => {
+      throw new Error("no network expected");
+    }
+  );
+
+  const after = new Map();
+  for (const name of readdirSync(partnersDir).sort()) {
+    after.set(name, statSync(new URL(name, partnersDir)).size);
+  }
+  assert.deepEqual(after, before);
+});

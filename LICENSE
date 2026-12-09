@@ -15,3 +15,11 @@ materials whose rights belong to their respective creators. No permission to
 use such materials is granted by making this repository public.
 
 For permission inquiries, contact pdcstudios.team@gmail.com.
+
+THIRD-PARTY COMPONENTS
+
+The published website ships no third-party JavaScript and no runtime
+dependencies. The build and test process uses Pillow (PIL), distributed under
+the MIT-CMU / PIL license, to validate and convert Partner images; it is not
+redistributed with the site. Third-party services linked from Partner pages
+remain subject to their own terms and licenses.

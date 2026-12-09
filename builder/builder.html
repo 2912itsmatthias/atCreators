@@ -266,6 +266,34 @@
       letter-spacing: 0.01em;
     }
 
+    .export-panel[hidden] {
+      display: none;
+    }
+
+    .export-panel {
+      border-color: rgba(122, 162, 247, 0.55);
+      max-height: 40vh;
+      overflow-y: auto;
+    }
+
+    .export-summary {
+      margin: 0 0 0.5rem;
+      font-size: 0.85rem;
+    }
+
+    .export-details {
+      margin: 0 0 0.75rem;
+      padding-left: 1.1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .export-details .bad {
+      color: var(--danger);
+    }
+
     .field {
       margin-bottom: 0.75rem;
     }
@@ -653,7 +681,8 @@
         <input id="import-json" type="file" accept=".json,application/json" hidden />
       </label>
       <button type="button" id="export-json" data-i18n="saveProject">Guardar .json</button>
-      <button type="button" id="export-html" class="primary" data-i18n="downloadHtml">Descargar index.html</button>
+      <button type="button" id="export-html" data-i18n="downloadHtml">Descargar index.html</button>
+      <button type="button" id="export-zip" class="primary" data-i18n="exportZip">Exportar ZIP</button>
     </div>
   </header>
 
@@ -665,19 +694,26 @@
 
   <div class="workspace">
     <aside class="editor-pane">
+      <section class="panel-box export-panel" id="export-panel" hidden aria-live="polite">
+        <h2 data-i18n="exportPanelTitle">Paquete ZIP</h2>
+        <p class="export-summary" id="export-summary"></p>
+        <ul class="export-details" id="export-details"></ul>
+        <button type="button" id="export-panel-close" data-i18n="exportPanelClose">Cerrar</button>
+      </section>
       <section class="panel-box">
         <h2 data-i18n="identityTitle">1. Identidad del Partner</h2>
         <div class="field">
           <label for="inp-slug" data-i18n="slugLabel">Usuario / Carpeta (ej. example)</label>
-          <input id="inp-slug" type="text" placeholder="example" />
+          <input id="inp-slug" type="text" placeholder="example" maxlength="64" aria-describedby="slug-help" />
+          <small id="slug-help" data-i18n="slugHelp">Solo letras, números, guiones y guiones bajos. Define la carpeta y el paquete ZIP.</small>
         </div>
         <div class="field">
           <label for="inp-handle" data-i18n="handleLabel">Handle visible (ej. @example)</label>
-          <input id="inp-handle" type="text" placeholder="@example" />
+          <input id="inp-handle" type="text" placeholder="@example" maxlength="64" />
         </div>
         <div class="field">
           <label for="inp-name" data-i18n="nameLabel">Nombre (opcional)</label>
-          <input id="inp-name" type="text" placeholder="Lorem Ipsum" />
+          <input id="inp-name" type="text" placeholder="Lorem Ipsum" maxlength="120" />
         </div>
         <div class="field">
           <fieldset class="tag-fieldset">
@@ -695,14 +731,14 @@
         </div>
         <div class="field">
           <label for="inp-avatar" data-i18n="avatarUrlLabel">URL de Avatar (opcional)</label>
-          <input id="inp-avatar" type="url" placeholder="https://example.com/avatar.png" />
+          <input id="inp-avatar" type="url" placeholder="https://example.com/avatar.png" maxlength="2048" />
           <label for="inp-avatar-file" data-i18n="avatarUploadLabel">O sube un avatar (PNG, JPG o WebP; ideal 512 × 512, máx. 1024 × 1024 px y 1 MB)</label>
           <input id="inp-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" />
           <small id="inp-avatar-status" class="upload-status" aria-live="polite"></small>
         </div>
         <div class="field">
           <label for="inp-banner" data-i18n="bannerUrlLabel">URL de Banner (opcional)</label>
-          <input id="inp-banner" type="url" placeholder="https://example.com/banner.png" />
+          <input id="inp-banner" type="url" placeholder="https://example.com/banner.png" maxlength="2048" />
           <label for="inp-banner-file" data-i18n="bannerUploadLabel">O sube un banner (PNG, JPG o WebP; ideal 1800 × 350, máx. 2400 × 600 px y 2 MB)</label>
           <input id="inp-banner-file" type="file" accept="image/png,image/jpeg,image/webp" />
           <small id="inp-banner-status" class="upload-status" aria-live="polite"></small>
@@ -769,12 +805,14 @@
         <span id="preview-path">atcreators/partners/usuario/index.html</span>
       </div>
       <div class="preview-frame-wrap">
-        <iframe id="preview-frame" title="Vista previa de la página del Partner" data-i18n-title="previewFrameTitle"></iframe>
+        <iframe id="preview-frame" sandbox="allow-scripts" title="Vista previa de la página del Partner" data-i18n-title="previewFrameTitle"></iframe>
       </div>
     </section>
   </div>
 
   <script src="../atcreators/partner-tags.js"></script>
+  <script src="../atcreators/partners-data.js"></script>
+  <script src="builder-export.js"></script>
   <script>
     const CREATOR_LANGUAGES = [
       { id: "en", en: "English", es: "Inglés" },
@@ -907,7 +945,32 @@
         processImageError: "No se pudo procesar la imagen.",
         externalUrlStatus: "Se usará la URL externa.",
         embeddedImageStatus: "Imagen incrustada en este proyecto.",
-        jsonInvalidError: "El JSON no es válido o contiene valores no admitidos."
+        jsonInvalidError: "El JSON no es válido o contiene valores no admitidos.",
+        linkLabelAria: "Texto del botón",
+        linkMetaAria: "Texto secundario del enlace",
+        linkUrlAria: "URL del enlace",
+        imageUrlAria: "URL de la imagen",
+        imageAltAria: "Descripción de la imagen",
+        slugHelp: "Solo letras, números, guiones y guiones bajos. Define la carpeta y el paquete ZIP.",
+        exportZip: "Exportar ZIP",
+        exportPanelTitle: "Paquete ZIP",
+        exportPanelClose: "Cerrar",
+        exportRunning: "Generando el paquete ZIP...",
+        exportDone: "Paquete listo: {name}",
+        exportFailed: "No se pudo generar el paquete: {reason}",
+        exportSlugInvalid: "El Usuario / Carpeta solo admite letras, números, guiones o guiones bajos (máx. 64).",
+        exportSlugReserved: "Ese nombre está reservado. Elige otro Usuario / Carpeta.",
+        exportSlugCollision: "Ya existe un Partner publicado con ese Usuario / Carpeta. Elige otro para no sobrescribirlo.",
+        exportImageDownloading: "Descargando {role}...",
+        exportImageLocalized: "{file} se guardó como imagen local.",
+        exportImageExternal: "{role}: no se pudo descargar; se conserva la URL externa.",
+        exportImageUnsafe: "{role}: la descarga no es una imagen válida; se conserva la URL externa.",
+        exportImageLimit: "Se alcanzó el máximo de {count} imágenes. Las restantes se conservan como URL externa.",
+        exportLocalRefCheck: "Referencia local verificada: {file}.",
+        importConfirm: "Importar este archivo reemplazará el proyecto actual. ¿Continuar?",
+        importTooLarge: "El archivo JSON supera el límite de {size}.",
+        importSchemaUnsupported: "La versión del proyecto no es compatible con este Builder.",
+        blockLimitReached: "Puedes usar hasta {count} bloques."
       },
       en: {
         documentTitle: "atCreators — Partner Page Builder",
@@ -1006,12 +1069,58 @@
         processImageError: "Could not process the image.",
         externalUrlStatus: "The external URL will be used.",
         embeddedImageStatus: "Image embedded in this project.",
-        jsonInvalidError: "The JSON is invalid or contains unsupported values."
+        jsonInvalidError: "The JSON is invalid or contains unsupported values.",
+        linkLabelAria: "Button text",
+        linkMetaAria: "Secondary link text",
+        linkUrlAria: "Link URL",
+        imageUrlAria: "Image URL",
+        imageAltAria: "Image description",
+        slugHelp: "Letters, numbers, hyphens and underscores only. It defines the folder and the ZIP package.",
+        exportZip: "Export ZIP",
+        exportPanelTitle: "ZIP package",
+        exportPanelClose: "Close",
+        exportRunning: "Building the ZIP package...",
+        exportDone: "Package ready: {name}",
+        exportFailed: "Could not build the package: {reason}",
+        exportSlugInvalid: "User / Folder accepts only letters, numbers, hyphens or underscores (max. 64).",
+        exportSlugReserved: "That name is reserved. Pick another User / Folder.",
+        exportSlugCollision: "A published Partner already uses that User / Folder. Pick another one to avoid overwriting it.",
+        exportImageDownloading: "Downloading {role}...",
+        exportImageLocalized: "{file} was saved as a local image.",
+        exportImageExternal: "{role}: the download failed; the external URL is kept.",
+        exportImageUnsafe: "{role}: the download is not a valid image; the external URL is kept.",
+        exportImageLimit: "The limit of {count} images was reached. The rest stay as external URLs.",
+        exportLocalRefCheck: "Local reference verified: {file}.",
+        importConfirm: "Importing this file will replace the current project. Continue?",
+        importTooLarge: "The JSON file exceeds the {size} limit.",
+        importSchemaUnsupported: "This project version is not compatible with this Builder.",
+        blockLimitReached: "You can use up to {count} blocks."
       }
     };
     const BUILDER_LANG_KEY = "atcreators_lang";
+
+    // Browsers can throw on localStorage access (private mode, blocked storage,
+    // full quota). The Builder must keep working, so every access is guarded.
+    const storage = {
+      read(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch {
+          return null;
+        }
+      },
+      write(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+          return true;
+        } catch {
+          return false;
+        }
+      }
+    };
+
     let builderLang = (() => {
-      const saved = localStorage.getItem(BUILDER_LANG_KEY);
+      const saved = storage.read(BUILDER_LANG_KEY);
       if (saved === "es" || saved === "en") return saved;
       return "en";
     })();
@@ -1026,7 +1135,7 @@
 
     function applyBuilderLanguage(lang, persist = false) {
       builderLang = lang === "en" ? "en" : "es";
-      if (persist) localStorage.setItem(BUILDER_LANG_KEY, builderLang);
+      if (persist) storage.write(BUILDER_LANG_KEY, builderLang);
       document.documentElement.lang = builderLang;
       document.title = tr("documentTitle");
 
@@ -1062,6 +1171,19 @@
     const MAX_TOTAL_IMAGE_BYTES = 6 * 1024 * 1024;
     const MAX_SOURCE_IMAGE_BYTES = 20 * 1024 * 1024;
     const ALLOWED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+
+    // Shared limits with builder/builder-export.js so the UI, the importer and the
+    // exporter can never disagree about how much content a project may hold.
+    const EXPORT = window.ACExport;
+    const MAX_BLOCKS = EXPORT ? EXPORT.MAX_BLOCKS : 50;
+    const MAX_FIELD_LENGTHS = EXPORT
+      ? EXPORT.MAX_FIELD_LENGTHS
+      : { slug: 64, handle: 64, name: 120, heading: 200, paragraph: 5000, label: 120, meta: 120, alt: 200, url: 2048 };
+
+    function limitText(value, max) {
+      const text = String(value ?? "");
+      return text.length > max ? text.slice(0, max) : text;
+    }
 
     const state = {
       slug: "example",
@@ -1110,8 +1232,9 @@
       return /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(v) ? v : fallback;
     }
 
-    function sanitizeImportedString(value, fallback) {
-      return typeof value === "string" ? value : fallback;
+    function sanitizeImportedString(value, fallback, maxLength) {
+      if (typeof value !== "string") return fallback;
+      return maxLength === undefined ? value : limitText(value, maxLength);
     }
 
     function normalizeLanguageName(value) {
@@ -1152,15 +1275,22 @@
     }
 
     function sanitizeImportedSlug(value, fallback) {
-      const slug = typeof value === "string" ? value.replace(/[^A-Za-z0-9_-]/g, "") : "";
-      return slug || fallback || "partner";
+      const raw = typeof value === "string" ? value : "";
+      const normalized = EXPORT ? EXPORT.normalizeSlug(raw) : raw.replace(/[^A-Za-z0-9_-]/g, "");
+      return limitText(normalized, MAX_FIELD_LENGTHS.slug) || fallback || "partner";
     }
 
     function sanitizeUrl(url) {
       const trimmed = String(url ?? "").trim();
       if (!trimmed) return "";
-      if (/^https?:\/\//i.test(trimmed)) return trimmed;
-      return "";
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+        if (parsed.username || parsed.password) return "";
+        return parsed.href;
+      } catch {
+        return "";
+      }
     }
 
     function getYouTubeVideoId(value) {
@@ -1209,7 +1339,7 @@
 
     function sanitizeImportedBlocks(blocks) {
       if (!Array.isArray(blocks)) return [];
-      if (blocks.length > 100) throw new Error("Too many imported blocks.");
+      if (blocks.length > MAX_BLOCKS) throw new Error(tr("blockLimitReached", { count: MAX_BLOCKS }));
 
       return blocks.map((block) => {
         if (!block || typeof block !== "object" || Array.isArray(block)) {
@@ -1218,25 +1348,26 @@
 
         const id = crypto.randomUUID();
         if (block.type === "heading" || block.type === "paragraph") {
-          return { id, type: block.type, text: typeof block.text === "string" ? block.text : "" };
+          const maxLength = block.type === "heading" ? MAX_FIELD_LENGTHS.heading : MAX_FIELD_LENGTHS.paragraph;
+          return { id, type: block.type, text: limitText(typeof block.text === "string" ? block.text : "", maxLength) };
         }
         if (block.type === "link") {
           return {
             id,
             type: "link",
-            label: typeof block.label === "string" ? block.label : "",
-            meta: typeof block.meta === "string" ? block.meta : "",
-            url: sanitizeUrl(block.url)
+            label: limitText(typeof block.label === "string" ? block.label : "", MAX_FIELD_LENGTHS.label),
+            meta: limitText(typeof block.meta === "string" ? block.meta : "", MAX_FIELD_LENGTHS.meta),
+            url: limitText(sanitizeUrl(block.url), MAX_FIELD_LENGTHS.url)
           };
         }
         if (block.type === "image") {
-          const url = sanitizeImageSource(block.url);
+          const url = limitText(sanitizeImageSource(block.url), MAX_FIELD_LENGTHS.url);
           if (block.url && !url) throw new Error("Invalid imported image URL.");
           return {
             id,
             type: "image",
             url,
-            alt: typeof block.alt === "string" ? block.alt : "",
+            alt: limitText(typeof block.alt === "string" ? block.alt : "", MAX_FIELD_LENGTHS.alt),
             fit: block.fit === "contain" ? "contain" : "cover",
             positionX: sanitizeImagePosition(block.positionX),
             positionY: sanitizeImagePosition(block.positionY)
@@ -1404,7 +1535,15 @@
       }
     }
 
-    function buildExportHtml(data) {
+    function buildExportHtml(data, options = {}) {
+      const previewMode = Boolean(options.preview);
+      const assets = options.assets instanceof Map ? options.assets : null;
+      const localizeImage = (source) => {
+        const safe = sanitizeImageSource(source);
+        if (!safe) return "";
+        if (assets && assets.has(safe)) return `./${assets.get(safe)}`;
+        return safe;
+      };
       const cleanSlug = (data.slug || "partner").replace(/[^a-zA-Z0-9_-]/g, "") || "partner";
       const safeSlug = escapeHtml(cleanSlug);
       const safeHandle = escapeHtml(data.handle || `@${data.slug || "Partner"}`);
@@ -1421,8 +1560,8 @@
       const badgeHtml = creatorLanguage
         ? `<div class="cp-badge" id="creator-language-badge" data-badge-en="${safeBadgeEnglish}" data-badge-es="${safeBadgeSpanish}">${safeBadgeEnglish}</div>`
         : "";
-      const safeAvatar = sanitizeImageSource(data.avatar);
-      const safeBanner = sanitizeImageSource(data.banner);
+      const safeAvatar = localizeImage(data.avatar);
+      const safeBanner = localizeImage(data.banner);
       const colors = {
         bg: sanitizeColor(data.colors?.bg, "#0f1115"),
         card: sanitizeColor(data.colors?.card, "#171a21"),
@@ -1432,7 +1571,7 @@
         border: sanitizeColor(data.colors?.border, "#2b3240")
       };
 
-      const blocksHtml = data.blocks
+      const blocksHtml = (Array.isArray(data.blocks) ? data.blocks : [])
         .map((block) => {
           if (block.type === "heading") {
             return `<h2 class="cp-heading">${escapeHtml(block.text)}</h2>`;
@@ -1441,17 +1580,21 @@
             return `<p class="cp-paragraph">${escapeHtml(block.text)}</p>`;
           }
           if (block.type === "link") {
-            const href = sanitizeUrl(block.url) || "#";
+            const href = sanitizeUrl(block.url);
+            if (!href) return "";
             const meta = block.meta ? `<span class="cp-link-meta">${escapeHtml(block.meta)}</span>` : "";
+            const linkAttributes = previewMode
+              ? `aria-disabled="true" title="${escapeHtml(tr("previewLinksDisabled"))}"`
+              : `href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"`;
             return `
-              <a class="cp-link-btn" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">
+              <a class="cp-link-btn" ${linkAttributes}>
                 <span>${escapeHtml(block.label || href)}</span>
                 ${meta}
               </a>
             `;
           }
           if (block.type === "image") {
-            const src = sanitizeImageSource(block.url);
+            const src = localizeImage(block.url);
             if (!src) return "";
             const alt = escapeHtml(block.alt || "Imagen del creador");
             const fit = block.fit === "contain" ? "contain" : "cover";
@@ -1986,19 +2129,10 @@ ${htmlCloseTag}`;
         `../atcreators/partners/${encodeURIComponent(cleanSlug)}/`,
         window.location.href
       ).href;
-      iframe.onload = () => {
-        const previewDocument = iframe.contentDocument;
-        if (!previewDocument) return;
-        previewDocument.querySelectorAll("a").forEach((link) => {
-          link.removeAttribute("href");
-          link.removeAttribute("target");
-          link.setAttribute("aria-disabled", "true");
-          link.setAttribute("tabindex", "-1");
-          link.setAttribute("title", tr("previewLinksDisabled"));
-          link.style.cursor = "default";
-        });
-      };
-      iframe.srcdoc = buildExportHtml(state).replace(
+      // The preview runs inside sandbox="allow-scripts" (no allow-same-origin), so
+      // this document cannot read the frame: links are disabled in the generated
+      // markup instead of by manipulating the framed DOM.
+      iframe.srcdoc = buildExportHtml(state, { preview: true }).replace(
         /<head>/i,
         `<head>\n  <base href="${escapeHtml(previewBase)}">`
       );
@@ -2069,7 +2203,9 @@ ${htmlCloseTag}`;
         if (block.type === "heading") {
           const inp = document.createElement("input");
           inp.type = "text";
+          inp.maxLength = MAX_FIELD_LENGTHS.heading;
           inp.placeholder = tr("headingPlaceholder");
+          inp.setAttribute("aria-label", tr("blockHeading"));
           inp.value = block.text || "";
           inp.oninput = (e) => {
             block.text = e.target.value;
@@ -2078,7 +2214,9 @@ ${htmlCloseTag}`;
           card.appendChild(inp);
         } else if (block.type === "paragraph") {
           const ta = document.createElement("textarea");
+          ta.maxLength = MAX_FIELD_LENGTHS.paragraph;
           ta.placeholder = tr("paragraphPlaceholder");
+          ta.setAttribute("aria-label", tr("blockParagraph"));
           ta.value = block.text || "";
           ta.oninput = (e) => {
             block.text = e.target.value;
@@ -2091,7 +2229,9 @@ ${htmlCloseTag}`;
 
           const inpLabel = document.createElement("input");
           inpLabel.type = "text";
+          inpLabel.maxLength = MAX_FIELD_LENGTHS.label;
           inpLabel.placeholder = tr("linkLabelPlaceholder");
+          inpLabel.setAttribute("aria-label", tr("linkLabelAria"));
           inpLabel.value = block.label || "";
           inpLabel.oninput = (e) => {
             block.label = e.target.value;
@@ -2100,7 +2240,9 @@ ${htmlCloseTag}`;
 
           const inpMeta = document.createElement("input");
           inpMeta.type = "text";
+          inpMeta.maxLength = MAX_FIELD_LENGTHS.meta;
           inpMeta.placeholder = tr("linkMetaPlaceholder");
+          inpMeta.setAttribute("aria-label", tr("linkMetaAria"));
           inpMeta.value = block.meta || "";
           inpMeta.oninput = (e) => {
             block.meta = e.target.value;
@@ -2109,7 +2251,9 @@ ${htmlCloseTag}`;
 
           const inpUrl = document.createElement("input");
           inpUrl.type = "url";
+          inpUrl.maxLength = MAX_FIELD_LENGTHS.url;
           inpUrl.placeholder = tr("urlPlaceholder");
+          inpUrl.setAttribute("aria-label", tr("linkUrlAria"));
           inpUrl.value = block.url || "";
           inpUrl.oninput = (e) => {
             block.url = e.target.value;
@@ -2121,7 +2265,9 @@ ${htmlCloseTag}`;
         } else if (block.type === "image") {
           const inpUrl = document.createElement("input");
           inpUrl.type = "url";
+          inpUrl.maxLength = MAX_FIELD_LENGTHS.url;
           inpUrl.placeholder = tr("imageUrlPlaceholder");
+          inpUrl.setAttribute("aria-label", tr("imageUrlAria"));
           inpUrl.value = sanitizeUrl(block.url);
           inpUrl.style.marginBottom = "0.4rem";
           inpUrl.oninput = (e) => {
@@ -2216,7 +2362,9 @@ ${htmlCloseTag}`;
 
           const inpAlt = document.createElement("input");
           inpAlt.type = "text";
+          inpAlt.maxLength = MAX_FIELD_LENGTHS.alt;
           inpAlt.placeholder = tr("imageAltPlaceholder");
+          inpAlt.setAttribute("aria-label", tr("imageAltAria"));
           inpAlt.value = block.alt || "";
           inpAlt.oninput = (e) => {
             block.alt = e.target.value;
@@ -2227,6 +2375,7 @@ ${htmlCloseTag}`;
         } else if (block.type === "youtube") {
           const inpUrl = document.createElement("input");
           inpUrl.type = "url";
+          inpUrl.maxLength = MAX_FIELD_LENGTHS.url;
           inpUrl.placeholder = tr("youtubeUrlPlaceholder");
           inpUrl.setAttribute("aria-label", tr("youtubeUrlAria"));
           inpUrl.value = block.url || "";
@@ -2255,6 +2404,12 @@ ${htmlCloseTag}`;
         }
 
         container.appendChild(card);
+      });
+
+      const atBlockLimit = state.blocks.length >= MAX_BLOCKS;
+      document.querySelectorAll("[data-add-block]").forEach((button) => {
+        button.disabled = atBlockLimit;
+        button.title = atBlockLimit ? tr("blockLimitReached", { count: MAX_BLOCKS }) : "";
       });
     }
 
@@ -2429,6 +2584,10 @@ ${htmlCloseTag}`;
 
       document.querySelectorAll("[data-add-block]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (state.blocks.length >= MAX_BLOCKS) {
+            window.alert(tr("blockLimitReached", { count: MAX_BLOCKS }));
+            return;
+          }
           const type = btn.dataset.addBlock;
           const defaults = {
             heading: { type: "heading", text: "Lorem ipsum" },
@@ -2460,59 +2619,392 @@ ${htmlCloseTag}`;
 
     document.getElementById("export-json").addEventListener("click", () => {
       const cleanSlug = (state.slug || "partner").replace(/[^a-zA-Z0-9_-]/g, "") || "partner";
-      downloadFile(`${cleanSlug}-config.json`, JSON.stringify(state, null, 2), "application/json");
+      const payload = {
+        schemaVersion: EXPORT ? EXPORT.SCHEMA_VERSION : 1,
+        ...state
+      };
+      downloadFile(`${cleanSlug}-config.json`, JSON.stringify(payload, null, 2), "application/json");
     });
+
+    function importProject(parsed) {
+      const version = parsed.schemaVersion;
+      if (version !== undefined && version !== (EXPORT ? EXPORT.SCHEMA_VERSION : 1)) {
+        throw new Error(tr("importSchemaUnsupported"));
+      }
+
+      const importedColors = parsed.colors && typeof parsed.colors === "object" && !Array.isArray(parsed.colors)
+        ? parsed.colors
+        : {};
+      const importedBlocks = sanitizeImportedBlocks(parsed.blocks);
+      const importedAvatar = sanitizeImportedImage(parsed.avatar);
+      const importedBanner = sanitizeImportedImage(parsed.banner);
+      const embeddedBytes = embeddedImageBytes(importedAvatar)
+        + embeddedImageBytes(importedBanner)
+        + importedBlocks.reduce((total, block) => total + embeddedImageBytes(block.url), 0);
+      if (embeddedBytes > MAX_TOTAL_IMAGE_BYTES) {
+        throw new Error("Imported project contains too much embedded image data.");
+      }
+
+      state.slug = sanitizeImportedSlug(parsed.slug, state.slug);
+      state.handle = sanitizeImportedString(parsed.handle, state.handle, MAX_FIELD_LENGTHS.handle);
+      state.name = sanitizeImportedString(parsed.name, state.name, MAX_FIELD_LENGTHS.name);
+      state.tags = sanitizePartnerTags(parsed.tags ?? []);
+      state.creatorLanguage = sanitizeCreatorLanguage(
+        parsed.creatorLanguage ?? parsed.langBadge ?? ""
+      );
+      state.avatar = importedAvatar;
+      state.banner = importedBanner;
+      state.font = sanitizeFont(parsed.font);
+      state.colors = {
+        bg: sanitizeColor(importedColors.bg, state.colors.bg),
+        card: sanitizeColor(importedColors.card, state.colors.card),
+        text: sanitizeColor(importedColors.text, state.colors.text),
+        muted: sanitizeColor(importedColors.muted, state.colors.muted),
+        accent: sanitizeColor(importedColors.accent, state.colors.accent),
+        border: sanitizeColor(importedColors.border, state.colors.border)
+      };
+      state.blocks = importedBlocks;
+    }
 
     document.getElementById("import-json").addEventListener("change", (e) => {
       const file = e.target.files?.[0];
+      e.target.value = "";
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-            throw new Error("Imported project must be a JSON object.");
-          }
-          const importedColors = parsed.colors && typeof parsed.colors === "object" && !Array.isArray(parsed.colors)
-            ? parsed.colors
-            : {};
-          const importedBlocks = sanitizeImportedBlocks(parsed.blocks);
-          const importedAvatar = sanitizeImportedImage(parsed.avatar);
-          const importedBanner = sanitizeImportedImage(parsed.banner);
-          const embeddedBytes = embeddedImageBytes(importedAvatar)
-            + embeddedImageBytes(importedBanner)
-            + importedBlocks.reduce((total, block) => total + embeddedImageBytes(block.url), 0);
-          if (embeddedBytes > MAX_TOTAL_IMAGE_BYTES) {
-            throw new Error("Imported project contains too much embedded image data.");
-          }
+      if (file.size > (EXPORT ? EXPORT.MAX_IMPORT_BYTES : 2 * 1024 * 1024)) {
+        window.alert(tr("importTooLarge", {
+          size: (EXPORT ? EXPORT.formatBytes(EXPORT.MAX_IMPORT_BYTES) : "2 MB")
+        }));
+        return;
+      }
 
-          state.slug = sanitizeImportedSlug(parsed.slug, state.slug);
-          state.handle = sanitizeImportedString(parsed.handle, state.handle);
-          state.name = sanitizeImportedString(parsed.name, state.name);
-          state.tags = sanitizePartnerTags(parsed.tags ?? []);
-          state.creatorLanguage = sanitizeCreatorLanguage(
-            parsed.creatorLanguage ?? parsed.langBadge ?? ""
-          );
-          state.avatar = importedAvatar;
-          state.banner = importedBanner;
-          state.font = sanitizeFont(parsed.font);
-          state.colors = {
-            bg: sanitizeColor(importedColors.bg, state.colors.bg),
-            card: sanitizeColor(importedColors.card, state.colors.card),
-            text: sanitizeColor(importedColors.text, state.colors.text),
-            muted: sanitizeColor(importedColors.muted, state.colors.muted),
-            accent: sanitizeColor(importedColors.accent, state.colors.accent),
-            border: sanitizeColor(importedColors.border, state.colors.border)
-          };
-          state.blocks = importedBlocks;
+      const reader = new FileReader();
+      reader.onerror = () => window.alert(tr("jsonInvalidError"));
+      reader.onload = () => {
+        let parsed;
+        try {
+          parsed = JSON.parse(reader.result);
+        } catch {
+          window.alert(tr("jsonInvalidError"));
+          return;
+        }
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          window.alert(tr("jsonInvalidError"));
+          return;
+        }
+        if (!window.confirm(tr("importConfirm"))) return;
+
+        try {
+          importProject(parsed);
           syncInputsFromState();
           renderBlocksEditor();
           updatePreview();
         } catch (err) {
-          alert(tr("jsonInvalidError"));
+          window.alert(err instanceof Error && err.message ? err.message : tr("jsonInvalidError"));
         }
       };
       reader.readAsText(file);
+    });
+
+    function renderExportPanel(summary, entries, failed = false) {
+      const panel = document.getElementById("export-panel");
+      const summaryEl = document.getElementById("export-summary");
+      const detailsEl = document.getElementById("export-details");
+      panel.hidden = false;
+      summaryEl.textContent = summary;
+      summaryEl.style.color = failed ? "var(--danger)" : "";
+      detailsEl.replaceChildren();
+      entries.forEach((entry) => {
+        const item = document.createElement("li");
+        item.textContent = entry.text;
+        if (entry.bad) item.className = "bad";
+        detailsEl.appendChild(item);
+      });
+      panel.scrollIntoView({ block: "nearest" });
+    }
+
+    document.getElementById("export-panel-close").addEventListener("click", () => {
+      document.getElementById("export-panel").hidden = true;
+    });
+
+    function existingPublishedSlugs() {
+      const data = Array.isArray(window.PARTNERS_DATA) ? window.PARTNERS_DATA : [];
+      return new Set(
+        data
+          .map((partner) => String(partner && partner.slug ? partner.slug : "").toLowerCase())
+          .filter(Boolean)
+      );
+    }
+
+    function dataUriToBytes(source) {
+      const match = /^data:image\/(?:png|jpeg|webp);base64,([a-z0-9+/]+={0,2})$/i.exec(String(source ?? ""));
+      if (!match) return null;
+      const binary = window.atob(match[1]);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) {
+        bytes[index] = binary.charCodeAt(index);
+      }
+      return bytes;
+    }
+
+    function canvasToBlob(canvas, quality) {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(
+          (blob) => (blob ? resolve(blob) : reject(new Error(tr("encodeImageError")))),
+          "image/webp",
+          quality
+        );
+      });
+    }
+
+    /** Decode the real image content, enforce limits and return valid WebP bytes. */
+    async function normalizeExportImage(bytes) {
+      if (!bytes || bytes.length === 0) throw new Error("empty image");
+      const detected = EXPORT.sniffImageType(bytes);
+      if (!detected) throw new Error("unsupported image content");
+      if (typeof createImageBitmap !== "function") throw new Error("image decoding is unavailable");
+      if (bytes.length > EXPORT.MAX_IMAGE_BYTES * 4) throw new Error("image too large");
+
+      const blob = new Blob([bytes], { type: detected });
+      let bitmap;
+      try {
+        bitmap = await createImageBitmap(blob);
+      } catch {
+        throw new Error("image could not be decoded");
+      }
+
+      try {
+        if (bitmap.width <= 0 || bitmap.height <= 0) throw new Error("image has no pixels");
+        if (bitmap.width * bitmap.height > EXPORT.MAX_IMAGE_PIXELS) throw new Error("image has too many pixels");
+
+        if (detected === "image/webp" && bytes.length <= EXPORT.MAX_IMAGE_BYTES) {
+          return { bytes, width: bitmap.width, height: bitmap.height, converted: false };
+        }
+
+        const scale = Math.min(1, Math.sqrt(EXPORT.MAX_IMAGE_PIXELS / (bitmap.width * bitmap.height)));
+        const width = Math.max(1, Math.round(bitmap.width * scale));
+        const height = Math.max(1, Math.round(bitmap.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("canvas is unavailable");
+        context.drawImage(bitmap, 0, 0, width, height);
+
+        let quality = 0.85;
+        let encoded = await canvasToBlob(canvas, quality);
+        while (encoded.size > EXPORT.MAX_IMAGE_BYTES && quality > 0.4) {
+          quality -= 0.15;
+          encoded = await canvasToBlob(canvas, quality);
+        }
+        canvas.width = 0;
+        canvas.height = 0;
+
+        const output = new Uint8Array(await encoded.arrayBuffer());
+        if (EXPORT.sniffImageType(output) !== "image/webp") {
+          throw new Error("this browser cannot encode WebP");
+        }
+        if (output.length > EXPORT.MAX_IMAGE_BYTES) throw new Error("image is too large after conversion");
+        return { bytes: output, width, height, converted: true };
+      } finally {
+        bitmap.close();
+      }
+    }
+
+    /** Download an image without cookies, authorization headers or a proxy. */
+    async function downloadExportImage(source) {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), EXPORT.IMAGE_TIMEOUT_MS);
+      try {
+        const response = await fetch(source, {
+          method: "GET",
+          mode: "cors",
+          credentials: "omit",
+          redirect: "follow",
+          referrerPolicy: "no-referrer",
+          signal: controller.signal,
+          headers: { Accept: "image/webp,image/png,image/jpeg;q=0.8,*/*;q=0.1" }
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const declaredLength = Number(response.headers.get("content-length") || 0);
+        if (declaredLength > EXPORT.MAX_IMAGE_BYTES * 4) throw new Error("image too large");
+        const buffer = new Uint8Array(await response.arrayBuffer());
+        if (buffer.length > EXPORT.MAX_IMAGE_BYTES * 4) throw new Error("image too large");
+        return buffer;
+      } finally {
+        window.clearTimeout(timer);
+      }
+    }
+
+    function collectExportImages(project, warnings) {
+      const plan = [];
+      const assigned = new Map();
+      const add = (role, filename, rawValue) => {
+        const source = sanitizeImageSource(rawValue);
+        if (!source || assigned.has(source)) return false;
+        assigned.set(source, filename);
+        plan.push({ role, filename, source });
+        return true;
+      };
+
+      add("avatar", "avatar.webp", project.avatar);
+      add("banner", "banner.webp", project.banner);
+
+      let position = 0;
+      let limitReported = false;
+      (Array.isArray(project.blocks) ? project.blocks : []).forEach((block) => {
+        if (block.type !== "image") return;
+        const source = sanitizeImageSource(block.url);
+        if (!source || assigned.has(source)) return;
+        position += 1;
+        if (position > EXPORT.MAX_IMAGES) {
+          if (!limitReported) {
+            warnings.push(tr("exportImageLimit", { count: EXPORT.MAX_IMAGES }));
+            limitReported = true;
+          }
+          return;
+        }
+        add("image", EXPORT.canonicalImageName("image", position), source);
+      });
+
+      return plan;
+    }
+
+    function describeImageRole(item) {
+      return item.role === "image" ? `image (${item.filename})` : item.role;
+    }
+
+    async function exportPartnerPackage() {
+      const button = document.getElementById("export-zip");
+      if (!EXPORT) {
+        renderExportPanel(tr("exportFailed", { reason: "builder-export.js" }), [], true);
+        return;
+      }
+
+      const slug = String(state.slug || "").trim();
+      const problem = EXPORT.slugProblem(slug);
+      if (problem === "empty" || problem === "invalid") {
+        renderExportPanel(tr("exportSlugInvalid"), [], true);
+        return;
+      }
+      if (problem === "reserved") {
+        renderExportPanel(tr("exportSlugReserved"), [], true);
+        return;
+      }
+      if (existingPublishedSlugs().has(slug.toLowerCase())) {
+        renderExportPanel(tr("exportSlugCollision"), [], true);
+        return;
+      }
+
+      button.disabled = true;
+      const warnings = [];
+      const entries = [];
+      try {
+        renderExportPanel(tr("exportRunning"), []);
+
+        const plan = collectExportImages(state, warnings);
+        const assets = new Map();
+        const imageFiles = [];
+        const localized = [];
+        const external = [];
+        const usedFilenames = new Set(["index.html"]);
+        let totalBytes = 0;
+
+        for (const item of plan) {
+          const roleLabel = describeImageRole(item);
+          renderExportPanel(tr("exportImageDownloading", { role: roleLabel }), entries);
+
+          try {
+            if (usedFilenames.has(item.filename)) throw new Error("duplicate file name");
+
+            const rawBytes = item.source.startsWith("data:")
+              ? dataUriToBytes(item.source)
+              : await downloadExportImage(item.source);
+            if (!rawBytes) throw new Error("image data is missing");
+
+            const normalized = await normalizeExportImage(rawBytes);
+            if (totalBytes + normalized.bytes.length > EXPORT.MAX_TOTAL_IMAGE_BYTES) {
+              throw new Error("total image size exceeded");
+            }
+
+            assets.set(item.source, item.filename);
+            usedFilenames.add(item.filename);
+            imageFiles.push({ name: `${slug}/${item.filename}`, data: normalized.bytes });
+            totalBytes += normalized.bytes.length;
+            localized.push({ filename: item.filename });
+            entries.push({ text: tr("exportImageLocalized", { file: `${slug}/${item.filename}` }) });
+          } catch (error) {
+            const reason = error instanceof Error ? error.message : "unknown error";
+            let host = "";
+            try {
+              host = new URL(item.source).hostname;
+            } catch {
+              host = "";
+            }
+            external.push({ role: describeImageRole(item), host });
+            const isImageProblem = /image|decode|WebP|pixels|size/i.test(reason) && !item.source.startsWith("data:");
+            entries.push({
+              text: tr(isImageProblem ? "exportImageUnsafe" : "exportImageExternal", {
+                role: describeImageRole(item)
+              }),
+              bad: true
+            });
+            warnings.push(`${describeImageRole(item)}: ${reason}`);
+          }
+        }
+
+        const html = buildExportHtml({ ...state, slug }, { assets });
+
+        const generatedNames = new Set(imageFiles.map((file) => file.name.split("/").pop()));
+        const localReferences = Array.from(
+          html.matchAll(/(?:src="|url\(['"]?)\.\/([A-Za-z0-9_-]+\.webp)/g),
+          (match) => match[1]
+        );
+        const unresolved = localReferences.filter((name) => !generatedNames.has(name));
+        if (unresolved.length) {
+          throw new Error(`unresolved local image reference: ${unresolved[0]}`);
+        }
+        if (html.includes("data:image/")) {
+          warnings.push("an embedded image could not be converted to a local WebP file");
+        }
+
+        const files = [
+          { name: `${slug}/index.html`, data: html },
+          ...imageFiles
+        ];
+
+        // The optional report lives outside {slug}/ and never contains full URLs,
+        // credentials, local paths or builder state.
+        if (warnings.length || external.length) {
+          files.push({
+            name: "export-report.txt",
+            data: EXPORT.buildReport({
+              slug,
+              files: files.map((file) => ({ name: file.name, size: file.data.length })),
+              localized,
+              external,
+              warnings
+            })
+          });
+        }
+
+        const archive = EXPORT.buildZip(files);
+        downloadFile(`${slug}.zip`, archive, "application/zip");
+
+        const summary = tr("exportDone", { name: `${slug}.zip` });
+        const detailEntries = files.map((file) => ({
+          text: `${file.name} (${EXPORT.formatBytes(file.data.length)})`
+        }));
+        renderExportPanel(summary, detailEntries.concat(entries), false);
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        renderExportPanel(tr("exportFailed", { reason }), entries, true);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    document.getElementById("export-zip").addEventListener("click", () => {
+      exportPartnerPackage();
     });
 
     bindStaticInputs();

@@ -10,11 +10,14 @@ from hashlib import sha256
 from html.parser import HTMLParser
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 import re
 import sys
+import tempfile
 from urllib.parse import quote, urlsplit, urlunsplit
 import warnings
+from xml.sax.saxutils import escape as escape_xml
 
 from PIL import Image, UnidentifiedImageError
 
@@ -22,6 +25,9 @@ from PIL import Image, UnidentifiedImageError
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PARTNERS_DIR = PROJECT_ROOT / "atcreators" / "partners"
 OUTPUT_FILE = PROJECT_ROOT / "atcreators" / "partners-data.js"
+SITEMAP_FILE = PROJECT_ROOT / "sitemap.xml"
+SITE_BASE_URL = "https://2912itsmatthias.github.io/atCreators"
+STATIC_SITEMAP_PATHS = ("atcreators/", "atcreators/privacy.html", "atcreators/terms.html")
 META_PREFIX = "atcreators-partner-"
 META_FIELDS = {"slug", "handle", "name", "tags", "avatar", "banner"}
 PARTNER_TAG_IDS = {
@@ -67,6 +73,31 @@ PARTNER_TAG_IDS = {
 }
 MAX_PARTNER_TAGS = 6
 SLUG_PATTERN = re.compile(r"[A-Za-z0-9_-]+\Z")
+LOCAL_IMAGE_REF_PATTERN = re.compile(r"\./[A-Za-z0-9_-]+\.webp\Z")
+ASSET_NAME_PATTERN = re.compile(r"[A-Za-z0-9_-]+\.webp\Z")
+SAFE_RELATIVE_URL_PATTERN = re.compile(r"[A-Za-z0-9._~%#/?&=+@!$'()*,;\[\]-]*\Z")
+SAFE_MAILTO_PATTERN = re.compile(r"mailto:[A-Za-z0-9._%+@!$&'()*+,;=:?#/\[\]-]+\Z", re.IGNORECASE)
+URL_SCHEME_PATTERN = re.compile(r"([A-Za-z][A-Za-z0-9+.-]*):")
+HOSTNAME_PATTERN = re.compile(r"[A-Za-z0-9.-]+")
+# Accepted URL attribute policy: each attribute is classified before its value is
+# validated, so no URL-bearing attribute can skip scheme validation.
+URL_ATTRIBUTE_POLICY = {
+    "src": "media",
+    "poster": "media",
+    "background": "media",
+    "href": "navigation",
+    "cite": "navigation",
+    "longdesc": "navigation",
+    "action": "navigation",
+    "formaction": "navigation",
+    "ping": "navigation",
+    "manifest": "navigation",
+}
+URL_SCHEMES = {
+    "media": {"https"},
+    "navigation": {"http", "https", "mailto"},
+}
+UNSUPPORTED_ATTRIBUTES = {"srcset", "imagesrcset", "srcdoc"}
 IMAGE_DATA_URI_PATTERN = re.compile(
     r"data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})",
     re.IGNORECASE,
@@ -80,6 +111,8 @@ CSS_UNSAFE_RESOURCE_PATTERN = re.compile(
 )
 MAX_EMBEDDED_IMAGE_BYTES = 6 * 1024 * 1024
 MAX_IMAGE_PIXELS = 40_000_000
+MAX_PARTNER_IMAGE_BYTES = 3 * 1024 * 1024
+MAX_PARTNER_TOTAL_IMAGE_BYTES = 10 * 1024 * 1024
 TRUSTED_INLINE_SCRIPT_HASHES = {
     "sha256-nk90qpKLwv/e9FiGmpM4i8O52Eo2MvuuWCbYdm00kgQ=",
     "sha256-ZnUwAsAo+UYRt7aMf1KDsr8vjagRaes8egzMtw5rCFs=",
@@ -103,6 +136,7 @@ class PartnerHtmlParser(HTMLParser):
         self.script_count = 0
         self.iframe_count = 0
         self.csp: dict[str, list[str]] = {}
+        self.local_images: list[str] = []
         self._script_parts: list[str] | None = None
         self._style_parts: list[str] | None = None
         self._in_head = False
@@ -110,6 +144,11 @@ class PartnerHtmlParser(HTMLParser):
         self._csp_seen = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        # Browsers keep the first duplicate attribute and ignore the rest, while
+        # dict(attrs) keeps the last one. Rejecting duplicates keeps the validator
+        # and the browser reading identical security-relevant values.
+        self._reject_duplicate_attributes(attrs)
+
         if tag.lower() == "head":
             self._in_head = True
 
@@ -117,8 +156,13 @@ class PartnerHtmlParser(HTMLParser):
         if any(name.lower().startswith("on") for name, _ in attrs):
             raise ValueError(f"{self.path}: inline event handlers are not allowed")
         for name, value in attrs:
-            if name.lower() == "style":
+            attribute = name.lower()
+            if attribute in UNSUPPORTED_ATTRIBUTES:
+                raise ValueError(f"{self.path}: the '{attribute}' attribute is not allowed")
+            if attribute == "style":
                 self._validate_css(value or "")
+            if attribute in URL_ATTRIBUTE_POLICY:
+                self._validate_url_attribute(attribute, value or "")
 
         if tag.lower() == "meta":
             name = (values.get("name") or "").lower()
@@ -176,6 +220,10 @@ class PartnerHtmlParser(HTMLParser):
 
         elif tag.lower() in {"link", "img"}:
             self._seen_resource = True
+            if tag.lower() == "img":
+                src = values.get("src") or ""
+                if LOCAL_IMAGE_REF_PATTERN.fullmatch(src):
+                    self.local_images.append(src)
 
     def handle_data(self, data: str) -> None:
         if self._script_parts is not None:
@@ -205,6 +253,56 @@ class PartnerHtmlParser(HTMLParser):
         self.script_hashes.add(script_hash)
         self._script_parts = None
 
+    def _reject_duplicate_attributes(self, attrs: list[tuple[str, str | None]]) -> None:
+        seen: set[str] = set()
+        for name, _ in attrs:
+            attribute = name.lower()
+            if attribute in seen:
+                raise ValueError(f"{self.path}: duplicate attribute '{attribute}' is not allowed")
+            seen.add(attribute)
+
+    def _validate_url_attribute(self, attribute: str, value: str) -> None:
+        error = f"{self.path}: unsafe or unsupported URL in the '{attribute}' attribute"
+        if any(ord(character) < 0x20 or ord(character) == 0x7F for character in value):
+            raise ValueError(error)
+
+        candidate = value.strip()
+        if not candidate:
+            return
+
+        policy = URL_ATTRIBUTE_POLICY[attribute]
+        scheme_match = URL_SCHEME_PATTERN.match(candidate)
+        if not scheme_match:
+            if candidate.startswith("//") or not SAFE_RELATIVE_URL_PATTERN.fullmatch(candidate):
+                raise ValueError(error)
+            return
+
+        scheme = scheme_match.group(1).lower()
+        if scheme == "data":
+            if policy != "media" or not IMAGE_DATA_URI_PATTERN.fullmatch(candidate):
+                raise ValueError(error)
+            return
+        if scheme not in URL_SCHEMES[policy]:
+            raise ValueError(error)
+        if scheme == "mailto":
+            if not SAFE_MAILTO_PATTERN.fullmatch(candidate) or len(candidate) == len("mailto:"):
+                raise ValueError(error)
+            return
+
+        try:
+            parsed_url = urlsplit(candidate)
+            hostname = parsed_url.hostname or ""
+            parsed_url.port
+        except ValueError as error_value:
+            raise ValueError(error) from error_value
+        if (
+            parsed_url.scheme.lower() != scheme
+            or not HOSTNAME_PATTERN.fullmatch(hostname)
+            or parsed_url.username
+            or parsed_url.password
+        ):
+            raise ValueError(error)
+
     def _validate_css(self, css: str) -> None:
         error = f"{self.path}: CSS que carga recursos externos no está permitido"
         normalized_css = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
@@ -231,7 +329,8 @@ class PartnerHtmlParser(HTMLParser):
             value = match.group(1).strip()
             if len(value) >= 2 and value[0] in {"'", '"'} and value[-1] == value[0]:
                 value = value[1:-1].strip()
-            if re.fullmatch(r"\./[A-Za-z0-9_-]+\.webp", value, re.IGNORECASE):
+            if LOCAL_IMAGE_REF_PATTERN.fullmatch(value):
+                self.local_images.append(value)
                 continue
             if value.lower().startswith("data:image/"):
                 continue
@@ -340,10 +439,51 @@ def decode_image(data_uri: str, path: Path) -> bytes:
         raise ValueError(f"{path}: embedded image could not be decoded safely") from error
 
 
+def ensure_safe_partner_folder(folder: Path) -> Path:
+    if os.path.islink(folder) or folder.is_symlink():
+        raise ValueError(f"{folder}: symlinked partner directories are not allowed")
+    if not folder.is_dir():
+        raise ValueError(f"{folder}: partner directory does not exist")
+    return folder.resolve()
+
+
+def write_partner_file(folder: Path, filename: str, payload: bytes) -> Path:
+    """Write a file inside ``folder`` without following links or leaving the folder.
+
+    The payload is written to a fresh temporary file in the partner directory and
+    moved into place with ``os.replace``, so an existing symlink or hard link at the
+    destination is replaced (never followed) and a failed write cannot truncate it.
+    """
+    if not ASSET_NAME_PATTERN.fullmatch(filename) and not re.fullmatch(r"index\.html\Z", filename):
+        raise ValueError(f"{folder}: unsafe partner file name '{filename}'")
+
+    folder_real = ensure_safe_partner_folder(folder)
+    target = folder_real / filename
+    if os.path.islink(target):
+        raise ValueError(f"{target}: symlinked partner files are not allowed")
+    if target.exists() and not target.is_file():
+        raise ValueError(f"{target}: destination is not a regular file")
+
+    file_descriptor, temporary_name = tempfile.mkstemp(dir=folder_real, prefix=".tmp-", suffix=".part")
+    temporary_path = Path(temporary_name)
+    try:
+        with os.fdopen(file_descriptor, "wb") as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary_path, target)
+    except BaseException:
+        temporary_path.unlink(missing_ok=True)
+        raise
+    return target
+
+
 def externalize_embedded_images(folder: Path, html: str, metadata: dict[str, str]) -> str:
     matches = list(IMAGE_DATA_URI_PATTERN.finditer(html))
     if not matches:
         return html
+
+    ensure_safe_partner_folder(folder)
 
     image_sources = list(dict.fromkeys(match.group(0) for match in matches))
     source_to_name: dict[str, str] = {}
@@ -368,12 +508,53 @@ def externalize_embedded_images(folder: Path, html: str, metadata: dict[str, str
         image_assets.append((filename, image_bytes))
 
     for filename, image_bytes in image_assets:
-        (folder / filename).write_bytes(image_bytes)
+        write_partner_file(folder, filename, image_bytes)
 
     return IMAGE_DATA_URI_PATTERN.sub(
         lambda match: f"./{source_to_name[match.group(0)]}",
         html,
     )
+
+
+def validate_partner_image(folder: Path, reference: str, path: Path, label: str) -> Path:
+    """Validate a local ``./name.webp`` reference and the actual image content."""
+    if not LOCAL_IMAGE_REF_PATTERN.fullmatch(reference):
+        raise ValueError(f"{path}: {label} must reference a local WebP asset or HTTPS URL")
+
+    asset = folder / reference[2:]
+    if os.path.islink(asset):
+        raise ValueError(f"{path}: symlinked image assets are not allowed ('{reference}')")
+    if not asset.is_file():
+        raise ValueError(f"{path}: missing image asset '{reference[2:]}'")
+
+    folder_real = ensure_safe_partner_folder(folder)
+    resolved_asset = asset.resolve()
+    if folder_real not in resolved_asset.parents:
+        raise ValueError(f"{path}: image asset '{reference[2:]}' must stay inside the partner directory")
+
+    byte_size = asset.stat().st_size
+    if byte_size <= 0:
+        raise ValueError(f"{path}: image asset '{reference[2:]}' is empty")
+    if byte_size > MAX_PARTNER_IMAGE_BYTES:
+        raise ValueError(f"{path}: image asset '{reference[2:]}' exceeds the size limit")
+
+    error = f"{path}: image asset '{reference[2:]}' is not a valid WebP image"
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(asset) as image:
+                if image.format != "WEBP":
+                    raise ValueError(error)
+                if (
+                    image.width <= 0
+                    or image.height <= 0
+                    or image.width * image.height > MAX_IMAGE_PIXELS
+                ):
+                    raise ValueError(f"{path}: image asset '{reference[2:]}' exceeds the pixel limit")
+                image.load()
+    except (Image.DecompressionBombError, Image.DecompressionBombWarning, UnidentifiedImageError, OSError) as error_value:
+        raise ValueError(error) from error_value
+    return asset
 
 
 def normalize_https_image_url(value: str, path: Path, field: str) -> str:
@@ -427,7 +608,12 @@ def parse_partner_tags(value: str, path: Path) -> list[str]:
 
 
 def load_partner(folder: Path) -> dict[str, object]:
+    ensure_safe_partner_folder(folder)
     index_file = folder / "index.html"
+    if os.path.islink(index_file):
+        raise ValueError(f"{index_file}: symlinked partner pages are not allowed")
+    if not index_file.is_file():
+        raise ValueError(f"{index_file}: partner page is missing")
     html = index_file.read_text(encoding="utf-8-sig")
     parser = validate_partner_html(index_file, html)
 
@@ -447,10 +633,20 @@ def load_partner(folder: Path) -> dict[str, object]:
 
     updated_html = externalize_embedded_images(folder, html, metadata)
     if updated_html != html:
-        index_file.write_text(updated_html, encoding="utf-8")
+        write_partner_file(folder, "index.html", updated_html.encode("utf-8"))
         html = updated_html
         parser = validate_partner_html(index_file, html)
         metadata = parser.metadata
+
+    validated_assets: dict[str, Path] = {}
+
+    def validate_reference(reference: str, label: str) -> Path:
+        if reference not in validated_assets:
+            validated_assets[reference] = validate_partner_image(folder, reference, index_file, label)
+        return validated_assets[reference]
+
+    for reference in dict.fromkeys(parser.local_images):
+        validate_reference(reference, "image reference")
 
     def directory_image(field: str) -> str:
         value = metadata.get(field, "").strip()
@@ -458,14 +654,10 @@ def load_partner(folder: Path) -> dict[str, object]:
             return ""
         if re.match(r"https://", value, re.IGNORECASE):
             return normalize_https_image_url(value, index_file, field)
-        if not re.fullmatch(r"\./[A-Za-z0-9_-]+\.webp", value):
-            raise ValueError(f"{index_file}: {field} must reference a local WebP asset or HTTPS URL")
-        asset = folder / value[2:]
-        if not asset.is_file():
-            raise ValueError(f"{index_file}: missing {field} image asset '{value[2:]}'")
+        asset = validate_reference(value, field)
         return f"./partners/{slug}/{asset.name}"
 
-    return {
+    partner = {
         "slug": slug,
         "handle": metadata["handle"] or f"@{slug}",
         "name": metadata.get("name", ""),
@@ -474,6 +666,26 @@ def load_partner(folder: Path) -> dict[str, object]:
         "banner": directory_image("banner"),
         "url": f"./partners/{slug}/index.html",
     }
+
+    total_bytes = sum(asset.stat().st_size for asset in validated_assets.values())
+    if total_bytes > MAX_PARTNER_TOTAL_IMAGE_BYTES:
+        raise ValueError(f"{index_file}: partner images exceed the total size limit")
+    return partner
+
+
+def render_sitemap(partners: list[dict[str, object]]) -> str:
+    locations = [f"{SITE_BASE_URL}/{path}" for path in STATIC_SITEMAP_PATHS]
+    locations.extend(f"{SITE_BASE_URL}/atcreators/partners/{partner['slug']}/" for partner in partners)
+
+    entries = "\n".join(
+        f"  <url>\n    <loc>{escape_xml(location)}</loc>\n  </url>" for location in locations
+    )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{entries}\n"
+        "</urlset>\n"
+    )
 
 
 def main() -> int:
@@ -501,8 +713,11 @@ def main() -> int:
         "/** Generated by scripts/generate_partners_data.py. Do not edit by hand. */\n"
         f"window.PARTNERS_DATA = {serialized};\n",
         encoding="utf-8",
+        newline="\n",
     )
+    SITEMAP_FILE.write_text(render_sitemap(partners), encoding="utf-8", newline="\n")
     print(f"Generated {OUTPUT_FILE} with {len(partners)} partner(s).")
+    print(f"Generated {SITEMAP_FILE} with {len(partners) + len(STATIC_SITEMAP_PATHS)} URL(s).")
     return 0
 
 

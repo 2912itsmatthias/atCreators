@@ -144,8 +144,26 @@ const partnersListEl = document.getElementById("partners-list");
 const navLinks = document.querySelectorAll(".main-nav .nav-link");
 const langButtons = document.querySelectorAll(".lang-btn");
 
+// Storage can be unavailable (private mode, blocked cookies, hardened browsers)
+// where merely touching localStorage throws. The site must keep working then.
+function readStoredLanguage() {
+  try {
+    return localStorage.getItem(STORAGE_LANG_KEY);
+  } catch (_) {
+    return null;
+  }
+}
+
+function storeLanguage(lang) {
+  try {
+    localStorage.setItem(STORAGE_LANG_KEY, lang);
+  } catch (_) {
+    // The chosen language still applies for this visit.
+  }
+}
+
 function getInitialLanguage() {
-  const saved = localStorage.getItem(STORAGE_LANG_KEY);
+  const saved = readStoredLanguage();
   if (saved === "es" || saved === "en") return saved;
   return "en";
 }
@@ -179,7 +197,7 @@ function renderParagraphs(containerId, paragraphs) {
 
 function applyLanguage(lang) {
   currentLang = lang === "en" ? "en" : "es";
-  localStorage.setItem(STORAGE_LANG_KEY, currentLang);
+  storeLanguage(currentLang);
   document.documentElement.lang = currentLang;
 
   const dict = TRANSLATIONS[currentLang];
