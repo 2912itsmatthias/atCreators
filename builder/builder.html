@@ -38,7 +38,7 @@
     }
 
     .builder-topbar {
-      height: 58px;
+      min-height: 58px;
       padding: 0 1rem;
       background: rgba(23, 26, 33, 0.96);
       border-bottom: 1px solid var(--border);
@@ -46,6 +46,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
+      flex-wrap: wrap;
       flex-shrink: 0;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
       z-index: 2;
@@ -681,7 +682,6 @@
         <input id="import-json" type="file" accept=".json,application/json" hidden />
       </label>
       <button type="button" id="export-json" data-i18n="saveProject">Guardar .json</button>
-      <button type="button" id="export-html" data-i18n="downloadHtml">Descargar index.html</button>
       <button type="button" id="export-zip" class="primary" data-i18n="exportZip">Exportar ZIP</button>
     </div>
   </header>
@@ -857,7 +857,6 @@
         loadProjectTitle: "Cargar un proyecto .json guardado",
         loadProject: "Cargar .json",
         saveProject: "Guardar .json",
-        downloadHtml: "Descargar index.html",
         identityTitle: "1. Identidad del Partner",
         slugLabel: "Usuario / Carpeta (ej. example)",
         handleLabel: "Handle visible (ej. @example)",
@@ -982,7 +981,6 @@
         loadProjectTitle: "Load a saved .json project",
         loadProject: "Load .json",
         saveProject: "Save .json",
-        downloadHtml: "Download index.html",
         identityTitle: "1. Partner identity",
         slugLabel: "Username / Folder (e.g. example)",
         handleLabel: "Visible handle (e.g. @example)",
@@ -2630,10 +2628,6 @@ ${htmlCloseTag}`;
       a.click();
       URL.revokeObjectURL(url);
     }
-
-    document.getElementById("export-html").addEventListener("click", () => {
-      downloadFile("index.html", buildExportHtml(state), "text/html;charset=utf-8");
-    });
 
     document.getElementById("export-json").addEventListener("click", () => {
       const cleanSlug = (state.slug || "partner").replace(/[^a-zA-Z0-9_-]/g, "") || "partner";

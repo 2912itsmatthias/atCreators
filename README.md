@@ -6,7 +6,7 @@ atCreators is a static website and Partner Page Builder by Polilla Doméstica Cr
 
 - Spanish and English interface for the Hub, Partner directory, and Builder.
 - Partner directory generated from metadata in Partner pages.
-- Browser-based Partner Page Builder with live preview, JSON project import/export, and standalone HTML export.
+- Browser-based Partner Page Builder with live preview, JSON project import/export, and a single ZIP package export.
 - Searchable creator-language selection with badges translated to English or Spanish for each visitor.
 - Avatar, banner, and content-image uploads with image optimization and framing controls.
 - YouTube video embeds with a responsive player.
