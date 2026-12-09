@@ -104,6 +104,25 @@ class NotFoundPageTests(unittest.TestCase):
         self.assertIn("The link may be outdated or the page may have moved.", self.html)
 
 
+class NestedNotFoundTests(unittest.TestCase):
+    """atcreators/404.html is kept for a future site, but GitHub Pages ignores it.
+
+    If it ever gains its own layout again, the two copies drift apart silently
+    because only the root one is served. Until then it forwards to the real page.
+    """
+
+    def setUp(self) -> None:
+        self.shim = (ROOT / "atcreators" / "404.html").read_text(encoding="utf-8")
+
+    def test_forwards_to_the_root_page(self) -> None:
+        self.assertIn('url=../404.html', self.shim)
+        self.assertIn('location.replace("../404.html")', self.shim)
+        self.assertIn('href="../404.html"', self.shim, "the fallback link must work without scripts")
+
+    def test_does_not_duplicate_the_layout(self) -> None:
+        self.assertNotIn("not-found-art", self.shim, "keep one designed page, not two")
+
+
 class SparkAssetTests(unittest.TestCase):
     def test_asset_is_a_webp_with_transparency(self) -> None:
         self.assertTrue(SPARK.is_file(), "atcreators/spark.webp must exist")
