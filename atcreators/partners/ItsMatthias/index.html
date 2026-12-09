@@ -1,16 +1,30 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>@ItsMatthias — atCreators Partner</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; script-src 'sha256-GvRmtdqXjUBZsOf479GTwUV/vLtnXC6knIBQw5n2/LM='" />
+  <meta name="description" content="Creator profile of @ItsMatthias on atCreators." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://2912itsmatthias.github.io/atCreators/atcreators/partners/ItsMatthias/" />
   <meta name="theme-color" content="#171a21" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; script-src 'sha256-nk90qpKLwv/e9FiGmpM4i8O52Eo2MvuuWCbYdm00kgQ='" />
+  <meta property="og:type" content="profile" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:site_name" content="atCreators" />
+  <meta property="og:title" content="@ItsMatthias — atCreators Partner" />
+  <meta property="og:description" content="Explore @ItsMatthias's creator profile on atCreators." />
+  <meta property="og:url" content="https://2912itsmatthias.github.io/atCreators/atcreators/partners/ItsMatthias/" />
+  <meta property="og:image" content="https://2912itsmatthias.github.io/atCreators/atcreators/social-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="@ItsMatthias — atCreators Partner" />
+  <meta name="twitter:description" content="Explore @ItsMatthias's creator profile on atCreators." />
+  <meta name="twitter:image" content="https://2912itsmatthias.github.io/atCreators/atcreators/social-card.png" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
   <meta name="atcreators-partner-slug" content="ItsMatthias" />
   <meta name="atcreators-partner-handle" content="@ItsMatthias" />
   <meta name="atcreators-partner-name" content="Mathias Nicolás" />
-  <meta name="atcreators-partner-category" content="Videojuegos, desarrollo de juegos, dibujos y variedad" />
+  <meta name="atcreators-partner-tags" content="[&quot;game-dev&quot;,&quot;illustrator&quot;,&quot;variety&quot;]" />
   <meta name="atcreators-partner-avatar" content="./avatar.webp" />
   <meta name="atcreators-partner-banner" content="./banner.webp" />
   <style>
@@ -452,8 +466,14 @@ And… speaking of @Creators, it’s my latest project. Through it, we bring tog
 
   <footer class="ac-shell-footer">
     <div class="ac-shell-container ac-shell-footer-inner">
-      <span>atCreators — Polilla Doméstica Creative Studios</span>
-      <a href="mailto:pdcstudios.team@gmail.com">pdcstudios.team@gmail.com</a>
+      <div>
+        <span>atCreators — Polilla Doméstica Creative Studios</span>
+        <a href="mailto:pdcstudios.team@gmail.com">pdcstudios.team@gmail.com</a>
+      </div>
+      <nav aria-label="Información legal" data-i18n-aria-label="legalNavLabel">
+        <a href="../../privacy.html" data-i18n="privacyLink">Privacidad</a>
+        <a href="../../terms.html" data-i18n="termsLink">Términos</a>
+      </nav>
     </div>
   </footer>
 
@@ -467,6 +487,9 @@ And… speaking of @Creators, it’s my latest project. Through it, we bring tog
       var translations = {
         en: {
           pageTitle: "@ItsMatthias — atCreators Partner",
+          legalNavLabel: "Legal information",
+          privacyLink: "Privacy",
+          termsLink: "Terms",
           bannerAlt: "Banner of @ItsMatthias",
           profileBadge: "This @Creator speaks Spanish",
           portraitAlt: "Picture of myself (Instagram)",
@@ -511,6 +534,9 @@ And… speaking of @Creators, it’s my latest project. Through it, we bring tog
         },
         es: {
           pageTitle: "@ItsMatthias — Partner de atCreators",
+          legalNavLabel: "Información legal",
+          privacyLink: "Privacidad",
+          termsLink: "Términos",
           bannerAlt: "Banner de @ItsMatthias",
           profileBadge: "Este creador habla español",
           portraitAlt: "Foto mía (Instagram)",
@@ -560,7 +586,7 @@ And… speaking of @Creators, it’s my latest project. Through it, we bring tog
           var saved = localStorage.getItem(KEY);
           if (saved === "es" || saved === "en") return saved;
         } catch (e) {}
-        return navigator.language && navigator.language.toLowerCase().startsWith("en") ? "en" : "es";
+        return "en";
       }
 
       function applyShellLang(lang, persist) {

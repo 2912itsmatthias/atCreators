@@ -147,7 +147,7 @@ const langButtons = document.querySelectorAll(".lang-btn");
 function getInitialLanguage() {
   const saved = localStorage.getItem(STORAGE_LANG_KEY);
   if (saved === "es" || saved === "en") return saved;
-  return navigator.language && navigator.language.toLowerCase().startsWith("en") ? "en" : "es";
+  return "en";
 }
 
 function buildMailtoUrl(email, subject, body) {
@@ -290,12 +290,17 @@ function renderPartnersDirectory() {
     }
     infoBox.appendChild(nameEl);
 
-    const categoryEl = document.createElement("div");
-    categoryEl.className = "partner-category";
-    if (partner.category) {
-      categoryEl.textContent = partner.category;
-    }
-    infoBox.appendChild(categoryEl);
+    const tagsEl = document.createElement("div");
+    tagsEl.className = "partner-tags";
+    (Array.isArray(partner.tags) ? partner.tags : []).forEach((tagId) => {
+      const tag = (window.PARTNER_TAGS || []).find((item) => item.id === tagId);
+      if (!tag) return;
+      const tagEl = document.createElement("span");
+      tagEl.className = "partner-tag";
+      tagEl.textContent = tag[currentLang];
+      tagsEl.appendChild(tagEl);
+    });
+    if (tagsEl.childElementCount > 0) infoBox.appendChild(tagsEl);
 
     const actionBox = document.createElement("div");
     actionBox.className = "partner-action";

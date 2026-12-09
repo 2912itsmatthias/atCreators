@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#171a21"/>
+  <g transform="translate(200 165) scale(4.6875)">
+    <mask id="center-hole">
+      <rect width="64" height="64" fill="#fff"/>
+      <circle cx="32" cy="32" r="8" fill="#000"/>
+    </mask>
+    <g fill="#FFD43B" mask="url(#center-hole)">
+      <circle cx="32" cy="32" r="20"/>
+      <rect x="26" y="2" width="12" height="18" rx="2"/>
+      <rect x="26" y="2" width="12" height="18" rx="2" transform="rotate(45 32 32)"/>
+      <rect x="26" y="2" width="12" height="18" rx="2" transform="rotate(90 32 32)"/>
+      <rect x="26" y="2" width="12" height="18" rx="2" transform="rotate(135 32 32)"/>
+      <rect x="26" y="2" width="12" height="18" rx="2" transform="rotate(180 32 32)"/>
+      <rect x="26" y="2" width="12" height="18" rx="2" transform="rotate(225 32 32)"/>
+      <rect x="26" y="2" width="12" height="18" rx="2" transform="rotate(270 32 32)"/>
+      <rect x="26" y="2" width="12" height="18" rx="2" transform="rotate(315 32 32)"/>
+    </g>
+  </g>
+
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="550" y="286" fill="#eef1f6" font-size="92" font-weight="700">atCreators</text>
+    <text x="550" y="360" fill="#a6b0c3" font-size="34">A borderless creator community</text>
+    <text x="550" y="410" fill="#7aa2f7" font-size="28" font-weight="700">Partners · Projects · Collaboration</text>
+  </g>
+</svg>

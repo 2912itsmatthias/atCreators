@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -279,6 +279,69 @@
       font-size: 0.8rem;
       color: var(--muted);
       margin-bottom: 0.3rem;
+    }
+
+    .tag-fieldset {
+      min-width: 0;
+      margin: 0 0 0.75rem;
+      padding: 0;
+      border: 0;
+    }
+
+    .tag-fieldset legend {
+      margin-bottom: 0.3rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .tag-selection-help {
+      margin: 0 0 0.5rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .tag-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.4rem;
+    }
+
+    .tag-option {
+      display: flex;
+      align-items: center;
+      column-gap: 0.75rem;
+      min-width: 0;
+      padding: 0.4rem 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .tag-option:has(input:checked) {
+      border-color: var(--accent);
+      background: var(--surface-2);
+    }
+
+    .tag-option input {
+      flex: none;
+      margin: 0 0.2rem 0 0;
+      accent-color: var(--accent);
+    }
+
+    .tag-option input:disabled {
+      cursor: not-allowed;
+    }
+
+    .tag-option:has(input:disabled:not(:checked)) {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .tag-option span {
+      overflow-wrap: anywhere;
     }
 
     input[type="text"],
@@ -617,8 +680,12 @@
           <input id="inp-name" type="text" placeholder="Lorem Ipsum" />
         </div>
         <div class="field">
-          <label for="inp-category" data-i18n="categoryLabel">Descripción para el directorio (opcional)</label>
-          <input id="inp-category" type="text" placeholder="Lorem ipsum dolor sit amet" />
+          <fieldset class="tag-fieldset">
+            <legend data-i18n="tagsLabel">Directory tags (up to 4, optional)</legend>
+            <p class="tag-selection-help" data-i18n="tagSelectionHelp">Select up to four tags. Visitors will see them in their selected language.</p>
+            <div id="partner-tag-options" class="tag-options"></div>
+            <p id="tag-selection-status" class="upload-status" aria-live="polite"></p>
+          </fieldset>
         </div>
         <div class="field">
           <label for="inp-lang-badge" data-i18n="languageBadgeLabel">Etiqueta de idioma (opcional)</label>
@@ -705,6 +772,7 @@
     </section>
   </div>
 
+  <script src="../atcreators/partner-tags.js"></script>
   <script>
     const BUILDER_TRANSLATIONS = {
       es: {
@@ -721,7 +789,10 @@
         slugLabel: "Usuario / Carpeta (ej. example)",
         handleLabel: "Handle visible (ej. @example)",
         nameLabel: "Nombre (opcional)",
-        categoryLabel: "Descripción para el directorio (opcional)",
+        tagsLabel: "Etiquetas del directorio (hasta 4, opcional)",
+        tagSelectionHelp: "Elige hasta cuatro etiquetas. Se mostrarán en el idioma seleccionado por cada visitante.",
+        tagLimitReached: "Puedes seleccionar hasta cuatro etiquetas.",
+        tagSelectionCount: "{count} de 4 seleccionadas.",
         languageBadgeLabel: "Etiqueta de idioma (opcional)",
         avatarUrlLabel: "URL de Avatar (opcional)",
         avatarUploadLabel: "O sube un avatar (PNG, JPG o WebP; ideal 512 × 512, máx. 1024 × 1024 px y 1 MB)",
@@ -815,7 +886,10 @@
         slugLabel: "Username / Folder (e.g. example)",
         handleLabel: "Visible handle (e.g. @example)",
         nameLabel: "Name (optional)",
-        categoryLabel: "Directory description (optional)",
+        tagsLabel: "Directory tags (up to 4, optional)",
+        tagSelectionHelp: "Choose up to four tags. Visitors will see them in their selected language.",
+        tagLimitReached: "You can select up to four tags.",
+        tagSelectionCount: "{count} of 4 selected.",
         languageBadgeLabel: "Language badge (optional)",
         avatarUrlLabel: "Avatar URL (optional)",
         avatarUploadLabel: "Or upload an avatar (PNG, JPG, or WebP; ideal 512 × 512, max. 1024 × 1024 px and 1 MB)",
@@ -900,7 +974,7 @@
     let builderLang = (() => {
       const saved = localStorage.getItem(BUILDER_LANG_KEY);
       if (saved === "es" || saved === "en") return saved;
-      return navigator.language?.toLowerCase().startsWith("en") ? "en" : "es";
+      return "en";
     })();
 
     function tr(key, values = {}) {
@@ -951,7 +1025,7 @@
       slug: "example",
       handle: "@example",
       name: "Lorem Ipsum",
-      category: "Lorem ipsum dolor sit amet",
+      tags: [],
       langBadge: "Lorem ipsum",
       avatar: "",
       banner: "",
@@ -996,6 +1070,16 @@
 
     function sanitizeImportedString(value, fallback) {
       return typeof value === "string" ? value : fallback;
+    }
+
+    function sanitizePartnerTags(value) {
+      if (!Array.isArray(value)) {
+        throw new Error("Partner tags must be an array.");
+      }
+      if (value.length > 4 || value.some((tag) => typeof tag !== "string" || !window.PARTNER_TAGS.some((option) => option.id === tag))) {
+        throw new Error("Partner tags must contain up to four supported tag IDs.");
+      }
+      return [...new Set(value)];
     }
 
     function sanitizeImportedSlug(value, fallback) {
@@ -1256,7 +1340,7 @@
       const safeSlug = escapeHtml(cleanSlug);
       const safeHandle = escapeHtml(data.handle || `@${data.slug || "Partner"}`);
       const safeName = escapeHtml(data.name);
-      const safeCategory = escapeHtml(data.category);
+      const safeTags = sanitizePartnerTags(data.tags || []);
       const safeBadge = escapeHtml(data.langBadge);
       const safeAvatar = sanitizeImageSource(data.avatar);
       const safeBanner = sanitizeImageSource(data.banner);
@@ -1327,20 +1411,33 @@
       const htmlCloseTag = "<" + "/html>";
 
       return `<!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; script-src 'sha256-tgEOhbmNknc9nJsykP5V8NL302PWK0jC/OJO7BUPrsg='" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; script-src 'sha256-9Wf/rINIu9c+4eGABzBY4gWfHnOCwOvsfGrulDl1k2w='" />
   <title>${safeHandle} — atCreators Partner</title>
   <meta name="theme-color" content="#171a21" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
   <meta name="atcreators-partner-slug" content="${safeSlug}" />
   <meta name="atcreators-partner-handle" content="${safeHandle}" />
   <meta name="atcreators-partner-name" content="${safeName}" />
-  <meta name="atcreators-partner-category" content="${safeCategory}" />
+  <meta name="atcreators-partner-tags" content="${escapeHtml(JSON.stringify(safeTags))}" />
   <meta name="atcreators-partner-avatar" content="${escapeHtml(safeAvatar)}" />
   <meta name="atcreators-partner-banner" content="${escapeHtml(safeBanner)}" />
+  <meta name="description" content="${safeName ? `${escapeHtml(safeHandle)} — ${escapeHtml(safeName)}. Partner de atCreators.` : `${escapeHtml(safeHandle)} — Partner de atCreators.`}" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://2912itsmatthias.github.io/atCreators/atcreators/partners/${encodeURIComponent(safeSlug)}/" />
+  <meta property="og:type" content="profile" />
+  <meta property="og:site_name" content="atCreators" />
+  <meta property="og:title" content="${escapeHtml(safeHandle)} — Partner de atCreators" />
+  <meta property="og:description" content="Creator profile on atCreators." />
+  <meta property="og:url" content="https://2912itsmatthias.github.io/atCreators/atcreators/partners/${encodeURIComponent(safeSlug)}/" />
+  <meta property="og:image" content="https://2912itsmatthias.github.io/atCreators/atcreators/social-card.png" />
+  <meta name="twitter:image" content="https://2912itsmatthias.github.io/atCreators/atcreators/social-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${escapeHtml(safeHandle)} — Partner de atCreators" />
+  <meta name="twitter:description" content="Creator profile on atCreators." />
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     body {
@@ -1732,8 +1829,14 @@
 
   <footer class="ac-shell-footer">
     <div class="ac-shell-container ac-shell-footer-inner">
-      <span>atCreators — Polilla Doméstica Creative Studios</span>
-      <a href="mailto:pdcstudios.team@gmail.com">pdcstudios.team@gmail.com</a>
+      <div>
+        <span>atCreators — Polilla Doméstica Creative Studios</span>
+        <a href="mailto:pdcstudios.team@gmail.com">pdcstudios.team@gmail.com</a>
+      </div>
+      <nav id="shell-legal-nav" aria-label="Informaci&oacute;n legal">
+        <a id="shell-privacy-link" href="../../privacy.html">Privacidad</a>
+        <a id="shell-terms-link" href="../../terms.html">T&eacute;rminos</a>
+      </nav>
     </div>
   </footer>
 
@@ -1744,6 +1847,9 @@
       var backEl = document.getElementById("shell-back-link");
       var navEl = document.getElementById("shell-main-nav");
       var langGroupEl = document.getElementById("shell-lang-switcher");
+      var legalNavEl = document.getElementById("shell-legal-nav");
+      var privacyLinkEl = document.getElementById("shell-privacy-link");
+      var termsLinkEl = document.getElementById("shell-terms-link");
       var btns = document.querySelectorAll("[data-shell-lang]");
 
       function getLang() {
@@ -1751,7 +1857,7 @@
           var saved = localStorage.getItem(KEY);
           if (saved === "es" || saved === "en") return saved;
         } catch (e) {}
-        return navigator.language && navigator.language.toLowerCase().startsWith("en") ? "en" : "es";
+        return "en";
       }
 
       function applyShellLang(lang, persist) {
@@ -1763,6 +1869,9 @@
         backEl.textContent = current === "en" ? "← Back to Partners" : "← Volver a Partners";
         navEl.setAttribute("aria-label", current === "en" ? "Main navigation" : "Navegación principal");
         langGroupEl.setAttribute("aria-label", current === "en" ? "Language switcher" : "Selector de idioma");
+        legalNavEl.setAttribute("aria-label", current === "en" ? "Legal information" : "Información legal");
+        privacyLinkEl.textContent = current === "en" ? "Privacy" : "Privacidad";
+        termsLinkEl.textContent = current === "en" ? "Terms" : "Términos";
         btns.forEach(function (b) {
           var active = b.getAttribute("data-shell-lang") === current;
           b.classList.toggle("active", active);
@@ -2064,11 +2173,49 @@ ${htmlCloseTag}`;
       });
     }
 
+    function renderTagOptions() {
+      const container = document.getElementById("partner-tag-options");
+      const status = document.getElementById("tag-selection-status");
+      container.replaceChildren();
+
+      window.PARTNER_TAGS.forEach((tag) => {
+        const label = document.createElement("label");
+        label.className = "tag-option";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = tag.id;
+        checkbox.checked = state.tags.includes(tag.id);
+        checkbox.disabled = state.tags.length >= 4 && !checkbox.checked;
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked && state.tags.length >= 4) {
+            checkbox.checked = false;
+            status.textContent = tr("tagLimitReached");
+            return;
+          }
+
+          state.tags = Array.from(container.querySelectorAll("input:checked"), (input) => input.value);
+          container.querySelectorAll("input").forEach((input) => {
+            input.disabled = state.tags.length >= 4 && !input.checked;
+          });
+          status.textContent = tr("tagSelectionCount", { count: state.tags.length });
+          updatePreview();
+        });
+
+        const text = document.createElement("span");
+        text.textContent = tag[builderLang];
+        label.append(checkbox, text);
+        container.appendChild(label);
+      });
+
+      status.textContent = tr("tagSelectionCount", { count: state.tags.length });
+    }
+
     function syncInputsFromState() {
       document.getElementById("inp-slug").value = state.slug;
       document.getElementById("inp-handle").value = state.handle;
       document.getElementById("inp-name").value = state.name;
-      document.getElementById("inp-category").value = state.category || "";
+      renderTagOptions();
       document.getElementById("inp-lang-badge").value = state.langBadge;
       document.getElementById("inp-avatar").value = sanitizeUrl(state.avatar);
       document.getElementById("inp-banner").value = sanitizeUrl(state.banner);
@@ -2103,7 +2250,6 @@ ${htmlCloseTag}`;
         ["inp-slug", "slug"],
         ["inp-handle", "handle"],
         ["inp-name", "name"],
-        ["inp-category", "category"],
         ["inp-lang-badge", "langBadge"],
         ["inp-font", "font"]
       ];
@@ -2220,7 +2366,7 @@ ${htmlCloseTag}`;
           state.slug = sanitizeImportedSlug(parsed.slug, state.slug);
           state.handle = sanitizeImportedString(parsed.handle, state.handle);
           state.name = sanitizeImportedString(parsed.name, state.name);
-          state.category = sanitizeImportedString(parsed.category, state.category);
+          state.tags = sanitizePartnerTags(parsed.tags ?? []);
           state.langBadge = sanitizeImportedString(parsed.langBadge, state.langBadge);
           state.avatar = importedAvatar;
           state.banner = importedBanner;

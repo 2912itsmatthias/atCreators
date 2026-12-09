@@ -4,6 +4,7 @@ from base64 import b64encode
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -105,12 +106,85 @@ class GeneratePartnersDataTests(unittest.TestCase):
                 Path("index.html"),
                 partner_html(body='<iframe src="https://attacker.example/embed/video"></iframe>'),
             )
-
         with self.assertRaisesRegex(ValueError, "meta refresh redirects"):
             generator.validate_partner_html(
                 Path("index.html"),
                 partner_html(body='<meta http-equiv="refresh" content="0;url=https://attacker.example">'),
             )
+
+    def test_partner_tags_are_stable_ids_and_limited_to_four(self) -> None:
+        path = Path("index.html")
+        self.assertEqual(
+            generator.parse_partner_tags('["game-dev","illustrator","variety"]', path),
+            ["game-dev", "illustrator", "variety"],
+        )
+        with self.assertRaisesRegex(ValueError, "up to 4 tags"):
+            generator.parse_partner_tags(
+                '["gaming","game-dev","illustrator","artist","variety"]',
+                path,
+            )
+        with self.assertRaisesRegex(ValueError, "unsupported tag ID"):
+            generator.parse_partner_tags('["freeform-category"]', path)
+        with self.assertRaisesRegex(ValueError, "must not contain duplicates"):
+            generator.parse_partner_tags('["gaming","gaming"]', path)
+
+    def test_partner_tag_catalog_has_translations_for_every_allowed_id(self) -> None:
+        catalog = generator.PROJECT_ROOT / "atcreators" / "partner-tags.js"
+        entries = re.findall(
+            r'\{ id: "([^"]+)", en: "([^"]+)", es: "([^"]+)" \}',
+            catalog.read_text(encoding="utf-8"),
+        )
+        expected_english_labels = {
+            "gaming": "Gamer",
+            "streamer": "Streamer",
+            "vtuber": "VTuber",
+            "variety": "Variety…",
+            "podcaster": "Podcaster",
+            "reviewer": "Reviewer",
+            "artist": "Artist",
+            "illustrator": "Illustrator",
+            "animator": "Animator",
+            "2d-artist": "2D Artist",
+            "3d-artist": "3D Artist",
+            "pixel-artist": "Pixel Artist",
+            "graphic-designer": "Graphic Designer",
+            "photographer": "Photographer",
+            "music": "Musician",
+            "singer": "Singer",
+            "composer": "Composer",
+            "producer": "Producer",
+            "dj": "DJ",
+            "sound-designer": "Sound Designer",
+            "voice-actor": "Voice Actor",
+            "game-dev": "Game Dev",
+            "programmer": "Programmer",
+            "game-designer": "Game Designer",
+            "level-designer": "Level Designer",
+            "modder": "Modder",
+            "technical-artist": "Technical Artist",
+            "writer": "Writer",
+            "author": "Author",
+            "storyteller": "Storyteller",
+            "poet": "Poet",
+            "worldbuilder": "Worldbuilder",
+            "translator": "Translator",
+            "cosplayer": "Cosplayer",
+            "crafter": "Crafter",
+            "filmmaker": "Filmmaker",
+            "video-editor": "Video Editor",
+            "fashion-designer": "Fashion Designer",
+            "educator": "Educator",
+        }
+        self.assertEqual(set(expected_english_labels), generator.PARTNER_TAG_IDS)
+        self.assertEqual(
+            {tag_id: english for tag_id, english, _ in entries},
+            expected_english_labels,
+        )
+        self.assertTrue(all(english and spanish for _, english, spanish in entries))
+        self.assertEqual(
+            {tag_id for tag_id, english, spanish in entries if english == spanish},
+            {"cosplayer", "worldbuilder"},
+        )
 
     def test_allows_only_youtube_privacy_enhanced_iframes(self) -> None:
         html = partner_html(

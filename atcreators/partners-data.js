@@ -4,7 +4,11 @@ window.PARTNERS_DATA = [
     "slug": "ItsMatthias",
     "handle": "@ItsMatthias",
     "name": "Mathias Nicolás",
-    "category": "Videojuegos, desarrollo de juegos, dibujos y variedad",
+    "tags": [
+      "game-dev",
+      "illustrator",
+      "variety"
+    ],
     "avatar": "./partners/ItsMatthias/avatar.webp",
     "banner": "./partners/ItsMatthias/banner.webp",
     "url": "./partners/ItsMatthias/index.html"

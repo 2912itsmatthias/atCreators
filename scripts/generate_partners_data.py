@@ -23,7 +23,49 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PARTNERS_DIR = PROJECT_ROOT / "atcreators" / "partners"
 OUTPUT_FILE = PROJECT_ROOT / "atcreators" / "partners-data.js"
 META_PREFIX = "atcreators-partner-"
-META_FIELDS = {"slug", "handle", "name", "category", "avatar", "banner"}
+META_FIELDS = {"slug", "handle", "name", "tags", "avatar", "banner"}
+PARTNER_TAG_IDS = {
+    "gaming",
+    "streamer",
+    "vtuber",
+    "variety",
+    "podcaster",
+    "reviewer",
+    "artist",
+    "illustrator",
+    "animator",
+    "2d-artist",
+    "3d-artist",
+    "pixel-artist",
+    "graphic-designer",
+    "photographer",
+    "music",
+    "singer",
+    "composer",
+    "producer",
+    "dj",
+    "sound-designer",
+    "voice-actor",
+    "game-dev",
+    "programmer",
+    "game-designer",
+    "level-designer",
+    "modder",
+    "technical-artist",
+    "writer",
+    "author",
+    "storyteller",
+    "poet",
+    "worldbuilder",
+    "translator",
+    "cosplayer",
+    "crafter",
+    "filmmaker",
+    "video-editor",
+    "fashion-designer",
+    "educator",
+}
+MAX_PARTNER_TAGS = 4
 SLUG_PATTERN = re.compile(r"[A-Za-z0-9_-]+\Z")
 IMAGE_DATA_URI_PATTERN = re.compile(
     r"data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})",
@@ -42,6 +84,11 @@ TRUSTED_INLINE_SCRIPT_HASHES = {
     "sha256-nk90qpKLwv/e9FiGmpM4i8O52Eo2MvuuWCbYdm00kgQ=",
     "sha256-ZnUwAsAo+UYRt7aMf1KDsr8vjagRaes8egzMtw5rCFs=",
     "sha256-tgEOhbmNknc9nJsykP5V8NL302PWK0jC/OJO7BUPrsg=",
+    "sha256-LDL/8AlYTQAbZ7Xg/94h3eholFSfsNfb4Wcn/zFS7Q8=",
+    "sha256-mfuXq0cCuoi1BljuJbF/PCH6/lPM1BpVIiZuL8RWARc=",
+    "sha256-GvRmtdqXjUBZsOf479GTwUV/vLtnXC6knIBQw5n2/LM=",
+    "sha256-EfJUDvysn9UNw1dJRWBq6rNBPqopBzilU8CDdSVKszw=",
+    "sha256-9Wf/rINIu9c+4eGABzBY4gWfHnOCwOvsfGrulDl1k2w=",
 }
 
 
@@ -359,7 +406,25 @@ def normalize_https_image_url(value: str, path: Path, field: str) -> str:
     )
 
 
-def load_partner(folder: Path) -> dict[str, str]:
+def parse_partner_tags(value: str, path: Path) -> list[str]:
+    if not value.strip():
+        return []
+    try:
+        tags = json.loads(value)
+    except json.JSONDecodeError as error:
+        raise ValueError(f"{path}: partner tags must be a JSON array") from error
+    if not isinstance(tags, list):
+        raise ValueError(f"{path}: partner tags must be a JSON array")
+    if len(tags) > MAX_PARTNER_TAGS:
+        raise ValueError(f"{path}: partners may select up to {MAX_PARTNER_TAGS} tags")
+    if any(not isinstance(tag, str) or tag not in PARTNER_TAG_IDS for tag in tags):
+        raise ValueError(f"{path}: partner tags contain an unsupported tag ID")
+    if len(set(tags)) != len(tags):
+        raise ValueError(f"{path}: partner tags must not contain duplicates")
+    return tags
+
+
+def load_partner(folder: Path) -> dict[str, object]:
     index_file = folder / "index.html"
     html = index_file.read_text(encoding="utf-8-sig")
     parser = validate_partner_html(index_file, html)
@@ -402,7 +467,7 @@ def load_partner(folder: Path) -> dict[str, str]:
         "slug": slug,
         "handle": metadata["handle"] or f"@{slug}",
         "name": metadata.get("name", ""),
-        "category": metadata.get("category", ""),
+        "tags": parse_partner_tags(metadata.get("tags", ""), index_file),
         "avatar": directory_image("avatar"),
         "banner": directory_image("banner"),
         "url": f"./partners/{slug}/index.html",

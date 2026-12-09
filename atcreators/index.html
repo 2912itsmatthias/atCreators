@@ -1,10 +1,26 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>atCreators — Polilla Doméstica Creative Studios</title>
+  <meta name="description" content="atCreators es una comunidad sin fronteras para creadores que quieren colaborar, compartir proyectos y participar en el Programa de Partners." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://2912itsmatthias.github.io/atCreators/atcreators/" />
   <meta name="theme-color" content="#171a21" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:site_name" content="atCreators" />
+  <meta property="og:title" content="atCreators — Comunidad de creadores" />
+  <meta property="og:description" content="Conecta con creadores de todo el mundo, conoce el Programa de Partners y colabora en nuevos proyectos." />
+  <meta property="og:url" content="https://2912itsmatthias.github.io/atCreators/atcreators/" />
+  <meta property="og:image" content="https://2912itsmatthias.github.io/atCreators/atcreators/social-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="atCreators — Comunidad de creadores" />
+  <meta name="twitter:description" content="Conecta con creadores de todo el mundo y conoce el Programa de Partners." />
+  <meta name="twitter:image" content="https://2912itsmatthias.github.io/atCreators/atcreators/social-card.png" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -27,8 +43,8 @@
         </nav>
 
         <div class="lang-switch" role="group" aria-label="Selector de idioma" data-i18n-aria-label="langSwitcher">
-          <button type="button" class="lang-btn active" data-lang="es" aria-pressed="true">ES</button>
-          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
         </div>
       </div>
     </div>
@@ -121,12 +137,22 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span data-i18n="footerBrand">atCreators — Polilla Doméstica Creative Studios</span>
-      <a href="mailto:pdcstudios.team@gmail.com">pdcstudios.team@gmail.com</a>
+      <div class="footer-copy">
+        <span data-i18n="footerBrand">atCreators — Polilla Doméstica Creative Studios</span>
+        <a href="mailto:pdcstudios.team@gmail.com">pdcstudios.team@gmail.com</a>
+      </div>
+      <nav class="footer-links" aria-label="Información legal" data-site-i18n-aria-label="legalNav">
+        <a href="privacy.html" data-site-i18n="privacyLink">Privacidad</a>
+        <a href="terms.html" data-site-i18n="termsLink">Términos</a>
+        <button type="button" id="cookie-preferences" data-site-i18n="cookiePreferences">Preferencias de cookies</button>
+      </nav>
     </div>
   </footer>
 
+  <script src="partner-tags.js"></script>
   <script src="partners-data.js"></script>
   <script src="app.js"></script>
+  <script src="site-language.js"></script>
+  <script src="cookies.js"></script>
 </body>
 </html>
