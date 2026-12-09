@@ -923,6 +923,7 @@
         youtubeUrlPlaceholder: "Enlace de YouTube (youtube.com o youtu.be)",
         youtubeUrlAria: "Enlace del video de YouTube",
         invalidYoutubeUrl: "Pega un enlace válido de YouTube (youtube.com o youtu.be).",
+        invalidLinkUrl: "Pega un enlace válido que empiece con https:// o http://. Los enlaces sin una URL válida no se publican.",
         youtubeAdsNote: "YouTube puede mostrar anuncios según sus propias condiciones.",
         youtubePlayerTitle: "Reproductor de YouTube",
         avatar: "avatar",
@@ -1047,6 +1048,7 @@
         youtubeUrlPlaceholder: "YouTube link (youtube.com or youtu.be)",
         youtubeUrlAria: "YouTube video link",
         invalidYoutubeUrl: "Enter a valid YouTube link (youtube.com or youtu.be).",
+        invalidLinkUrl: "Enter a valid link that starts with https:// or http://. Links without a usable URL are not published.",
         youtubeAdsNote: "YouTube may show ads under its own terms.",
         youtubePlayerTitle: "YouTube video player",
         avatar: "avatar",
@@ -1352,12 +1354,14 @@
           return { id, type: block.type, text: limitText(typeof block.text === "string" ? block.text : "", maxLength) };
         }
         if (block.type === "link") {
+          const url = limitText(sanitizeUrl(block.url), MAX_FIELD_LENGTHS.url);
+          if (block.url && !url) throw new Error("Invalid imported link URL.");
           return {
             id,
             type: "link",
             label: limitText(typeof block.label === "string" ? block.label : "", MAX_FIELD_LENGTHS.label),
             meta: limitText(typeof block.meta === "string" ? block.meta : "", MAX_FIELD_LENGTHS.meta),
-            url: limitText(sanitizeUrl(block.url), MAX_FIELD_LENGTHS.url)
+            url
           };
         }
         if (block.type === "image") {
@@ -2255,13 +2259,27 @@ ${htmlCloseTag}`;
           inpUrl.placeholder = tr("urlPlaceholder");
           inpUrl.setAttribute("aria-label", tr("linkUrlAria"));
           inpUrl.value = block.url || "";
-          inpUrl.oninput = (e) => {
-            block.url = e.target.value;
+
+          const status = document.createElement("small");
+          status.className = "upload-status";
+          status.setAttribute("aria-live", "polite");
+
+          // The exported page drops a link without a usable URL, so the editor
+          // says why instead of letting the button disappear silently.
+          const validateAndUpdate = () => {
+            block.url = inpUrl.value;
+            const invalid = Boolean(inpUrl.value.trim()) && !sanitizeUrl(inpUrl.value);
+            setUploadStatus(status, invalid ? tr("invalidLinkUrl") : "", invalid ? "error" : "");
             updatePreview();
           };
 
+          inpUrl.addEventListener("input", validateAndUpdate);
+          if (inpUrl.value.trim() && !sanitizeUrl(inpUrl.value)) {
+            setUploadStatus(status, tr("invalidLinkUrl"), "error");
+          }
+
           row.append(inpLabel, inpMeta);
-          card.append(row, inpUrl);
+          card.append(row, inpUrl, status);
         } else if (block.type === "image") {
           const inpUrl = document.createElement("input");
           inpUrl.type = "url";
@@ -2638,6 +2656,10 @@ ${htmlCloseTag}`;
       const importedBlocks = sanitizeImportedBlocks(parsed.blocks);
       const importedAvatar = sanitizeImportedImage(parsed.avatar);
       const importedBanner = sanitizeImportedImage(parsed.banner);
+      const importedTags = sanitizePartnerTags(parsed.tags ?? []);
+      const importedLanguage = sanitizeCreatorLanguage(
+        parsed.creatorLanguage ?? parsed.langBadge ?? ""
+      );
       const embeddedBytes = embeddedImageBytes(importedAvatar)
         + embeddedImageBytes(importedBanner)
         + importedBlocks.reduce((total, block) => total + embeddedImageBytes(block.url), 0);
@@ -2645,13 +2667,13 @@ ${htmlCloseTag}`;
         throw new Error("Imported project contains too much embedded image data.");
       }
 
+      // Everything above validates before the first assignment, so a rejected
+      // import leaves the current project untouched instead of half replaced.
       state.slug = sanitizeImportedSlug(parsed.slug, state.slug);
       state.handle = sanitizeImportedString(parsed.handle, state.handle, MAX_FIELD_LENGTHS.handle);
       state.name = sanitizeImportedString(parsed.name, state.name, MAX_FIELD_LENGTHS.name);
-      state.tags = sanitizePartnerTags(parsed.tags ?? []);
-      state.creatorLanguage = sanitizeCreatorLanguage(
-        parsed.creatorLanguage ?? parsed.langBadge ?? ""
-      );
+      state.tags = importedTags;
+      state.creatorLanguage = importedLanguage;
       state.avatar = importedAvatar;
       state.banner = importedBanner;
       state.font = sanitizeFont(parsed.font);

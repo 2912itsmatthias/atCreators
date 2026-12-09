@@ -233,24 +233,6 @@
     return "";
   }
 
-  /** Reference rewrite map keyed by the sanitized source used in the HTML. */
-  function rewriteImageReferences(html, assets) {
-    if (!assets || typeof assets.forEach !== "function") return html;
-    var output = html;
-    assets.forEach(function (filename, source) {
-      if (!source || !filename) return;
-      var escaped = String(source)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-      output = output.split(escaped).join("./" + filename);
-      if (escaped !== source) output = output.split(source).join("./" + filename);
-    });
-    return output;
-  }
-
   function buildReport(details) {
     var lines = [
       "atCreators partner package — technical export report",
@@ -303,7 +285,6 @@
     buildZip: buildZip,
     readZip: readZip,
     sniffImageType: sniffImageType,
-    rewriteImageReferences: rewriteImageReferences,
     buildReport: buildReport
   };
 });

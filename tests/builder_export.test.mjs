@@ -105,19 +105,6 @@ test("image signatures are sniffed from content, not from the URL", () => {
   assert.equal(ACExport.sniffImageType(new Uint8Array(0)), "");
 });
 
-test("rewriteImageReferences replaces escaped and raw sources", () => {
-  const source = "https://images.example/a.webp?x=1&y=2";
-  const html = [
-    `<img src="${source.replace(/&/g, "&amp;")}" alt="a">`,
-    `<div style="background-image: url('${source}')"></div>`,
-    `<img src="https://other.example/b.webp" alt="b">`
-  ].join("\n");
-  const rewritten = ACExport.rewriteImageReferences(html, new Map([[source, "image-01.webp"]]));
-  assert.equal(rewritten.includes(source), false);
-  assert.equal(rewritten.match(/\.\/image-01\.webp/g).length, 2);
-  assert.ok(rewritten.includes("https://other.example/b.webp"));
-});
-
 test("buildReport lists warnings without local absolute paths or full URLs", () => {
   const report = ACExport.buildReport({
     slug: "Sample",

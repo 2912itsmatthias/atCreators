@@ -454,6 +454,37 @@ test("preview markup disables links without changing the exported page", async (
   assert.ok(exported.includes('rel="noopener noreferrer"'), "exported external links stay safe");
 });
 
+test("a rejected import leaves the current project untouched", async () => {
+  const harness = createHarness();
+  vm.runInContext(
+    `Object.assign(state, { slug: "KeepMe", name: "Keep", tags: ["gaming"],
+       blocks: [{ id: "1", type: "paragraph", text: "Hi" }] })`,
+    harness.context
+  );
+  const snapshot = () =>
+    vm.runInContext(
+      "JSON.stringify({ slug: state.slug, name: state.name, tags: state.tags, blocks: state.blocks })",
+      harness.context
+    );
+  const before = snapshot();
+
+  assert.throws(() =>
+    vm.runInContext(
+      `importProject({ slug: "Other", name: "Other", tags: ["not-a-tag"], blocks: [] })`,
+      harness.context
+    )
+  );
+  assert.equal(snapshot(), before, "validation must run before any assignment");
+
+  assert.throws(() =>
+    vm.runInContext(
+      `importProject({ slug: "Other", blocks: [{ type: "link", label: "x", url: "example.com" }] })`,
+      harness.context
+    )
+  );
+  assert.equal(snapshot(), before, "an unusable link URL rejects the import");
+});
+
 test("export does not modify the repository partner folder", async () => {
   const harness = createHarness();
   const before = new Map();
