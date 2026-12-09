@@ -27,10 +27,10 @@
   <style>
     .not-found {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       align-items: center;
-      gap: 2.5rem;
-      max-width: 960px;
+      gap: 2rem;
+      max-width: 1000px;
       margin: 1rem auto 0;
     }
 
@@ -81,7 +81,7 @@
     .not-found-art img {
       position: relative;
       width: 100%;
-      max-width: 330px;
+      max-width: 470px;
       height: auto;
       filter: drop-shadow(0 22px 44px rgba(0, 0, 0, 0.45));
     }
@@ -94,6 +94,31 @@
       font-weight: 700;
       letter-spacing: 0.16em;
       text-transform: uppercase;
+    }
+
+    /* Ayuda y derechos: presentes para quien los busca, fuera del camino de quien no. */
+    .not-found-help {
+      max-width: 760px;
+      padding: 0.35rem 0 0.5rem;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    .not-found-help p {
+      margin: 0 0 0.35rem;
+    }
+
+    .not-found-help a {
+      color: var(--brand-gold);
+    }
+
+    .not-found-rights {
+      margin-top: 0.6rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.5;
     }
 
     @media (max-width: 760px) {
@@ -117,7 +142,11 @@
       }
 
       .not-found-art img {
-        max-width: 190px;
+        max-width: 250px;
+      }
+
+      .not-found-help {
+        text-align: left;
       }
     }
   </style>
@@ -147,11 +176,18 @@
         </div>
       </div>
       <figure class="not-found-art">
-        <img src="atcreators/spark.webp" width="640" height="1026" alt="Spark, the atCreators mascot, smiling with one hand behind his head." data-i18n-alt="sparkAlt" />
+        <img src="atcreators/spark.webp" width="720" height="551" alt="Spark, the atCreators mascot, smiling with one hand behind his head." data-i18n-alt="sparkAlt" />
         <figcaption class="not-found-caption">Spark</figcaption>
       </figure>
     </section>
   </main>
+  <footer class="site-footer">
+    <div class="container not-found-help">
+      <p data-i18n="notFoundHelpReload">If you think this is a mistake, reload the site or use the buttons above.</p>
+      <p><span data-i18n="notFoundHelpOwnerLead">Is this your page and it is missing? Check that the address is spelled right and that the profile is still published. If not, write to </span><a href="mailto:pdcstudios.team@gmail.com">pdcstudios.team@gmail.com</a><span data-i18n="notFoundHelpOwnerMiddle"> or read the </span><a href="atcreators/terms.html" data-i18n="termsFullLink">terms and conditions</a><span data-i18n="notFoundHelpOwnerEnd">. If we took it down, we emailed you.</span></p>
+      <p class="not-found-rights" data-i18n="sparkRights">Spark is a brand character of atCreators. © 2026 Polilla Doméstica Creative Studios (PDCS Team). Using Spark outside the project is not allowed, and neither is presenting it as your own character or as an author from outside atCreators.</p>
+    </div>
+  </footer>
   <script src="atcreators/site-language.js"></script>
 </body>
 </html>

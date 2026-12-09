@@ -78,6 +78,16 @@ class NotFoundPageTests(unittest.TestCase):
         self.assertLess(code, self.html.index("<h1"), "404 comes before the heading")
         self.assertIn(".not-found-code {", self.html, "the code needs its own size")
 
+    def test_help_and_rights_sit_below_the_message(self) -> None:
+        # Visible to whoever needs it, out of the way for everyone else.
+        self.assertIn('class="container not-found-help"', self.html)
+        self.assertIn("mailto:pdcstudios.team@gmail.com", self.html)
+        self.assertIn('href="atcreators/terms.html"', self.html)
+        self.assertIn('data-i18n="sparkRights"', self.html)
+        self.assertIn("© 2026", self.html, "the year must match the notice in the example")
+        rights = re.search(r'data-i18n="sparkRights"[^>]*>(.*?)</p>', self.html, re.DOTALL).group(1)
+        self.assertIn("atCreators", rights)
+
     def test_figure_structure_is_valid(self) -> None:
         # figcaption must be a direct child of figure, otherwise browsers relocate it.
         figure = re.search(r"<figure[^>]*>(.*?)</figure>", self.html, re.DOTALL)
@@ -146,7 +156,11 @@ class SparkAssetTests(unittest.TestCase):
             self.assertEqual(image.mode, "RGBA", "the mascot needs an alpha channel")
             self.assertEqual(image.getchannel("A").getextrema()[0], 0, "the background must be transparent")
             width, height = image.size
-            self.assertGreater(height, width, "the mascot is a portrait crop")
+            # The page shows head and upper torso, not the full body, so the crop is
+            # wider than tall. It is a bust, not a square or an accident.
+            ratio = width / height
+            self.assertGreater(ratio, 1.05, "the bust crop should be wider than tall")
+            self.assertLess(ratio, 1.6, "a very wide crop would cut the head")
 
 
 if __name__ == "__main__":

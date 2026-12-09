@@ -86,6 +86,11 @@ open-source license. All rights are reserved by Polilla Doméstica Creative Stud
 rights held by the creators of Partner-submitted content. Only Polilla Doméstica Creative Studios is
 authorized to modify this project. See [LICENSE](./LICENSE) for the full terms.
 
+Spark is the atCreators mascot and part of the project's brand identity, owned by Polilla Doméstica
+Creative Studios. Do not use Spark, or a variation of it, outside the project, and do not present it
+as another creator's character or as an author from outside atCreators. The same text appears on the
+not-found page and in the [terms and conditions](./atcreators/terms.html).
+
 ## Contact
 
 Polilla Doméstica Creative Studios — <pdcstudios.team@gmail.com>
