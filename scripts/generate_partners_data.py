@@ -65,7 +65,7 @@ PARTNER_TAG_IDS = {
     "fashion-designer",
     "educator",
 }
-MAX_PARTNER_TAGS = 4
+MAX_PARTNER_TAGS = 6
 SLUG_PATTERN = re.compile(r"[A-Za-z0-9_-]+\Z")
 IMAGE_DATA_URI_PATTERN = re.compile(
     r"data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})",

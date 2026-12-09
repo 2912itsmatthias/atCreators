@@ -50,7 +50,7 @@ Each Partner page must include metadata in its `<head>` using these names:
 <meta name="atcreators-partner-handle" content="@partner">
 ```
 
-The slug must match the Partner's folder name. Optional metadata fields are `name`, `tags`, `avatar`, and `banner`, using the same `atcreators-partner-` prefix. `tags` is a JSON array of up to four stable IDs from `atcreators/partner-tags.js` (for example `["game-dev","illustrator","variety"]`). The directory translates those tag IDs for each visitor's selected language.
+The slug must match the Partner's folder name. Optional metadata fields are `name`, `tags`, `avatar`, and `banner`, using the same `atcreators-partner-` prefix. `tags` is a JSON array of up to six stable IDs from `atcreators/partner-tags.js` (for example `["game-dev","illustrator","variety"]`). The directory translates those tag IDs for each visitor's selected language.
 
 Before running the generator locally, install the build dependency:
 

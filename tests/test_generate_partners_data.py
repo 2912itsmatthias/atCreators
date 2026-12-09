@@ -112,15 +112,18 @@ class GeneratePartnersDataTests(unittest.TestCase):
                 partner_html(body='<meta http-equiv="refresh" content="0;url=https://attacker.example">'),
             )
 
-    def test_partner_tags_are_stable_ids_and_limited_to_four(self) -> None:
+    def test_partner_tags_are_stable_ids_and_limited_to_six(self) -> None:
         path = Path("index.html")
         self.assertEqual(
-            generator.parse_partner_tags('["game-dev","illustrator","variety"]', path),
-            ["game-dev", "illustrator", "variety"],
-        )
-        with self.assertRaisesRegex(ValueError, "up to 4 tags"):
             generator.parse_partner_tags(
-                '["gaming","game-dev","illustrator","artist","variety"]',
+                '["gaming","streamer","vtuber","variety","podcaster","reviewer"]',
+                path,
+            ),
+            ["gaming", "streamer", "vtuber", "variety", "podcaster", "reviewer"],
+        )
+        with self.assertRaisesRegex(ValueError, "up to 6 tags"):
+            generator.parse_partner_tags(
+                '["gaming","streamer","vtuber","variety","podcaster","reviewer","artist"]',
                 path,
             )
         with self.assertRaisesRegex(ValueError, "unsupported tag ID"):

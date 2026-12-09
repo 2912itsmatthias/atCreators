@@ -681,8 +681,8 @@
         </div>
         <div class="field">
           <fieldset class="tag-fieldset">
-            <legend data-i18n="tagsLabel">Directory tags (up to 4, optional)</legend>
-            <p class="tag-selection-help" data-i18n="tagSelectionHelp">Select up to four tags. Visitors will see them in their selected language.</p>
+            <legend data-i18n="tagsLabel">Directory tags (up to 6, optional)</legend>
+            <p class="tag-selection-help" data-i18n="tagSelectionHelp">Select up to six tags. Visitors will see them in their selected language.</p>
             <div id="partner-tag-options" class="tag-options"></div>
             <p id="tag-selection-status" class="upload-status" aria-live="polite"></p>
           </fieldset>
@@ -789,10 +789,10 @@
         slugLabel: "Usuario / Carpeta (ej. example)",
         handleLabel: "Handle visible (ej. @example)",
         nameLabel: "Nombre (opcional)",
-        tagsLabel: "Etiquetas del directorio (hasta 4, opcional)",
-        tagSelectionHelp: "Elige hasta cuatro etiquetas. Se mostrarán en el idioma seleccionado por cada visitante.",
-        tagLimitReached: "Puedes seleccionar hasta cuatro etiquetas.",
-        tagSelectionCount: "{count} de 4 seleccionadas.",
+        tagsLabel: "Etiquetas del directorio (hasta 6, opcional)",
+        tagSelectionHelp: "Elige hasta seis etiquetas. Se mostrarán en el idioma seleccionado por cada visitante.",
+        tagLimitReached: "Puedes seleccionar hasta seis etiquetas.",
+        tagSelectionCount: "{count} de 6 seleccionadas.",
         languageBadgeLabel: "Etiqueta de idioma (opcional)",
         avatarUrlLabel: "URL de Avatar (opcional)",
         avatarUploadLabel: "O sube un avatar (PNG, JPG o WebP; ideal 512 × 512, máx. 1024 × 1024 px y 1 MB)",
@@ -886,10 +886,10 @@
         slugLabel: "Username / Folder (e.g. example)",
         handleLabel: "Visible handle (e.g. @example)",
         nameLabel: "Name (optional)",
-        tagsLabel: "Directory tags (up to 4, optional)",
-        tagSelectionHelp: "Choose up to four tags. Visitors will see them in their selected language.",
-        tagLimitReached: "You can select up to four tags.",
-        tagSelectionCount: "{count} of 4 selected.",
+        tagsLabel: "Directory tags (up to 6, optional)",
+        tagSelectionHelp: "Choose up to six tags. Visitors will see them in their selected language.",
+        tagLimitReached: "You can select up to six tags.",
+        tagSelectionCount: "{count} of 6 selected.",
         languageBadgeLabel: "Language badge (optional)",
         avatarUrlLabel: "Avatar URL (optional)",
         avatarUploadLabel: "Or upload an avatar (PNG, JPG, or WebP; ideal 512 × 512, max. 1024 × 1024 px and 1 MB)",
@@ -1076,8 +1076,8 @@
       if (!Array.isArray(value)) {
         throw new Error("Partner tags must be an array.");
       }
-      if (value.length > 4 || value.some((tag) => typeof tag !== "string" || !window.PARTNER_TAGS.some((option) => option.id === tag))) {
-        throw new Error("Partner tags must contain up to four supported tag IDs.");
+      if (value.length > 6 || value.some((tag) => typeof tag !== "string" || !window.PARTNER_TAGS.some((option) => option.id === tag))) {
+        throw new Error("Partner tags must contain up to six supported tag IDs.");
       }
       return [...new Set(value)];
     }
@@ -2186,9 +2186,9 @@ ${htmlCloseTag}`;
         checkbox.type = "checkbox";
         checkbox.value = tag.id;
         checkbox.checked = state.tags.includes(tag.id);
-        checkbox.disabled = state.tags.length >= 4 && !checkbox.checked;
+        checkbox.disabled = state.tags.length >= 6 && !checkbox.checked;
         checkbox.addEventListener("change", () => {
-          if (checkbox.checked && state.tags.length >= 4) {
+          if (checkbox.checked && state.tags.length >= 6) {
             checkbox.checked = false;
             status.textContent = tr("tagLimitReached");
             return;
@@ -2196,7 +2196,7 @@ ${htmlCloseTag}`;
 
           state.tags = Array.from(container.querySelectorAll("input:checked"), (input) => input.value);
           container.querySelectorAll("input").forEach((input) => {
-            input.disabled = state.tags.length >= 4 && !input.checked;
+            input.disabled = state.tags.length >= 6 && !input.checked;
           });
           status.textContent = tr("tagSelectionCount", { count: state.tags.length });
           updatePreview();
