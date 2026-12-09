@@ -1,0 +1,69 @@
+name: Broken profile
+description: A published Partner page shows the wrong content, a broken image or a dead link.
+title: "[Profile] "
+labels: ["profile"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for a page that is already published in the directory.
+        If you found a security problem, close this and follow [SECURITY.md](../SECURITY.md) instead.
+  - type: input
+    id: profile
+    attributes:
+      label: Which profile
+      description: The slug or handle shown in the page and in the directory.
+      placeholder: ItsMatthias / @ItsMatthias
+    validations:
+      required: true
+  - type: input
+    id: page-url
+    attributes:
+      label: Page address
+      description: The full address you were on when you saw the problem.
+      placeholder: https://2912itsmatthias.github.io/atCreators/atcreators/partners/...
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: One problem per report. Tell us what you see and where on the page.
+      placeholder: The second image is blank and its caption is cut off.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: Optional. What should appear instead.
+  - type: dropdown
+    id: language
+    attributes:
+      label: Selected language
+      description: The language the page was showing when the problem appeared.
+      options:
+        - English
+        - Spanish
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Firefox 133 on Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshot or link
+      description: Optional. Drag an image here or paste a link. Do not include personal data you would not publish.
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: This is about a published page, and I described only what I can observe.
+          required: true

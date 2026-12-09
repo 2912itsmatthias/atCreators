@@ -1,0 +1,12 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: Security report
+    url: https://github.com/2912itsmatthias/atCreators/blob/main/SECURITY.md
+    about: Do not report a vulnerability in a public issue. Read how to send it privately.
+  - name: Send a profile package
+    url: https://github.com/2912itsmatthias/atCreators/blob/main/CONTRIBUTING.md
+    about: Building or rebuilding your page? Read what to send for review before opening an issue.
+  - name: Accessibility barrier
+    url: https://github.com/2912itsmatthias/atCreators/blob/main/ACCESSIBILITY.md
+    about: Something stops you from using the site with a keyboard, screen reader or magnifier.

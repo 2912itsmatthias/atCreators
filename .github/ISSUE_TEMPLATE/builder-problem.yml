@@ -1,0 +1,72 @@
+name: Builder problem
+description: The Profile Builder fails, refuses to export, or produces a package that looks wrong.
+title: "[Builder] "
+labels: ["builder"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The Builder runs entirely in your browser. Before reporting, try a private window with
+        extensions disabled, and check that the browser is up to date.
+
+        Do not attach a package that contains private images or content you have not published yet.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Number each step so we can follow them.
+      placeholder: |
+        1. Open the Builder
+        2. Import my project
+        3. Choose ZIP package
+        4. Nothing downloads
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: Include the message shown in the export panel, if there is one.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 131 on Windows 11
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Builder language
+      placeholder: Spanish
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console errors
+      description: Optional. Open the developer tools console and paste any error that appears.
+      render: text
+  - type: textarea
+    id: project
+    attributes:
+      label: Project JSON
+      description: Optional. Export the project and paste its content if the problem depends on the content. Remove anything private first.
+      render: json
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: I removed private information from what I attached.
+          required: true
+        - label: This is not a security report.
+          required: true
