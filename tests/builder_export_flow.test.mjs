@@ -422,22 +422,58 @@ test("exported page CSP hash matches its inline script and the generator allowli
   const entries = ACExport.readZip(archive);
   const html = new TextDecoder().decode(entries.find((entry) => entry.name === "HashCheck/index.html").data);
 
-  const cspHash = /script-src 'sha256-([A-Za-z0-9+/=]+)'/.exec(html);
-  assert.ok(cspHash, "the exported page must ship a script-src hash");
-  const inline = /<script>([\s\S]*?)<\/script>/.exec(html);
-  assert.ok(inline, "the exported page must contain one inline script");
+  const cspSources = /script-src ([^;"]+)/.exec(html);
+  assert.ok(cspSources, "the exported page must ship a script-src policy");
+  const cspHashes = new Set(
+    Array.from(cspSources[1].matchAll(/'sha256-([A-Za-z0-9+/=]+)'/g), (match) => match[1])
+  );
+  assert.ok(cspHashes.size > 0, "the CSP must authorize at least one hash");
 
-  const digest = createHash("sha256").update(inline[1], "utf8").digest("base64");
-  assert.equal(cspHash[1], digest, "the CSP hash must match the inline script it allows");
+  const scripts = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g), (match) => match[1]);
+  assert.ok(scripts.length > 0, "the exported page must contain inline scripts");
+  assert.equal(
+    scripts.length,
+    cspHashes.size,
+    "the CSP must authorize exactly the inline scripts the page ships"
+  );
 
   const generatorSource = readFileSync(
     new URL("../scripts/generate_partners_data.py", import.meta.url),
     "utf8"
   );
-  assert.ok(
-    generatorSource.includes(`"sha256-${digest}"`),
-    "the Builder export hash must be listed in TRUSTED_INLINE_SCRIPT_HASHES"
+  for (const source of scripts) {
+    const digest = createHash("sha256").update(source, "utf8").digest("base64");
+    assert.ok(cspHashes.has(digest), "every inline script must be authorized by its own hash");
+    assert.ok(
+      generatorSource.includes(`"sha256-${digest}"`),
+      "every Builder export hash must be listed in TRUSTED_INLINE_SCRIPT_HASHES"
+    );
+  }
+});
+
+test("the exported footer mirrors the site footer", async () => {
+  const harness = createHarness();
+  await exportWith(
+    harness,
+    { slug: "FooterCheck", handle: "@FooterCheck", name: "Footer", avatar: "", banner: "", blocks: [] },
+    async () => {
+      throw new Error("no network expected");
+    }
   );
+
+  const archive = new Uint8Array(await harness.downloads[0].blob.arrayBuffer());
+  const entries = ACExport.readZip(archive);
+  const html = new TextDecoder().decode(entries.find((entry) => entry.name === "FooterCheck/index.html").data);
+
+  // Same structure as the shell footer in atcreators/index.html: the brand and the
+  // email are flex items with a 0.75rem gap, and the legal list carries three items.
+  assert.match(html, /<div class="ac-shell-footer-copy">/);
+  assert.match(html, /<nav id="shell-legal-nav" class="ac-shell-footer-links"/);
+  assert.match(html, /id="shell-privacy-link"/);
+  assert.match(html, /id="shell-terms-link"/);
+  assert.match(html, /id="shell-cookie-preferences"/);
+  assert.match(html, /\.ac-shell-footer-copy,\s*\n\s*\.ac-shell-footer-links \{/);
+  assert.match(html, /\.ac-shell-footer-inner \{[\s\S]*?gap: 0\.75rem/);
 });
 
 test("preview markup disables links without changing the exported page", async () => {

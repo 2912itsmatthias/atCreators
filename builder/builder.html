@@ -1643,7 +1643,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; script-src 'sha256-UY2hZ/FNDf36+UcpWa6zpel9DujTXaw0E8XOULKWrR0='" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; script-src 'sha256-UY2hZ/FNDf36+UcpWa6zpel9DujTXaw0E8XOULKWrR0=' 'sha256-jlOVQj9AifbmQjXCTEa5Vq+G3jzPkxF5Az1IW85HJCs='" />
   <title>${safeHandle} — atCreators Partner</title>
   <meta name="theme-color" content="#171a21" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
@@ -1821,6 +1821,89 @@
 
     .ac-shell-footer a:hover {
       text-decoration: underline;
+    }
+
+    .ac-shell-footer-copy,
+    .ac-shell-footer-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .ac-shell-footer-links button {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: #7aa2f7;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .ac-shell-footer-links button:hover,
+    .ac-shell-footer-links button:focus-visible {
+      text-decoration: underline;
+    }
+
+    .ac-shell-cookie-banner {
+      position: fixed;
+      z-index: 100;
+      left: 1rem;
+      right: 1rem;
+      bottom: 1rem;
+      max-width: 760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      padding: 1rem;
+      border: 1px solid #2b3240;
+      border-radius: 10px;
+      background: #171a21;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.42);
+      color: #eef1f6;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.9rem;
+    }
+
+    .ac-shell-cookie-banner p {
+      margin: 0;
+      color: #a6b0c3;
+    }
+
+    .ac-shell-cookie-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .ac-shell-cookie-banner button {
+      min-height: 40px;
+      border-radius: 7px;
+      border: 1px solid #2b3240;
+      padding: 0.55rem 0.8rem;
+      background: #1e232d;
+      color: #eef1f6;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ac-shell-cookie-banner .cookie-accept {
+      border-color: #7aa2f7;
+      background: #7aa2f7;
+      color: #0b101b;
+    }
+
+    @media (max-width: 640px) {
+      .ac-shell-cookie-banner {
+        grid-template-columns: 1fr;
+      }
+
+      .ac-shell-cookie-actions {
+        justify-content: flex-end;
+      }
     }
 
     .creator-canvas {
@@ -2057,13 +2140,14 @@
 
   <footer class="ac-shell-footer">
     <div class="ac-shell-container ac-shell-footer-inner">
-      <div>
+      <div class="ac-shell-footer-copy">
         <span>atCreators — Polilla Doméstica Creative Studios</span>
         <a href="mailto:pdcstudios.team@gmail.com">pdcstudios.team@gmail.com</a>
       </div>
-      <nav id="shell-legal-nav" aria-label="Informaci&oacute;n legal">
+      <nav id="shell-legal-nav" class="ac-shell-footer-links" aria-label="Informaci&oacute;n legal">
         <a id="shell-privacy-link" href="../../privacy.html">Privacidad</a>
         <a id="shell-terms-link" href="../../terms.html">T&eacute;rminos</a>
+        <button type="button" id="shell-cookie-preferences">Preferencias de cookies</button>
       </nav>
     </div>
   </footer>
@@ -2121,6 +2205,79 @@
 
       applyShellLang(getLang(), false);
     })();
+  ${closeTag}
+  ${openTag}
+  // Preferencias de cookies del pie. Va en su propio script para que el hash del
+  // selector de idioma no dependa de este bloque.
+  (function () {
+    var CONSENT_KEY = "atcreators_cookie_consent";
+    var BANNER_ID = "atcreators-cookie-banner";
+    var button = document.getElementById("shell-cookie-preferences");
+    if (!button) return;
+    var messages = {
+      en: {
+        button: "Cookie preferences",
+        label: "Cookie preferences",
+        description: "We use local storage to remember your language and preferences. Optional analytics will only load if you consent.",
+        essential: "Essential only",
+        accept: "Accept"
+      },
+      es: {
+        button: "Preferencias de cookies",
+        label: "Preferencias de cookies",
+        description: "Usamos almacenamiento local para recordar el idioma y tus preferencias. Solo cargaremos analítica si aceptas las cookies opcionales.",
+        essential: "Solo esenciales",
+        accept: "Aceptar"
+      }
+    };
+
+    function currentLang() {
+      return document.documentElement.lang === "es" ? "es" : "en";
+    }
+
+    function setLabel() {
+      button.textContent = messages[currentLang()].button;
+    }
+
+    function closeBanner() {
+      var banner = document.getElementById(BANNER_ID);
+      if (banner) banner.remove();
+    }
+
+    function saveConsent(value) {
+      try { localStorage.setItem(CONSENT_KEY, value); } catch (e) {}
+      document.documentElement.dataset.cookieConsent = value;
+      closeBanner();
+    }
+
+    function openBanner() {
+      closeBanner();
+      var copy = messages[currentLang()];
+      var banner = document.createElement("aside");
+      banner.id = BANNER_ID;
+      banner.className = "ac-shell-cookie-banner";
+      banner.setAttribute("role", "dialog");
+      banner.setAttribute("aria-label", copy.label);
+      banner.innerHTML =
+        "<p>" + copy.description + "</p>" +
+        '<div class="ac-shell-cookie-actions">' +
+        '<button type="button" data-cookie-choice="essential">' + copy.essential + "</button>" +
+        '<button type="button" class="cookie-accept" data-cookie-choice="all">' + copy.accept + "</button>" +
+        "</div>";
+      banner.querySelectorAll("[data-cookie-choice]").forEach(function (choice) {
+        choice.addEventListener("click", function () {
+          saveConsent(choice.getAttribute("data-cookie-choice"));
+        });
+      });
+      document.body.appendChild(banner);
+    }
+
+    button.addEventListener("click", openBanner);
+    document.querySelectorAll("[data-shell-lang]").forEach(function (toggle) {
+      toggle.addEventListener("click", setLabel);
+    });
+    setLabel();
+  })();
   ${closeTag}
 ${bodyCloseTag}
 ${htmlCloseTag}`;
