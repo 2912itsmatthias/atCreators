@@ -64,7 +64,7 @@ class NotFoundPageTests(unittest.TestCase):
 
     def test_uses_the_split_layout_with_the_mascot(self) -> None:
         self.assertIn('class="not-found"', self.html)
-        self.assertIn('src="atcreators/spark.webp"', self.html)
+        self.assertIn('src="atcreators/spark-bust.webp"', self.html)
         self.assertIn("grid-template-columns", self.html)
         # The caption and the alternative text must name the character.
         self.assertIn("<figcaption", self.html)
@@ -78,12 +78,23 @@ class NotFoundPageTests(unittest.TestCase):
         self.assertLess(code, self.html.index("<h1"), "404 comes before the heading")
         self.assertIn(".not-found-code {", self.html, "the code needs its own size")
 
-    def test_the_mascot_is_resized_not_cropped(self) -> None:
-        # Official assets stay whole. The page sets a maximum display width and lets
-        # the browser scale the full image; it never cuts it with object-fit.
-        self.assertIn('width="640" height="1026"', self.html)
-        self.assertNotIn("object-fit", self.html, "do not crop the mascot with CSS")
-        self.assertIn("max-width: 440px", self.html)
+    def test_the_page_fits_one_screen(self) -> None:
+        # A 404 that scrolls hides its own notices, and the rights notice has to be
+        # readable without looking for it. Nothing may be sized by its content.
+        self.assertIn("max-height: min(58vh, 500px)", self.html)
+        self.assertNotIn("object-fit", self.html, "scaling must not crop the artwork")
+        self.assertNotIn("position: fixed", self.html, "a fixed footer would cover the page")
+        # The help and rights block comes after the main message and before the script.
+        # Look in the body only: the class names also appear in the stylesheet above.
+        markup = self.html[self.html.index("<body") :]
+        self.assertLess(markup.index("not-found-copy"), markup.index("not-found-help"))
+        self.assertLess(markup.index("not-found-help"), markup.index("<script src="))
+
+    def test_the_bust_is_a_separate_crop(self) -> None:
+        # The full artwork stays as it is; the page uses a derivative file instead.
+        self.assertIn('src="atcreators/spark-bust.webp"', self.html)
+        self.assertNotIn('src="atcreators/spark.webp"', self.html)
+        self.assertIn('width="689" height="605"', self.html, "declared size must match the file")
 
     def test_help_and_rights_sit_below_the_message(self) -> None:
         # Visible to whoever needs it, out of the way for everyone else.
@@ -163,10 +174,50 @@ class SparkAssetTests(unittest.TestCase):
             self.assertEqual(image.mode, "RGBA", "the mascot needs an alpha channel")
             self.assertEqual(image.getchannel("A").getextrema()[0], 0, "the background must be transparent")
             width, height = image.size
-            # Official assets are published whole. The page resizes them in CSS, so the
-            # file keeps the full standing pose: never crop it down to a bust.
+            # Official assets are published whole. This file keeps the full standing
+            # pose at full resolution; anything narrower is a separate derivative.
             self.assertGreater(height, width, "the asset keeps the full body, so it is portrait")
             self.assertGreaterEqual(width, 640, "the asset keeps its full resolution")
+
+
+class SparkBustTests(unittest.TestCase):
+    """The 404 shows head and torso, taken from a copy, never from the original."""
+
+    BUST = ROOT / "atcreators" / "spark-bust.webp"
+
+    def test_derivative_exists_and_is_a_webp(self) -> None:
+        self.assertTrue(self.BUST.is_file(), "atcreators/spark-bust.webp must exist")
+        self.assertEqual(self.BUST.read_bytes()[8:12], b"WEBP")
+
+    def test_derivative_is_a_bust_with_the_tail_in_view(self) -> None:
+        try:
+            from PIL import Image
+        except ImportError:  # pragma: no cover - Pillow is a build dependency
+            self.skipTest("Pillow is not installed")
+
+        with Image.open(self.BUST) as image, Image.open(SPARK) as original:
+            self.assertEqual(image.mode, "RGBA")
+            self.assertEqual(image.getchannel("A").getextrema()[0], 0, "background must stay transparent")
+            self.assertLess(image.height, original.height, "the derivative is shorter than the full pose")
+            self.assertGreater(image.width, image.height, "head and torso read wider than tall")
+            # The crop keeps the native resolution of the artwork; it is never enlarged.
+            self.assertLessEqual(image.width, 720, "the crop is not upscaled past the source")
+            # The bottom edge is dissolved in the alpha so no browser shows a hard cut.
+            alpha = image.getchannel("A")
+            last_row = alpha.crop((0, image.height - 1, image.width, image.height))
+            self.assertEqual(last_row.getextrema()[1], 0, "the last row must be fully transparent")
+            near_bottom = alpha.crop((0, image.height - 30, image.width, image.height - 29))
+            self.assertLess(near_bottom.getextrema()[1], 120, "the fade must actually fade")
+
+    def test_original_keeps_its_size(self) -> None:
+        # A crop is a new file. If a change ever resizes this constant, the original
+        # artwork was edited in place, which is what the project forbids.
+        try:
+            from PIL import Image
+        except ImportError:  # pragma: no cover
+            self.skipTest("Pillow is not installed")
+        with Image.open(SPARK) as image:
+            self.assertEqual(image.size, (640, 1026))
 
 
 if __name__ == "__main__":

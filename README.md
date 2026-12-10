@@ -58,6 +58,12 @@ never trims, crops or re-encodes them. If a layout needs a different framing, ch
 in CSS instead of editing the file, and keep the declared `width` and `height` in the markup equal to
 the real dimensions so the page does not jump while it loads.
 
+When a layout genuinely needs a tighter framing, add a **separate derivative file** and leave the
+original alone. `atcreators/spark-bust.webp` is that case: it is a crop of the standing pose, used by
+the not-found page to show the head and upper torso, while `atcreators/spark.webp` keeps the full body
+at full size. Name the derivative after what it is, never overwrite the original, and do not enlarge a
+crop past the resolution of the source.
+
 ## Languages
 
 A profile page is written in one language. The page shell — navigation, footer and legal links — is
