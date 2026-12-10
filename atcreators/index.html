@@ -36,15 +36,15 @@
         <nav class="main-nav" aria-label="Navegación principal" data-i18n-aria-label="navMain">
           <a href="#/hub" class="nav-link active" data-route="/hub" data-i18n="navHub">Hub</a>
           <a href="#/partners" class="nav-link" data-route="/partners" data-i18n="navPartners">Partners</a>
-          <a href="../builder/builder.html" class="nav-link builder-nav-link">
+          <a href="../builder/builder.html" class="nav-link builder-nav-link" data-tooltip-key="builderHint">
             <img class="nav-icon" src="../builder/builder-icon.svg" alt="" />
             <span data-i18n="navBuilder">Builder</span>
           </a>
         </nav>
 
         <div class="lang-switch" role="group" aria-label="Selector de idioma" data-i18n-aria-label="langSwitcher">
-          <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
-          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="es" aria-pressed="false" data-tooltip-key="langEsHint">ES</button>
+          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true" data-tooltip-key="langEnHint">EN</button>
         </div>
       </div>
     </div>
@@ -60,8 +60,8 @@
           <p class="subtitle" data-i18n="studioName">Polilla Doméstica Creative Studios</p>
           <p class="hub-intro" data-i18n="hubIntro">Conectamos creadores de todo el mundo para colaborar, crear proyectos y compartir ideas.</p>
           <div class="hub-hero-actions">
-            <a href="#/partners" class="btn-primary" data-i18n="explorePartners">Conoce a nuestros Partners</a>
-            <a href="#sec-como-ser" class="btn-secondary" data-i18n="joinPartners">Cómo sumarse</a>
+            <a href="#/partners" class="btn-primary" data-i18n="explorePartners" data-tooltip-key="explorePartnersHint">Conoce a nuestros Partners</a>
+            <a href="#sec-como-ser" class="btn-secondary" data-i18n="joinPartners" data-tooltip-key="joinPartnersHint">Cómo sumarse</a>
           </div>
         </div>
         <div class="hub-hero-mark" aria-hidden="true">
@@ -102,6 +102,7 @@
             class="btn-mailto"
             href="mailto:pdcstudios.team@gmail.com"
             data-i18n="applyBtn"
+            data-tooltip-key="applyHint"
           >
             Enviar solicitud por correo (pdcstudios.team@gmail.com)
           </a>
@@ -144,7 +145,7 @@
       <nav class="footer-links" aria-label="Información legal" data-site-i18n-aria-label="legalNav">
         <a href="privacy.html" data-site-i18n="privacyLink">Privacidad</a>
         <a href="terms.html" data-site-i18n="termsLink">Términos</a>
-        <button type="button" id="cookie-preferences" data-site-i18n="cookiePreferences">Preferencias de cookies</button>
+        <button type="button" id="cookie-preferences" data-site-i18n="cookiePreferences" data-tooltip-key="cookieHint">Preferencias de cookies</button>
       </nav>
     </div>
   </footer>
@@ -154,5 +155,6 @@
   <script src="app.js"></script>
   <script src="site-language.js"></script>
   <script src="cookies.js"></script>
+  <script src="tooltips.js"></script>
 </body>
 </html>

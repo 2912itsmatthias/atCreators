@@ -184,6 +184,55 @@ a:focus-visible {
   }
 }
 
+/* View transitions: the incoming page rises like a curtain while the page title
+   travels from one view to the other. Browsers without support keep view-enter
+   above, so navigation is never blocked by the animation. */
+@supports (view-transition-name: none) {
+  .vt-capable .view.active {
+    animation: none;
+  }
+
+  #hub-title,
+  #partners-title {
+    view-transition-name: page-title;
+  }
+
+  ::view-transition-group(page-title) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 460ms;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    animation-fill-mode: both;
+  }
+
+  ::view-transition-old(root) {
+    animation-name: vt-root-out;
+  }
+
+  ::view-transition-new(root) {
+    animation-name: vt-root-curtain;
+  }
+}
+
+@keyframes vt-root-out {
+  to {
+    opacity: 0.65;
+  }
+}
+
+@keyframes vt-root-curtain {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
 .page-head {
   margin-bottom: 1.5rem;
 }
@@ -601,7 +650,8 @@ a:focus-visible {
   gap: 0.5rem;
 }
 
-.cookie-banner button {
+.cookie-banner button,
+.cookie-popover button {
   min-height: 40px;
   border-radius: 7px;
   border: 1px solid var(--border);
@@ -613,10 +663,41 @@ a:focus-visible {
   cursor: pointer;
 }
 
-.cookie-banner .cookie-accept {
+.cookie-banner .cookie-accept,
+.cookie-popover .cookie-accept {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-text);
+}
+
+/* Cookie preferences reopen here, anchored to the footer button instead of a
+   banner that covers the page. Native popovers bring Escape and light dismiss. */
+.cookie-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(360px, calc(100vw - 24px));
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #171a21;
+  color: var(--text);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.42);
+}
+
+.cookie-popover::backdrop {
+  background: transparent;
+}
+
+.cookie-popover p {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.cookie-popover .cookie-banner-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 @media (max-width: 640px) {
@@ -741,5 +822,11 @@ a:focus-visible {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

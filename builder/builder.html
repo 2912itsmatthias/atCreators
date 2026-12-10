@@ -681,15 +681,15 @@
 
     <div class="topbar-actions">
       <div class="lang-switch" role="group" aria-label="Selector de idioma" data-i18n-aria-label="languageSelector">
-        <button type="button" data-builder-lang="es" aria-pressed="false">ES</button>
-        <button type="button" data-builder-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-builder-lang="es" aria-pressed="false" data-tooltip-es="Cambia el Builder a español." data-tooltip-en="Switch the Builder to Spanish.">ES</button>
+        <button type="button" data-builder-lang="en" aria-pressed="false" data-tooltip-es="Cambia el Builder a inglés." data-tooltip-en="Switch the Builder to English.">EN</button>
       </div>
-      <label class="file-btn" title="Cargar un proyecto .json guardado" data-i18n-title="loadProjectTitle">
+      <label class="file-btn" data-tooltip-es="Abre un proyecto .json que hayas guardado antes." data-tooltip-en="Open a .json project you saved earlier.">
         <span data-i18n="loadProject">Cargar .json</span>
         <input id="import-json" type="file" accept=".json,application/json" hidden />
       </label>
-      <button type="button" id="export-json" data-i18n="saveProject">Guardar .json</button>
-      <button type="button" id="export-zip" class="primary" data-i18n="exportZip">Exportar ZIP</button>
+      <button type="button" id="export-json" data-i18n="saveProject" data-tooltip-es="Descarga el proyecto actual como .json para seguir después." data-tooltip-en="Download the current project as a .json file to continue later.">Guardar .json</button>
+      <button type="button" id="export-zip" class="primary" data-i18n="exportZip" data-tooltip-es="Genera el paquete ZIP listo para enviar a PDCS." data-tooltip-en="Build the ZIP package ready to send to PDCS.">Exportar ZIP</button>
     </div>
   </header>
 
@@ -3179,5 +3179,6 @@ ${htmlCloseTag}`;
     });
     applyBuilderLanguage(builderLang);
   </script>
+  <script src="../atcreators/tooltips.js"></script>
 </body>
 </html>

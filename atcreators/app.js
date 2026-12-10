@@ -13,12 +13,17 @@ const TRANSLATIONS = {
     navHub: "Hub",
     navPartners: "Partners",
     navBuilder: "Builder",
+    builderHint: "Abre el Builder para crear la página de tu perfil. No necesitas cuenta.",
+    langEsHint: "Cambia el sitio a español.",
+    langEnHint: "Cambia el sitio a inglés.",
     hubEyebrow: "Comunidad de creadores sin fronteras",
     hubTitle: "Hub",
     studioName: "Polilla Doméstica Creative Studios",
     hubIntro: "Conectamos creadores de todo el mundo para colaborar, crear proyectos y compartir ideas.",
     explorePartners: "Conoce a nuestros Partners",
+    explorePartnersHint: "Abre el directorio con los perfiles publicados.",
     joinPartners: "Cómo sumarse",
+    joinPartnersHint: "Te lleva a los pasos para postularte como Partner.",
     hubToc: "Apartados del Hub",
     tocWhatIs: "1. Qué es atCreators",
     tocPartnerMeaning: "2. Qué significa ser un @Partner",
@@ -48,6 +53,7 @@ const TRANSLATIONS = {
       "Puedes enviarnos un correo electrónico rápidamente: solo tienes que rellenar los campos del enlace mailto."
     ],
     applyBtn: "Enviar solicitud por correo (pdcstudios.team@gmail.com)",
+    applyHint: "Abre tu aplicación de correo con los datos ya escritos.",
     mailDraft: {
       subject: "Postulación Partner Program — atCreators",
       body: [
@@ -68,6 +74,8 @@ const TRANSLATIONS = {
     partnersTitle: "Partners",
     partnersSubtitle: "Directorio de creadores afiliados",
     viewPartnerSite: "Ver sitio",
+    partnerProfileHint: "Abre el perfil completo de {handle}.",
+    cookieHint: "Vuelve a abrir las opciones de cookies.",
     footerBrand: "atCreators — Polilla Doméstica Creative Studios",
     missingContext: MISSING_CONTEXT_MESSAGES.es
   },
@@ -78,12 +86,17 @@ const TRANSLATIONS = {
     navHub: "Hub",
     navPartners: "Partners",
     navBuilder: "Builder",
+    builderHint: "Open the Builder to create your profile page. No account needed.",
+    langEsHint: "Switch the site to Spanish.",
+    langEnHint: "Switch the site to English.",
     hubEyebrow: "A borderless creator community",
     hubTitle: "Hub",
     studioName: "Polilla Doméstica Creative Studios",
     hubIntro: "We connect creators around the world to collaborate, build projects, and share ideas.",
     explorePartners: "Meet our Partners",
+    explorePartnersHint: "Open the directory of published profiles.",
     joinPartners: "How to join",
+    joinPartnersHint: "Takes you to the steps to apply as a Partner.",
     hubToc: "Hub sections",
     tocWhatIs: "1. What is atCreators",
     tocPartnerMeaning: "2. What does it mean to be an @Partner",
@@ -113,6 +126,7 @@ const TRANSLATIONS = {
       "You can quickly send us an email — just fill in the fields in the mailto link."
     ],
     applyBtn: "Send application via email (pdcstudios.team@gmail.com)",
+    applyHint: "Opens your email app with the fields already filled in.",
     mailDraft: {
       subject: "Partner Program Application — atCreators",
       body: [
@@ -133,12 +147,21 @@ const TRANSLATIONS = {
     partnersTitle: "Partners",
     partnersSubtitle: "Affiliated creators directory",
     viewPartnerSite: "View site",
+    partnerProfileHint: "Open {handle}'s full profile.",
+    cookieHint: "Open the cookie options again.",
     footerBrand: "atCreators — Polilla Doméstica Creative Studios",
     missingContext: MISSING_CONTEXT_MESSAGES.en
   }
 };
 
 let currentLang = getInitialLanguage();
+
+// tooltips.js asks the page for a key instead of duplicating the strings in the
+// markup, so a language switch updates the hint without rebuilding the DOM.
+window.atCreatorsTooltipText = function (key) {
+  const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+  return typeof dict[key] === "string" ? dict[key] : "";
+};
 
 const viewHub = document.getElementById("view-hub");
 const viewPartners = document.getElementById("view-partners");
@@ -234,6 +257,10 @@ function applyLanguage(lang) {
   if (viewPartners.classList.contains("active")) {
     renderPartnersDirectory();
   }
+
+  if (window.AtCreatorsTooltips) {
+    window.AtCreatorsTooltips.refresh();
+  }
 }
 
 function setActiveNav(routeName) {
@@ -275,6 +302,10 @@ function renderPartnersDirectory() {
     const cardLink = document.createElement("a");
     cardLink.className = "partner-card-link";
     cardLink.href = partner.url || `./partners/${encodeURIComponent(partner.slug)}/index.html`;
+
+    const handle = partner.handle || `@${partner.slug}`;
+    // The card already reads as a link; the hint explains where it goes.
+    cardLink.dataset.tooltip = dict.partnerProfileHint.replace("{handle}", handle);
 
     const avatarBox = document.createElement("div");
     avatarBox.className = "partner-avatar-box";
@@ -344,11 +375,8 @@ function renderPartnersDirectory() {
   });
 }
 
-function resolveRoute() {
-  const rawHash = window.location.hash || "#/hub";
-  const cleanPath = rawHash.replace(/^#/, "");
-
-  if (cleanPath === "/partners") {
+function updateRouteView(routeName) {
+  if (routeName === "/partners") {
     setActiveNav("/partners");
     renderPartnersDirectory();
     showView(viewPartners);
@@ -357,6 +385,48 @@ function resolveRoute() {
 
   setActiveNav("/hub");
   showView(viewHub);
+}
+
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let hasResolvedRoute = false;
+
+function canTransitionRoutes() {
+  return (
+    typeof document.startViewTransition === "function" && !reducedMotion.matches
+  );
+}
+
+function resolveRoute() {
+  const cleanPath = (window.location.hash || "#/hub").replace(/^#/, "");
+
+  // In-page anchors (#sec-...) only scroll. They must not replay the page
+  // animation or drop a curtain over the section being read.
+  if (!cleanPath.startsWith("/")) {
+    updateRouteView("/hub");
+    return;
+  }
+
+  const routeName = cleanPath === "/partners" ? "/partners" : "/hub";
+  const commit = () => updateRouteView(routeName);
+
+  if (hasResolvedRoute && canTransitionRoutes()) {
+    if (window.AtCreatorsTooltips) window.AtCreatorsTooltips.hide();
+    // Keep the fallback animation for the first paint. From the first real
+    // transition on, the API owns the change and view-enter must not replay.
+    document.documentElement.classList.add("vt-capable");
+    try {
+      document.startViewTransition(commit).finished.catch(function () {});
+      hasResolvedRoute = true;
+      return;
+    } catch (error) {
+      // A transition can be refused while another one is running, or when the
+      // document is hidden. The route still has to change.
+      document.documentElement.classList.remove("vt-capable");
+    }
+  }
+
+  commit();
+  hasResolvedRoute = true;
 }
 
 langButtons.forEach((btn) => {

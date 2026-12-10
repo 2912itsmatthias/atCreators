@@ -23,9 +23,14 @@ we know about a gap, it is listed below instead of being left out.
   The partner-language badge is translated for the visitor, so it is read in their own language.
 - **Keyboard.** Navigation, language selectors, profile links and Builder controls are native links
   and buttons, reachable and operable with the keyboard alone.
+- **Hints and dialogs.** Important controls show a short description on hover and on keyboard focus.
+  The description is announced through `aria-describedby`, can be dismissed with Escape without
+  moving focus, and stays open while the pointer is over it. Cookie preferences open in a popover
+  anchored to the button, with the banner as a fallback and for the first visit.
 - **Focus.** Interactive elements show a visible focus ring; the site does not remove outlines.
-- **Motion.** Animations and smooth scrolling are disabled when the operating system requests reduced
-  motion.
+- **Motion.** Animations, view transitions and smooth scrolling are disabled when the operating system
+  requests reduced motion. Navigation falls back to a simple entrance when the browser cannot run a
+  view transition.
 - **Contrast.** Body text, secondary text and links are checked against the dark background to stay
   above the AA contrast ratios.
 - **Images.** Profile images carry alternative text, and a caption when the creator wrote one.
@@ -52,7 +57,9 @@ we know about a gap, it is listed below instead of being left out.
   desktop screen and is not comfortable on a phone.
 - **The Builder preview is a sandboxed frame.** Screen readers treat it as a separate document, and
   the preview is a visual aid rather than the page itself.
-- **No automated checks.** Accessibility regressions are caught by review, not by a test suite.
+- **Automated checks cover structure, not assistive technology.** The suite pins landmarks,
+  translations, tooltip and popover contracts, and reduced-motion guards. It cannot hear a screen
+  reader or judge whether an animation feels comfortable, so those still depend on review.
 - **Zoom above 200%.** The layout is fluid, but extreme zoom levels combined with the Builder panels
   have not been tested.
 
