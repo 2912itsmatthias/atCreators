@@ -78,6 +78,13 @@ class NotFoundPageTests(unittest.TestCase):
         self.assertLess(code, self.html.index("<h1"), "404 comes before the heading")
         self.assertIn(".not-found-code {", self.html, "the code needs its own size")
 
+    def test_the_mascot_is_resized_not_cropped(self) -> None:
+        # Official assets stay whole. The page sets a maximum display width and lets
+        # the browser scale the full image; it never cuts it with object-fit.
+        self.assertIn('width="640" height="1026"', self.html)
+        self.assertNotIn("object-fit", self.html, "do not crop the mascot with CSS")
+        self.assertIn("max-width: 440px", self.html)
+
     def test_help_and_rights_sit_below_the_message(self) -> None:
         # Visible to whoever needs it, out of the way for everyone else.
         self.assertIn('class="container not-found-help"', self.html)
@@ -156,11 +163,10 @@ class SparkAssetTests(unittest.TestCase):
             self.assertEqual(image.mode, "RGBA", "the mascot needs an alpha channel")
             self.assertEqual(image.getchannel("A").getextrema()[0], 0, "the background must be transparent")
             width, height = image.size
-            # The page shows head and upper torso, not the full body, so the crop is
-            # wider than tall. It is a bust, not a square or an accident.
-            ratio = width / height
-            self.assertGreater(ratio, 1.05, "the bust crop should be wider than tall")
-            self.assertLess(ratio, 1.6, "a very wide crop would cut the head")
+            # Official assets are published whole. The page resizes them in CSS, so the
+            # file keeps the full standing pose: never crop it down to a bust.
+            self.assertGreater(height, width, "the asset keeps the full body, so it is portrait")
+            self.assertGreaterEqual(width, 640, "the asset keeps its full resolution")
 
 
 if __name__ == "__main__":

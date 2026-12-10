@@ -50,6 +50,14 @@ In those cases the package keeps the original external URL instead of writing a 
 and the export panel warns about it. The image still loads for visitors, but it depends on that host.
 Prefer local images for anything that has to keep working.
 
+## Official assets
+
+The atCreators brand files (the favicon, the social card and Spark, the mascot) are published as they
+are. They keep their full resolution and their full composition: the page scales them with CSS and
+never trims, crops or re-encodes them. If a layout needs a different framing, change the display size
+in CSS instead of editing the file, and keep the declared `width` and `height` in the markup equal to
+the real dimensions so the page does not jump while it loads.
+
 ## Languages
 
 A profile page is written in one language. The page shell — navigation, footer and legal links — is
