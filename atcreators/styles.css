@@ -30,6 +30,32 @@
 
 html {
   scroll-behavior: smooth;
+  /* The header is sticky and the footer stays pinned, so anchor jumps and
+     keyboard focus scrolling must land between the two bars. */
+  scroll-padding-top: 76px;
+  scroll-padding-bottom: 84px;
+}
+
+/* Bypass block for keyboard users; it only appears when focused. No transition:
+   a skip link must be usable the moment it receives focus. */
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 30;
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 650;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: none;
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
 }
 
 body {
@@ -393,6 +419,9 @@ a:focus-visible {
   padding: clamp(1.2rem, 3vw, 1.7rem);
   margin-bottom: 1rem;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1);
+  /* The section index links jump here; without this the sticky header would
+     cover the heading that the visitor asked to read. */
+  scroll-margin-top: 84px;
 }
 
 .hub-card h2 {
@@ -588,9 +617,16 @@ a:focus-visible {
 .site-footer {
   border-top: 1px solid var(--border);
   background: var(--surface);
-  padding: 1rem 0;
-  font-size: 0.9rem;
+  padding: 0.6rem 0;
+  font-size: 0.85rem;
   color: var(--muted);
+  /* Keep the contact and legal links reachable from anywhere on the page: the
+     footer sits at the end of the document but sticks to the bottom of the
+     viewport while it would otherwise be out of sight. */
+  position: sticky;
+  bottom: 0;
+  z-index: 9;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.32);
 }
 
 .footer-inner {
@@ -624,7 +660,8 @@ a:focus-visible {
   z-index: 100;
   left: 1rem;
   right: 1rem;
-  bottom: 1rem;
+  /* Sit above the pinned footer, measured at runtime in cookies.js. */
+  bottom: calc(1rem + var(--footer-h, 0px));
   max-width: 760px;
   margin: 0 auto;
   display: grid;
@@ -783,6 +820,26 @@ a:focus-visible {
 
   .partner-avatar-box {
     height: 84px;
+  }
+
+  /* A pinned footer has to stay thin on phones; otherwise it covers the page it
+     was meant to keep reachable. The brand already lives in the sticky header. */
+  .site-footer {
+    font-size: 0.78rem;
+    padding: 0.45rem 0;
+  }
+
+  .footer-inner {
+    gap: 0.35rem 0.75rem;
+  }
+
+  .footer-copy,
+  .footer-links {
+    gap: 0.55rem;
+  }
+
+  .footer-copy [data-i18n="footerBrand"] {
+    display: none;
   }
 }
 

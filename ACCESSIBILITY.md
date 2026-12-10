@@ -22,12 +22,15 @@ we know about a gap, it is listed below instead of being left out.
 - **Language.** The `lang` attribute follows the selected language, and switching language updates it.
   The partner-language badge is translated for the visitor, so it is read in their own language.
 - **Keyboard.** Navigation, language selectors, profile links and Builder controls are native links
-  and buttons, reachable and operable with the keyboard alone.
+  and buttons, reachable and operable with the keyboard alone. The first Tab stop is a skip link that
+  moves focus to the main content without changing the route.
 - **Hints and dialogs.** Important controls show a short description on hover and on keyboard focus.
   The description is announced through `aria-describedby`, can be dismissed with Escape without
   moving focus, and stays open while the pointer is over it. Cookie preferences open in a popover
   anchored to the button, with the banner as a fallback and for the first visit.
-- **Focus.** Interactive elements show a visible focus ring; the site does not remove outlines.
+- **Focus.** Interactive elements show a visible focus ring; the site does not remove outlines. The
+  sticky header and the pinned footer never cover the focused element or the section an in-page link
+  points to, because scrolling reserves room for both bars.
 - **Motion.** Animations, view transitions and smooth scrolling are disabled when the operating system
   requests reduced motion. Navigation falls back to a simple entrance when the browser cannot run a
   view transition.

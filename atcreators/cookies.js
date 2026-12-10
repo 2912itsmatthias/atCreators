@@ -20,6 +20,15 @@
   var preferencesButton = document.getElementById("cookie-preferences");
   var popoverAnchor = null;
 
+  // The footer is pinned to the bottom of the viewport, so the first-visit
+  // notice has to sit above it instead of covering the contact and legal links.
+  function syncFooterInset() {
+    var footer = document.querySelector(".site-footer");
+    if (!footer) return;
+    var height = Math.round(footer.getBoundingClientRect().height);
+    document.documentElement.style.setProperty("--footer-h", height + "px");
+  }
+
   function getLanguage() {
     return document.documentElement.lang === "es" ? "es" : "en";
   }
@@ -112,6 +121,7 @@
   function openBanner() {
     closeBanner();
     closePopover(false);
+    syncFooterInset();
 
     var dictionary = messages[getLanguage()];
     var banner = document.createElement("aside");
@@ -201,6 +211,7 @@
   } else {
     openBanner();
   }
+  syncFooterInset();
 
   if (preferencesButton) {
     if (supportsPopover()) ensurePopover();
@@ -224,6 +235,7 @@
   });
 
   window.addEventListener("atcreators:language", function () {
+    syncFooterInset();
     if (document.getElementById(bannerId)) openBanner();
     var panel = document.getElementById(popoverId);
     if (panel && isPopoverOpen(panel)) {
@@ -232,6 +244,7 @@
   });
 
   window.addEventListener("resize", function () {
+    syncFooterInset();
     var panel = document.getElementById(popoverId);
     if (panel && isPopoverOpen(panel)) {
       positionPopover(panel, popoverAnchor || preferencesButton);

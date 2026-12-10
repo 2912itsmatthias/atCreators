@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 .venv/
 .vscode/
+
+# Local-only brand material: raw PNG/GIF/WebP and brand explorations stay on
+# this machine. They are large and private, so they must never reach GitHub.
+ideas/

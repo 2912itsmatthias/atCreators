@@ -9,6 +9,7 @@ const TRANSLATIONS = {
   es: {
     pageTitle: "atCreators — Polilla Doméstica Creative Studios",
     navMain: "Navegación principal",
+    skipToContent: "Saltar al contenido",
     langSwitcher: "Selector de idioma",
     navHub: "Hub",
     navPartners: "Partners",
@@ -82,6 +83,7 @@ const TRANSLATIONS = {
   en: {
     pageTitle: "atCreators — Polilla Doméstica Creative Studios",
     navMain: "Main navigation",
+    skipToContent: "Skip to content",
     langSwitcher: "Language switcher",
     navHub: "Hub",
     navPartners: "Partners",
@@ -415,7 +417,12 @@ function resolveRoute() {
     // transition on, the API owns the change and view-enter must not replay.
     document.documentElement.classList.add("vt-capable");
     try {
-      document.startViewTransition(commit).finished.catch(function () {});
+      const transition = document.startViewTransition(commit);
+      // `ready` rejects when a newer transition replaces this one, and
+      // `finished` rejects when the document skips it. Both must be handled or
+      // the console reports an unhandled promise rejection on rapid clicks.
+      transition.ready.catch(function () {});
+      transition.finished.catch(function () {});
       hasResolvedRoute = true;
       return;
     } catch (error) {
@@ -427,6 +434,18 @@ function resolveRoute() {
 
   commit();
   hasResolvedRoute = true;
+}
+
+const skipLink = document.querySelector(".skip-link");
+if (skipLink) {
+  // Move focus without touching the route: "#main-content" is not a route, and
+  // letting the hash change would send a visitor on "Partners" back to the Hub.
+  skipLink.addEventListener("click", (event) => {
+    const main = document.getElementById("main-content");
+    if (!main) return;
+    event.preventDefault();
+    main.focus();
+  });
 }
 
 langButtons.forEach((btn) => {
