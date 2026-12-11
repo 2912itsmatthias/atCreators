@@ -112,6 +112,23 @@ class GeneratePartnersDataTests(unittest.TestCase):
                 partner_html(body='<meta http-equiv="refresh" content="0;url=https://attacker.example">'),
             )
 
+    def test_current_partner_page_pins_the_footer_above_content(self) -> None:
+        path = generator.PARTNERS_DIR / "ItsMatthias" / "index.html"
+        html = path.read_text(encoding="utf-8")
+
+        footer = html.split(".ac-shell-footer {", 1)[1].split("}", 1)[0]
+        self.assertIn("position: sticky", footer)
+        self.assertIn("bottom: 0", footer)
+
+        banner = html.split(".ac-shell-cookie-banner {", 1)[1].split("}", 1)[0]
+        self.assertIn("var(--ac-shell-footer-h", banner)
+        self.assertIn("syncFooterInset", html)
+        self.assertIn('setProperty(\n        "--ac-shell-footer-h"', html)
+
+        mobile = html.split("@media (max-width: 640px) {", 1)[1]
+        self.assertIn(".ac-shell-footer-copy span", mobile)
+        self.assertIn("display: none", mobile)
+
     def test_partner_tags_are_stable_ids_and_limited_to_six(self) -> None:
         path = Path("index.html")
         self.assertEqual(

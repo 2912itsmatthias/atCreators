@@ -476,6 +476,44 @@ test("the exported footer mirrors the site footer", async () => {
   assert.match(html, /\.ac-shell-footer-inner \{[\s\S]*?gap: 0\.75rem/);
 });
 
+test("the exported footer stays pinned and the notice clears it", async () => {
+  const harness = createHarness();
+  await exportWith(
+    harness,
+    { slug: "PinCheck", handle: "@PinCheck", name: "Pin", avatar: "", banner: "", blocks: [] },
+    async () => {
+      throw new Error("no network expected");
+    }
+  );
+
+  const archive = new Uint8Array(await harness.downloads[0].blob.arrayBuffer());
+  const entries = ACExport.readZip(archive);
+  const html = new TextDecoder().decode(entries.find((entry) => entry.name === "PinCheck/index.html").data);
+
+  const footer = /\.ac-shell-footer \{([\s\S]*?)\}/.exec(html)[1];
+  assert.match(footer, /position: sticky;/);
+  assert.match(footer, /bottom: 0;/);
+
+  const banner = /\.ac-shell-cookie-banner \{([\s\S]*?)\}/.exec(html)[1];
+  assert.match(banner, /var\(--ac-shell-footer-h/);
+  assert.ok(html.includes("syncFooterInset"), "the notice must measure the pinned footer");
+  assert.ok(html.includes('setProperty(\n        "--ac-shell-footer-h"'), "the measured height must reach CSS");
+
+  // On phones the long studio name is dropped so the pinned bar stays thin.
+  assert.match(html, /\.ac-shell-footer-copy span \{\s*display: none;/);
+});
+
+test("the desktop-only notice does not mistake a coarse pointer for a phone", () => {
+  // A touchscreen laptop still has a mouse, and a square monitor is not a phone:
+  // only a device without hover, or a genuinely narrow window, shows the notice.
+  assert.match(BUILDER_HTML, /@media \(max-width: 760px\), \(hover: none\) and \(pointer: coarse\)/);
+  assert.equal(
+    BUILDER_HTML.includes("@media (max-width: 760px), (pointer: coarse)"),
+    false,
+    "a bare coarse pointer query raises a false mobile alarm on desktop hardware"
+  );
+});
+
 test("preview markup disables links without changing the exported page", async () => {
   const harness = createHarness();
   vm.runInContext(

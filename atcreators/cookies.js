@@ -5,13 +5,13 @@
   var messages = {
     en: {
       label: "Cookie preferences",
-      description: "We use local storage to remember your language and preferences. Optional analytics will only load if you consent.",
+      description: "We store your language and preferences locally. Analytics only with your consent.",
       essential: "Essential only",
       accept: "Accept"
     },
     es: {
       label: "Preferencias de cookies",
-      description: "Usamos almacenamiento local para recordar el idioma y tus preferencias. Solo cargaremos analítica si aceptas las cookies opcionales.",
+      description: "Guardamos tu idioma y preferencias en local. Analítica solo con tu consentimiento.",
       essential: "Solo esenciales",
       accept: "Aceptar"
     }

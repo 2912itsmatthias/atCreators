@@ -126,6 +126,7 @@ TRUSTED_INLINE_SCRIPT_HASHES = {
     "sha256-3F2PabeQkLmDYLouzcUW7zXgQvXB+kHVjGX00L5UCw4=",
     "sha256-0cJ+1pJVcnAAKox6cn64goHH7ARi3EzEzUT6UYBp+v8=",
     "sha256-jlOVQj9AifbmQjXCTEa5Vq+G3jzPkxF5Az1IW85HJCs=",
+    "sha256-+amLN7VSoWktoNPOVppRtLwznTsFKldL4WF9cwS5J1o=",
 }
 
 
