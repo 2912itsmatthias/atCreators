@@ -494,6 +494,11 @@ test("the exported footer stays pinned and the notice clears it", async () => {
   assert.match(footer, /position: sticky;/);
   assert.match(footer, /bottom: 0;/);
 
+  // Chrome bounces the document past its last pixel on touch/touchpad input,
+  // which drags a sticky footer off the bottom edge. The export opts out.
+  assert.match(html, /html \{[\s\S]*?overscroll-behavior-y: none;/);
+  assert.match(html, /body \{[\s\S]*?overscroll-behavior-y: none;/);
+
   const banner = /\.ac-shell-cookie-banner \{([\s\S]*?)\}/.exec(html)[1];
   assert.match(banner, /var\(--ac-shell-footer-h/);
   assert.ok(html.includes("syncFooterInset"), "the notice must measure the pinned footer");

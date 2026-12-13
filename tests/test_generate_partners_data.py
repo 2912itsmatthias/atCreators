@@ -116,6 +116,11 @@ class GeneratePartnersDataTests(unittest.TestCase):
         path = generator.PARTNERS_DIR / "ItsMatthias" / "index.html"
         html = path.read_text(encoding="utf-8")
 
+        root = html.split("html {", 1)[1].split("}", 1)[0]
+        body = html.split("\n    body {", 1)[1].split("}", 1)[0]
+        self.assertIn("overscroll-behavior-y: none", root)
+        self.assertIn("overscroll-behavior-y: none", body)
+
         footer = html.split(".ac-shell-footer {", 1)[1].split("}", 1)[0]
         self.assertIn("position: sticky", footer)
         self.assertIn("bottom: 0", footer)

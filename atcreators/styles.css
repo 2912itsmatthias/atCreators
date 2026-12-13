@@ -34,6 +34,10 @@ html {
      keyboard focus scrolling must land between the two bars. */
   scroll-padding-top: 76px;
   scroll-padding-bottom: 84px;
+  /* At the end of a long page a touchpad or touch can bounce the document
+     past its last pixel. Sticky elements ride that bounce, so the footer
+     lifts off the bottom edge; without the elastic bounce it stays seated. */
+  overscroll-behavior-y: none;
 }
 
 /* Bypass block for keyboard users; it only appears when focused. No transition:
@@ -67,6 +71,8 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  /* Some browsers read the bounce setting from the body instead of the root. */
+  overscroll-behavior-y: none;
 }
 
 a {

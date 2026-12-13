@@ -1677,6 +1677,10 @@
     html {
       scroll-padding-top: 76px;
       scroll-padding-bottom: 84px;
+      /* Chrome can bounce the document past its last pixel on touch or
+         touchpad input. The sticky footer rides that bounce and lifts off the
+         bottom edge, so the elastic bounce is disabled. */
+      overscroll-behavior-y: none;
     }
     body {
       margin: 0;
@@ -1687,6 +1691,7 @@
       color: ${colors.text};
       font-family: ${sanitizeFont(data.font)};
       line-height: 1.6;
+      overscroll-behavior-y: none;
     }
 
     .ac-shell-header {

@@ -115,6 +115,15 @@ class PinnedFooterTests(unittest.TestCase):
         self.assertIn("scroll-padding-bottom", html)
         self.assertIn("scroll-margin-top", self.styles)
 
+    def test_the_page_does_not_bounce_the_footer_off_screen(self) -> None:
+        # Chrome on Windows and iOS bounce the document past its last pixel on
+        # touch or touchpad input; a sticky footer rides that bounce and ends up
+        # floating above the viewport edge. The root must opt out.
+        html = self.styles.split("html {", 1)[1].split("}", 1)[0]
+        body = self.styles.split("body {", 1)[1].split("}", 1)[0]
+        self.assertIn("overscroll-behavior-y: none", html)
+        self.assertIn("overscroll-behavior-y: none", body)
+
     def test_first_visit_notice_clears_the_footer(self) -> None:
         banner = self.styles.split(".cookie-banner {", 1)[1].split("}", 1)[0]
         self.assertIn("var(--footer-h", banner)
