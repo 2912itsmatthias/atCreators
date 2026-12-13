@@ -851,8 +851,33 @@ a:focus-visible {
     gap: 0.55rem;
   }
 
+  /* Four legal items no longer fit on one line at the previous size, and a
+     second row makes the pinned footer taller. A slightly tighter rhythm keeps
+     them on a single row without hiding any label. */
+  .footer-links {
+    font-size: 0.74rem;
+    column-gap: 0.5rem;
+    row-gap: 0.3rem;
+  }
+
+  /* WCAG 2.2 target size: the footer links are short words, so they need an
+     explicit height to stay tappable. */
+  .footer-links a,
+  .footer-links button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
+
   .footer-copy [data-i18n="footerBrand"] {
     display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .footer-links {
+    font-size: 0.68rem;
+    column-gap: 0.4rem;
   }
 }
 

@@ -18,11 +18,17 @@ again is expected and safe, and nothing is replaced until PDCS reviews the packa
    <pdcstudios.team@gmail.com>. The archive holds `project.json` (your editable project),
    `summary.txt` (a content outline for review) and the `{slug}/` folder that becomes the page.
 
+At the top of the Builder, mark **yes** in the content-advisory field if your page could include
+something that is not suitable for all ages. The exported page then keeps a permanent notice that
+visitors cannot dismiss. Leaving it unmarked does not make the page reviewed or approved; it only
+means you are not flagging age-sensitive content.
+
 Include in the message:
 
 - the slug of the profile;
 - whether this is a new profile or a rebuild of a published one;
 - the language the content is written in;
+- whether the page is marked with the content advisory;
 - anything you expect us to look at closely.
 
 ## If something is broken

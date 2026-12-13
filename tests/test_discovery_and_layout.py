@@ -45,6 +45,7 @@ class CrawlingTests(unittest.TestCase):
             "/atcreators/",
             "/atcreators/privacy.html",
             "/atcreators/terms.html",
+            "/atcreators/usage.html",
             "/atcreators/partners/ItsMatthias/",
         ):
             with self.subTest(path=path):

@@ -242,6 +242,7 @@
       "name: " + (details.name || ""),
       "tags: " + ((details.tags || []).join(", ") || "none"),
       "language: " + (details.language || "not set"),
+      "content advisory: " + (details.contentWarning ? "marked (permanent notice)" : "not marked"),
       "generated: " + (details.generatedAt || new Date().toISOString()),
       "",
       "content:"

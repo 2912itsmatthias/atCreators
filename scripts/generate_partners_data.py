@@ -27,7 +27,12 @@ PARTNERS_DIR = PROJECT_ROOT / "atcreators" / "partners"
 OUTPUT_FILE = PROJECT_ROOT / "atcreators" / "partners-data.js"
 SITEMAP_FILE = PROJECT_ROOT / "sitemap.xml"
 SITE_BASE_URL = "https://2912itsmatthias.github.io/atCreators"
-STATIC_SITEMAP_PATHS = ("atcreators/", "atcreators/privacy.html", "atcreators/terms.html")
+STATIC_SITEMAP_PATHS = (
+    "atcreators/",
+    "atcreators/usage.html",
+    "atcreators/privacy.html",
+    "atcreators/terms.html",
+)
 META_PREFIX = "atcreators-partner-"
 META_FIELDS = {"slug", "handle", "name", "tags", "avatar", "banner"}
 PARTNER_TAG_IDS = {
@@ -123,6 +128,8 @@ TRUSTED_INLINE_SCRIPT_HASHES = {
     "sha256-EfJUDvysn9UNw1dJRWBq6rNBPqopBzilU8CDdSVKszw=",
     "sha256-9Wf/rINIu9c+4eGABzBY4gWfHnOCwOvsfGrulDl1k2w=",
     "sha256-UY2hZ/FNDf36+UcpWa6zpel9DujTXaw0E8XOULKWrR0=",
+    "sha256-AgIdTNhy02xwOavfcMYZxzGT9GGXsh7O8vTRGEL3wjk=",
+    "sha256-Hftaw5x1Gp75drD4p/AglSvS0LHngqDBIRWYf0DR6/c=",
     "sha256-3F2PabeQkLmDYLouzcUW7zXgQvXB+kHVjGX00L5UCw4=",
     "sha256-0cJ+1pJVcnAAKox6cn64goHH7ARi3EzEzUT6UYBp+v8=",
     "sha256-jlOVQj9AifbmQjXCTEa5Vq+G3jzPkxF5Az1IW85HJCs=",

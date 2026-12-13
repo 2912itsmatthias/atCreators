@@ -112,6 +112,7 @@ test("buildSummary lists content and warnings without local absolute paths or fu
     name: "Sample Partner",
     tags: ["illustration", "comics"],
     language: "Spanish",
+    contentWarning: true,
     generatedAt: "2026-01-01T00:00:00.000Z",
     content: ["heading — Work", "gallery — 2 images"],
     files: [{ name: "Sample/index.html", size: 1200 }],
@@ -122,6 +123,7 @@ test("buildSummary lists content and warnings without local absolute paths or fu
   assert.ok(summary.includes("slug: Sample"));
   assert.ok(summary.includes("handle: @Sample"));
   assert.ok(summary.includes("tags: illustration, comics"));
+  assert.ok(summary.includes("content advisory: marked"));
   assert.ok(summary.includes("1. heading — Work"));
   assert.ok(summary.includes("2. gallery — 2 images"));
   assert.ok(summary.includes("Sample/index.html"));

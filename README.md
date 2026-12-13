@@ -52,6 +52,18 @@ for desktop screens.
 Publishing is controlled by Polilla Doméstica Creative Studios. A page appears in the directory only
 after review.
 
+### Content advisories
+
+The first field in the identity panel asks whether the page could contain something that is not
+suitable for all ages. Mark it **yes** whenever that is true: the exported page then shows a
+permanent notice above the profile that a visitor cannot dismiss. It never blocks the page and it
+does not change the content.
+
+Independently of that choice, every profile shows a one-time notice about buttons and links. That
+notice is shared across the directory, so it appears once per browser, and dismissing it never
+hides the permanent advisory. Both are described in
+[Use and safety](https://2912itsmatthias.github.io/atCreators/atcreators/usage.html).
+
 ## Images and external URLs
 
 The Builder tries to download each image so that the package is self-contained. Those downloads run
@@ -97,11 +109,14 @@ accepted, though it is not ruled out.
 
 ## Privacy
 
-The site stores your language choice and your cookie preference in your browser's local storage. No
-external analytics platform is loaded. The Builder processes everything locally; when it downloads
-an image, that request comes from your browser and the host can see your IP address and browser
-details. See [Privacy](https://2912itsmatthias.github.io/atCreators/atcreators/privacy.html) and
-[Terms](https://2912itsmatthias.github.io/atCreators/atcreators/terms.html) for the full text.
+The site stores your language choice, your cookie preference and whether you already saw the profile
+safety notice in your browser's local storage. No external analytics platform is loaded. The Builder
+processes everything locally; when it downloads an image, that request comes from your browser and
+the host can see your IP address and browser details. See
+[Privacy](https://2912itsmatthias.github.io/atCreators/atcreators/privacy.html),
+[Terms](https://2912itsmatthias.github.io/atCreators/atcreators/terms.html) and
+[Use and safety](https://2912itsmatthias.github.io/atCreators/atcreators/usage.html) for the full
+text.
 
 Reports about the site's behaviour are welcome — see [SECURITY.md](./SECURITY.md) for vulnerabilities
 and [CONTRIBUTING.md](./CONTRIBUTING.md) for everything else.

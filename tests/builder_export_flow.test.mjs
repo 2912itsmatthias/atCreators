@@ -254,6 +254,7 @@ test("exports a clean partner package that passes the Python generator", async (
   const project = JSON.parse(new TextDecoder().decode(entries.find((entry) => entry.name === "project.json").data));
   assert.equal(project.slug, "NewPartnerQa");
   assert.equal(project.schemaVersion, ACExport.SCHEMA_VERSION);
+  assert.equal(project.contentWarning, false);
   assert.deepEqual(project.blocks.map((block) => block.type), ["paragraph", "image", "link"]);
 
   // The extracted {slug}/ folder must pass the existing partner generator.
@@ -410,6 +411,7 @@ test("a fully local export writes the project and the summary", async () => {
     ACExport.readZip(archive).find((entry) => entry.name === "summary.txt").data
   );
   assert.ok(summary.includes("warnings:\n  none"), "clean export reports no warnings");
+  assert.ok(summary.includes("content advisory: not marked"));
   assert.ok(summary.includes("Only the slug folder is copied"));
 });
 
@@ -727,6 +729,32 @@ test("the richer blocks export clean markup and pass the Python generator", asyn
   }
 });
 
+test("a marked profile ships a permanent advisory that closing the notice cannot hide", () => {
+  const harness = createHarness();
+  vm.runInContext(
+    `Object.assign(state, { slug: "Advisory", handle: "@Advisory", name: "Advisory", avatar: "", banner: "", blocks: [], contentWarning: true })`,
+    harness.context
+  );
+  const html = vm.runInContext(`buildExportHtml(state, {})`, harness.context);
+
+  assert.match(html, /<aside class="cp-advisory" role="note"/);
+  assert.match(html, /data-notice-es="Aviso de contenido"/);
+  assert.match(html, /class="cp-advisory-text"/);
+  // The permanent notice is plain markup: no script can remove it.
+  const advisory = html.slice(html.indexOf('<aside class="cp-advisory"'), html.indexOf("</aside>"));
+  assert.equal(advisory.includes("<button"), false);
+  assert.equal(advisory.includes("ac-safety-notice"), false);
+
+  // The first-visit notice is separate, shared by every profile.
+  assert.match(html, /atcreators_partner_notice_seen/);
+  assert.match(html, /data-safety-close/);
+
+  vm.runInContext(`state.contentWarning = false`, harness.context);
+  const plain = vm.runInContext(`buildExportHtml(state, {})`, harness.context);
+  assert.equal(plain.includes('class="cp-advisory"'), false, "an unmarked profile stays quiet");
+  assert.match(plain, /atcreators_partner_notice_seen/, "the first-visit notice is not opt-in");
+});
+
 test("the preview allows its selection script and marks the selected block", () => {
   const harness = createHarness();
   vm.runInContext(
@@ -748,17 +776,17 @@ test("the preview allows its selection script and marks the selected block", () 
   const scriptSources = csp.split(";").map((part) => part.trim())
     .find((part) => part.startsWith("script-src ")).split(/\s+/).slice(1);
   const scripts = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g), (match) => match[1]);
-  assert.equal(scripts.length, 3, "the preview adds one script to the two published ones");
+  assert.equal(scripts.length, 4, "the preview adds one script to the three published ones");
   for (const source of scripts) {
     const hash = `'sha256-${createHash("sha256").update(source, "utf8").digest("base64")}'`;
     assert.ok(scriptSources.includes(hash), `script hash missing from the preview policy: ${hash}`);
   }
 
-  // The exported page keeps exactly the two approved hashes.
+  // The exported page keeps exactly the three approved hashes.
   const exported = vm.runInContext(`buildExportHtml(state, {})`, harness.context);
   const exportedCsp = /<meta http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(exported)[1];
   const exportedScripts = Array.from(exported.matchAll(/<script>([\s\S]*?)<\/script>/g), (match) => match[1]);
-  assert.equal(exportedScripts.length, 2);
+  assert.equal(exportedScripts.length, 3);
   assert.equal(exportedCsp.includes("k8kiInSCmYvQDG"), false, "the preview hash never ships");
 });
 

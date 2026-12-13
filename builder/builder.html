@@ -321,6 +321,33 @@
       margin-bottom: 0.3rem;
     }
 
+    /* The content-advisory switch is deliberately at the top of the identity
+       panel: it changes what visitors see before any other content. */
+    .notice-field {
+      padding: 0.7rem 0.75rem;
+      border: 1px solid rgba(255, 212, 59, 0.35);
+      border-radius: 8px;
+      background: rgba(255, 212, 59, 0.07);
+    }
+
+    .field .checkbox-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      margin: 0 0 0.35rem;
+      font-size: 0.82rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .checkbox-line input {
+      flex: none;
+      width: 1.05rem;
+      height: 1.05rem;
+      margin-top: 0.1rem;
+      accent-color: #ffd43b;
+    }
+
     .tag-fieldset {
       min-width: 0;
       margin: 0 0 0.75rem;
@@ -864,6 +891,13 @@
       </section>
       <section class="panel-box">
         <h2 data-i18n="identityTitle">1. Identidad del Partner</h2>
+        <div class="field notice-field">
+          <label class="checkbox-line" for="inp-content-warning">
+            <input id="inp-content-warning" type="checkbox" />
+            <span data-i18n="contentWarningLabel">Marcar SÍ si mi página podría contener algo no apto para todas las edades.</span>
+          </label>
+          <small id="content-warning-help" data-i18n="contentWarningHelp">Añade un aviso permanente en la parte superior del perfil. No cambia el contenido ni bloquea la página.</small>
+        </div>
         <div class="field">
           <label for="inp-slug" data-i18n="slugLabel">Usuario / Carpeta (ej. example)</label>
           <input id="inp-slug" type="text" placeholder="example" maxlength="64" aria-describedby="slug-help" />
@@ -1068,6 +1102,8 @@
         loadProject: "Cargar .json",
         saveProject: "Guardar .json",
         identityTitle: "1. Identidad del Partner",
+        contentWarningLabel: "Marcar SÍ si mi página podría contener algo no apto para todas las edades.",
+        contentWarningHelp: "Añade un aviso permanente en la parte superior del perfil. No cambia el contenido ni bloquea la página.",
         slugLabel: "Usuario / Carpeta (ej. example)",
         handleLabel: "Handle visible (ej. @example)",
         nameLabel: "Nombre (opcional)",
@@ -1241,6 +1277,8 @@
         loadProject: "Load .json",
         saveProject: "Save .json",
         identityTitle: "1. Partner identity",
+        contentWarningLabel: "Check YES if my page could contain something not suitable for all ages.",
+        contentWarningHelp: "Adds a permanent notice at the top of the profile. It does not change the content or block the page.",
         slugLabel: "Username / Folder (e.g. example)",
         handleLabel: "Visible handle (e.g. @example)",
         nameLabel: "Name (optional)",
@@ -1499,6 +1537,7 @@
       name: "Lorem Ipsum",
       tags: [],
       creatorLanguage: "",
+      contentWarning: false,
       avatar: "",
       banner: "",
       font: "system-ui, -apple-system, sans-serif",
@@ -2049,6 +2088,17 @@
         : "";
       const safeAvatar = localizeImage(data.avatar);
       const safeBanner = localizeImage(data.banner);
+      const contentWarning = data.contentWarning === true;
+      const advisoryHtml = contentWarning
+        ? `
+      <aside class="cp-advisory" role="note" aria-labelledby="cp-advisory-title">
+        <span class="cp-advisory-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.9 15 14H1z"/><path d="M8 6v3.6"/><circle cx="8" cy="11.9" r=".7" fill="currentColor" stroke="none"/></svg></span>
+        <div class="cp-advisory-body">
+          <p class="cp-advisory-title" id="cp-advisory-title" data-notice-es="Aviso de contenido" data-notice-en="Content advisory">Content advisory</p>
+          <p class="cp-advisory-text" data-notice-es="Este perfil puede incluir contenido no apto para todas las edades. Revisamos cada perfil, pero no podemos garantizar que todo su contenido sea adecuado para todas las personas. Continúa bajo tu propio criterio." data-notice-en="This profile may include content that is not suitable for all ages. We review every profile, but we cannot guarantee that all of its content is appropriate for everyone. Continue at your own discretion.">This profile may include content that is not suitable for all ages. We review every profile, but we cannot guarantee that all of its content is appropriate for everyone. Continue at your own discretion.</p>
+        </div>
+      </aside>`
+        : "";
       const colors = {
         bg: sanitizeColor(data.colors?.bg, "#0f1115"),
         card: sanitizeColor(data.colors?.card, "#171a21"),
@@ -2216,12 +2266,13 @@
       const bodyCloseTag = "<" + "/body>";
       const htmlCloseTag = "<" + "/html>";
 
-      // The published page allows only the shell and cookie scripts. The preview
-      // adds one more for click-to-select, so its hash is appended for that
-      // document alone; every exported page keeps the approved pair.
+      // The published page allows only the shell, cookie and safety scripts. The
+      // preview adds one more for click-to-select, so its hash is appended for
+      // that document alone; every exported page keeps the approved trio.
       const shellScriptHashes = [
-        "'sha256-UY2hZ/FNDf36+UcpWa6zpel9DujTXaw0E8XOULKWrR0='",
-        "'sha256-+amLN7VSoWktoNPOVppRtLwznTsFKldL4WF9cwS5J1o='"
+        "'sha256-AgIdTNhy02xwOavfcMYZxzGT9GGXsh7O8vTRGEL3wjk='",
+        "'sha256-+amLN7VSoWktoNPOVppRtLwznTsFKldL4WF9cwS5J1o='",
+        "'sha256-Hftaw5x1Gp75drD4p/AglSvS0LHngqDBIRWYf0DR6/c='"
       ];
       const previewSelectionHash = "'sha256-k8kiInSCmYvQDG/2lHUGWqfd2/weH7jOXUyfLb/qrUo='";
       const scriptPolicy = shellScriptHashes
@@ -2486,8 +2537,9 @@
       z-index: 100;
       left: 1rem;
       right: 1rem;
-      /* Sit above the pinned footer, measured at runtime by the cookie script. */
-      bottom: calc(0.75rem + var(--ac-shell-footer-h, 0px));
+      /* Sit above the pinned footer, measured at runtime by the cookie script.
+         The first-visit safety notice reserves its own height as well. */
+      bottom: calc(0.75rem + var(--ac-shell-footer-h, 0px) + var(--ac-shell-notice-h, 0px));
       max-width: 620px;
       margin: 0 auto;
       display: grid;
@@ -2502,6 +2554,75 @@
       color: #eef1f6;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 0.88rem;
+    }
+
+    /* First-visit notice for links and content. It is shown once per browser
+       across all profiles, and it never blocks the page behind it. */
+    .ac-safety-notice {
+      position: fixed;
+      z-index: 90;
+      left: 1rem;
+      right: 1rem;
+      bottom: calc(0.75rem + var(--ac-shell-footer-h, 0px));
+      max-width: 620px;
+      max-height: calc(100vh - var(--ac-shell-footer-h, 0px) - 1.5rem);
+      overflow-y: auto;
+      margin: 0 auto;
+      padding: 0.95rem 1rem;
+      border: 1px solid rgba(255, 212, 59, 0.45);
+      border-radius: 10px;
+      background: #1b1c17;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      color: #eef1f6;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .ac-safety-title {
+      margin: 0 0 0.25rem;
+      color: #ffd43b;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .ac-safety-body {
+      margin: 0;
+      color: #c9cdd6;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .ac-safety-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.5rem 0.75rem;
+      margin-top: 0.7rem;
+    }
+
+    .ac-safety-more {
+      margin-right: auto;
+      color: #ffd43b;
+      font-size: 0.84rem;
+      text-decoration: underline;
+    }
+
+    .ac-safety-close {
+      min-height: 38px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 212, 59, 0.6);
+      padding: 0.45rem 0.85rem;
+      background: rgba(255, 212, 59, 0.14);
+      color: #f6e9b8;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ac-safety-close:hover,
+    .ac-safety-close:focus-visible {
+      background: rgba(255, 212, 59, 0.22);
     }
 
     .ac-shell-cookie-banner p {
@@ -2541,6 +2662,16 @@
         padding: 0.8rem 0.9rem;
       }
 
+      .ac-safety-notice {
+        left: 0.6rem;
+        right: 0.6rem;
+        padding: 0.85rem 0.9rem;
+      }
+
+      .ac-safety-more {
+        font-size: 0.8rem;
+      }
+
       .ac-shell-cookie-actions {
         justify-content: flex-end;
       }
@@ -2562,8 +2693,33 @@
         gap: 0.55rem;
       }
 
+      /* Four legal items no longer fit on one line at the previous size, and a
+         second row makes the pinned footer taller. A slightly tighter rhythm
+         keeps them on a single row without hiding any label. */
+      .ac-shell-footer-links {
+        font-size: 0.74rem;
+        column-gap: 0.5rem;
+        row-gap: 0.3rem;
+      }
+
+      /* WCAG 2.2 target size: the footer links are short words, so they need an
+         explicit height to stay tappable. */
+      .ac-shell-footer a,
+      .ac-shell-footer-links button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+      }
+
       .ac-shell-footer-copy span {
         display: none;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .ac-shell-footer-links {
+        font-size: 0.68rem;
+        column-gap: 0.4rem;
       }
     }
 
@@ -2603,6 +2759,48 @@
       padding: 0.25rem 0.7rem;
       border-radius: 999px;
       margin-bottom: 1rem;
+    }
+
+    /* A creator who marks the profile as possibly unsuitable gets a permanent,
+       non-dismissible notice. It stays inside the page flow, so it cannot be
+       mistaken for the first-visit notice or hidden by closing that one. */
+    .cp-advisory {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.7rem;
+      align-items: start;
+      margin-bottom: 1rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid rgba(255, 212, 59, 0.5);
+      border-left-width: 4px;
+      border-radius: 10px;
+      background: rgba(255, 212, 59, 0.09);
+    }
+
+    .cp-advisory-icon {
+      display: inline-flex;
+      width: 1.25rem;
+      height: 1.25rem;
+      margin-top: 0.1rem;
+      color: #ffd43b;
+    }
+
+    .cp-advisory-icon svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .cp-advisory-body p {
+      margin: 0;
+      color: #efe6c8;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .cp-advisory-title {
+      margin-bottom: 0.2rem !important;
+      color: #ffd43b;
+      font-weight: 700;
     }
 
     .cp-header {
@@ -2990,6 +3188,7 @@ ${previewMode ? `
 
   <main class="ac-shell-container ac-shell-main">
     <a href="../../index.html#/partners" id="shell-back-link" class="ac-shell-back">← Volver a Partners</a>
+    ${advisoryHtml}
 
     <div class="creator-canvas">
       ${safeBanner ? `<div class="cp-banner" role="img" aria-label="Banner de ${safeHandle}"></div>` : ""}
@@ -3018,6 +3217,7 @@ ${previewMode ? `
         <a href="mailto:pdcstudios.team@gmail.com">pdcstudios.team@gmail.com</a>
       </div>
       <nav id="shell-legal-nav" class="ac-shell-footer-links" aria-label="Informaci&oacute;n legal">
+        <a id="shell-usage-link" href="../../usage.html">Uso y condiciones</a>
         <a id="shell-privacy-link" href="../../privacy.html">Privacidad</a>
         <a id="shell-terms-link" href="../../terms.html">T&eacute;rminos</a>
         <button type="button" id="shell-cookie-preferences">Preferencias de cookies</button>
@@ -3033,6 +3233,7 @@ ${previewMode ? `
       var navEl = document.getElementById("shell-main-nav");
       var langGroupEl = document.getElementById("shell-lang-switcher");
       var legalNavEl = document.getElementById("shell-legal-nav");
+      var usageLinkEl = document.getElementById("shell-usage-link");
       var privacyLinkEl = document.getElementById("shell-privacy-link");
       var termsLinkEl = document.getElementById("shell-terms-link");
       var creatorLanguageBadgeEl = document.getElementById("creator-language-badge");
@@ -3056,6 +3257,7 @@ ${previewMode ? `
         navEl.setAttribute("aria-label", current === "en" ? "Main navigation" : "Navegación principal");
         langGroupEl.setAttribute("aria-label", current === "en" ? "Language switcher" : "Selector de idioma");
         legalNavEl.setAttribute("aria-label", current === "en" ? "Legal information" : "Información legal");
+        usageLinkEl.textContent = current === "en" ? "Use and safety" : "Uso y condiciones";
         privacyLinkEl.textContent = current === "en" ? "Privacy" : "Privacidad";
         termsLinkEl.textContent = current === "en" ? "Terms" : "Términos";
         if (creatorLanguageBadgeEl) {
@@ -3168,6 +3370,119 @@ ${previewMode ? `
     window.addEventListener("resize", syncFooterInset);
     setLabel();
     syncFooterInset();
+  })();
+  ${closeTag}
+  ${openTag}
+  // Aviso de seguridad al entrar por primera vez a cualquier perfil. La marca se
+  // comparte entre perfiles, así que aparece una sola vez por navegador.
+  (function () {
+    var KEY = "atcreators_partner_notice_seen";
+    var NOTICE_ID = "ac-safety-notice";
+
+    var texts = {
+      en: {
+        label: "Notice about links and content",
+        title: "Be careful with buttons and links",
+        body: "We review every profile to help keep users safer, but we cannot guarantee that its content is suitable for all ages or that it is safe 100% of the time.",
+        more: "Read use and safety",
+        close: "I understand"
+      },
+      es: {
+        label: "Aviso sobre enlaces y contenido",
+        title: "Ten cuidado con los botones o enlaces",
+        body: "Si bien nosotros revisamos cada perfil para que los usuarios estén más seguros; no podemos garantizar que los contenidos sean aptos para todas las edades y que sean seguros en el 100% de las ocasiones.",
+        more: "Leer uso y condiciones",
+        close: "Entendido"
+      }
+    };
+
+    function lang() {
+      return document.documentElement.lang === "es" ? "es" : "en";
+    }
+
+    function seen() {
+      // Without storage the notice is treated as already seen: a visitor who
+      // cannot persist the choice should not be trapped by it on every page.
+      try { return localStorage.getItem(KEY) === "1"; } catch (e) { return true; }
+    }
+
+    function syncInset() {
+      var notice = document.getElementById(NOTICE_ID);
+      var height = notice ? Math.round(notice.getBoundingClientRect().height) + 12 : 0;
+      document.documentElement.style.setProperty("--ac-shell-notice-h", height + "px");
+    }
+
+    function applyText(lang) {
+      var current = lang === "es" ? "es" : "en";
+      var copy = texts[current];
+      document.querySelectorAll("[data-notice-es]").forEach(function (node) {
+        var value = node.getAttribute(current === "es" ? "data-notice-es" : "data-notice-en");
+        if (value) node.textContent = value;
+      });
+      var notice = document.getElementById(NOTICE_ID);
+      if (!notice) return;
+      notice.setAttribute("aria-label", copy.label);
+      notice.querySelector("[data-safety-title]").textContent = copy.title;
+      notice.querySelector("[data-safety-body]").textContent = copy.body;
+      notice.querySelector("[data-safety-more]").textContent = copy.more;
+      notice.querySelector("[data-safety-close]").textContent = copy.close;
+    }
+
+    function remember() {
+      try { localStorage.setItem(KEY, "1"); } catch (e) {}
+    }
+
+    function closeNotice() {
+      var notice = document.getElementById(NOTICE_ID);
+      if (!notice) return;
+      remember();
+      notice.remove();
+      syncInset();
+      // The cookie banner measures its offset when it opens; a resize makes it
+      // take the space the notice has just freed.
+      window.dispatchEvent(new Event("resize"));
+    }
+
+    function openNotice() {
+      if (seen() || document.getElementById(NOTICE_ID)) return;
+      var copy = texts[lang()];
+      var notice = document.createElement("aside");
+      notice.id = NOTICE_ID;
+      notice.className = "ac-safety-notice";
+      notice.setAttribute("role", "dialog");
+      notice.setAttribute("aria-label", copy.label);
+      notice.innerHTML =
+        '<p class="ac-safety-title" data-safety-title></p>' +
+        '<p class="ac-safety-body" data-safety-body></p>' +
+        '<div class="ac-safety-actions">' +
+          '<a class="ac-safety-more" data-safety-more href="../../usage.html"></a>' +
+          '<button type="button" class="ac-safety-close" data-safety-close></button>' +
+        '</div>';
+      notice.querySelector("[data-safety-close]").addEventListener("click", closeNotice);
+      document.body.appendChild(notice);
+      applyText(lang());
+      syncInset();
+    }
+
+    function start() {
+      // The permanent advisory follows the shell language even when the
+      // first-visit notice is already dismissed.
+      applyText(lang());
+      openNotice();
+    }
+
+    document.querySelectorAll("[data-shell-lang]").forEach(function (toggle) {
+      toggle.addEventListener("click", function () {
+        applyText(lang());
+      });
+    });
+    window.addEventListener("resize", syncInset);
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", start);
+    } else {
+      start();
+    }
   })();
   ${closeTag}
 ${previewMode ? `${openTag}${previewSelectionScript}${closeTag}` : ""}
@@ -3939,6 +4254,7 @@ ${htmlCloseTag}`;
       document.getElementById("inp-slug").value = state.slug;
       document.getElementById("inp-handle").value = state.handle;
       document.getElementById("inp-name").value = state.name;
+      document.getElementById("inp-content-warning").checked = state.contentWarning === true;
       renderTagOptions();
       renderCreatorLanguageOptions();
       const creatorLanguage = CREATOR_LANGUAGES.find((item) => item.id === state.creatorLanguage);
@@ -3986,6 +4302,11 @@ ${htmlCloseTag}`;
           state[key] = e.target.value;
           updatePreview();
         });
+      });
+
+      document.getElementById("inp-content-warning").addEventListener("change", (e) => {
+        state.contentWarning = e.target.checked;
+        updatePreview();
       });
 
       const creatorLanguageInput = document.getElementById("inp-creator-language");
@@ -4149,6 +4470,7 @@ ${htmlCloseTag}`;
       state.slug = sanitizeImportedSlug(parsed.slug, state.slug);
       state.handle = sanitizeImportedString(parsed.handle, state.handle, MAX_FIELD_LENGTHS.handle);
       state.name = sanitizeImportedString(parsed.name, state.name, MAX_FIELD_LENGTHS.name);
+      state.contentWarning = parsed.contentWarning === true;
       state.tags = importedTags;
       state.creatorLanguage = importedLanguage;
       state.avatar = importedAvatar;
@@ -4543,6 +4865,7 @@ ${htmlCloseTag}`;
             name: state.name,
             tags: state.tags,
             language: creatorLanguage ? creatorLanguage.en : "not set",
+            contentWarning: state.contentWarning === true,
             content: state.blocks.map(describeBlockForSummary),
             files: files.map((file) => ({ name: file.name, size: file.data.length })),
             localized,
