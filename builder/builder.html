@@ -509,11 +509,111 @@
       padding: 0;
     }
 
-    .add-blocks-bar {
+    /* Insert palette: the blocks a creator can put on their page, grouped by
+       what they are for, each one a labelled card instead of a bare "+" row. */
+    .insert-palette {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .palette-group-title {
+      grid-column: 1 / -1;
+      margin: 0.45rem 0 0.05rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .palette-group-title:first-child {
+      margin-top: 0;
+    }
+
+    .palette-item {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      margin-bottom: 0.75rem;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.82rem;
+      line-height: 1.25;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+
+    .palette-item:hover {
+      border-color: rgba(122, 162, 247, 0.7);
+      background: var(--surface-2);
+    }
+
+    .palette-item:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .palette-icon {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: rgba(122, 162, 247, 0.14);
+      color: var(--accent);
+    }
+
+    .palette-icon svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* The preview and the editor share a selection, so the card being edited is
+       the same one outlined on the page. */
+    .block-card.is-selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .palette-hint,
+    .block-note {
+      margin: 0;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .palette-hint {
+      margin: -0.35rem 0 0.9rem;
+    }
+
+    .block-note {
+      margin-top: 0.4rem;
+    }
+
+    .align-group {
+      display: inline-flex;
+      gap: 0.25rem;
+      margin-top: 0.5rem;
+    }
+
+    .align-group button {
+      padding: 0.22rem 0.5rem;
+      font-size: 0.78rem;
+    }
+
+    .align-group button[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: rgba(122, 162, 247, 0.16);
+      color: var(--text);
     }
 
     .blocks-list {
@@ -798,13 +898,46 @@
 
       <section class="panel-box">
         <h2 data-i18n="blocksTitle">3. Bloques de contenido</h2>
-        <div class="add-blocks-bar">
-          <button type="button" data-add-block="heading" data-i18n="addHeading">+ Título</button>
-          <button type="button" data-add-block="paragraph" data-i18n="addParagraph">+ Párrafo</button>
-          <button type="button" data-add-block="link" data-i18n="addLink">+ Botón / Enlace</button>
-          <button type="button" data-add-block="image" data-i18n="addImage">+ Imagen</button>
-          <button type="button" data-add-block="youtube" data-i18n="addYoutube">+ Video de YouTube</button>
+        <div class="insert-palette" role="group" aria-label="Insertar bloque" data-i18n-aria-label="insertPaletteLabel">
+          <p class="palette-group-title" data-i18n="insertTextGroup">Texto</p>
+          <button type="button" class="palette-item" data-add-block="heading">
+            <span class="palette-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3.5 4h9M8 4v8" /></svg></span>
+            <span data-i18n="addHeading">Título</span>
+          </button>
+          <button type="button" class="palette-item" data-add-block="paragraph">
+            <span class="palette-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 4h10M3 8h10M3 12h6" /></svg></span>
+            <span data-i18n="addParagraph">Párrafo</span>
+          </button>
+          <button type="button" class="palette-item" data-add-block="list">
+            <span class="palette-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 4h.01M3 8h.01M3 12h.01M6 4h7M6 8h7M6 12h7" /></svg></span>
+            <span data-i18n="addList">Lista</span>
+          </button>
+          <button type="button" class="palette-item" data-add-block="quote">
+            <span class="palette-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4v3.5H4a1.5 1.5 0 0 1-1.5-1.5V4M13 4v3.5h-2.5A1.5 1.5 0 0 1 9 6V4" /><path d="M4 7.5V12M10.5 7.5V12" /></svg></span>
+            <span data-i18n="addQuote">Cita</span>
+          </button>
+
+          <p class="palette-group-title" data-i18n="insertMediaGroup">Enlaces y medios</p>
+          <button type="button" class="palette-item" data-add-block="link">
+            <span class="palette-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.6 9.4 9.4 6.6M6.1 11l-.9.9a2.2 2.2 0 0 1-3.1-3.1l.9-.9M9.9 5l.9-.9a2.2 2.2 0 0 1 3.1 3.1l-.9.9" /></svg></span>
+            <span data-i18n="addLink">Botón / Enlace</span>
+          </button>
+          <button type="button" class="palette-item" data-add-block="image">
+            <span class="palette-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="3.5" width="12" height="9" rx="1.6" /><circle cx="5.7" cy="6.6" r="1" /><path d="m2.6 11.4 3.2-2.8 2.4 2 1.9-1.6 3.3 2.4" /></svg></span>
+            <span data-i18n="addImage">Imagen</span>
+          </button>
+          <button type="button" class="palette-item" data-add-block="youtube">
+            <span class="palette-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.8" y="3.8" width="12.4" height="8.4" rx="2.4" /><path d="m6.6 6.2 3.6 1.8-3.6 1.8z" fill="currentColor" stroke="none" /></svg></span>
+            <span data-i18n="addYoutube">Video de YouTube</span>
+          </button>
+
+          <p class="palette-group-title" data-i18n="insertLayoutGroup">Disposición</p>
+          <button type="button" class="palette-item" data-add-block="divider">
+            <span class="palette-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 8h12" /><path d="M4.5 4.2h7M4.5 11.8h7" opacity=".45" /></svg></span>
+            <span data-i18n="addDivider">Separador</span>
+          </button>
         </div>
+        <p class="palette-hint" data-i18n="selectionHint">Haz clic en un bloque de la vista previa para editarlo.</p>
         <div id="blocks-container" class="blocks-list"></div>
       </section>
     </aside>
@@ -895,11 +1028,18 @@
         colorAccent: "Acento",
         colorBorders: "Bordes",
         blocksTitle: "3. Bloques de contenido",
-        addHeading: "+ Título",
-        addParagraph: "+ Párrafo",
-        addLink: "+ Botón / Enlace",
-        addImage: "+ Imagen",
-        addYoutube: "+ Video de YouTube",
+        insertPaletteLabel: "Insertar bloque",
+        insertTextGroup: "Texto",
+        insertMediaGroup: "Enlaces y medios",
+        insertLayoutGroup: "Disposición",
+        addHeading: "Título",
+        addParagraph: "Párrafo",
+        addList: "Lista",
+        addQuote: "Cita",
+        addLink: "Botón / Enlace",
+        addImage: "Imagen",
+        addYoutube: "Video de YouTube",
+        addDivider: "Separador",
         previewTitle: "Vista Previa",
         previewFrameTitle: "Vista previa de la página del Partner",
         previewLinksNote: "Los enlaces están inactivos en esta vista; funcionarán en el HTML exportado.",
@@ -909,7 +1049,19 @@
         blockLink: "Botón / Enlace",
         blockImage: "Imagen",
         blockYoutube: "Video de YouTube",
+        blockList: "Lista",
+        blockQuote: "Cita",
+        blockDivider: "Separador",
+        dividerNote: "Una línea fina para separar secciones.",
         blockGeneric: "Bloque",
+        blockAlignLabel: "Alineación del bloque",
+        blockAlignLeft: "Izquierda",
+        blockAlignCenter: "Centrado",
+        duplicateBlock: "Duplicar bloque",
+        selectionHint: "Haz clic en un bloque de la vista previa para editarlo.",
+        listPlaceholder: "Un elemento por línea",
+        quotePlaceholder: "Texto de la cita",
+        quoteCitePlaceholder: "Autor de la cita (opcional)",
         moveBlockUp: "Mover bloque hacia arriba",
         moveBlockDown: "Mover bloque hacia abajo",
         deleteBlock: "Eliminar bloque",
@@ -1018,11 +1170,18 @@
         colorAccent: "Accent",
         colorBorders: "Borders",
         blocksTitle: "3. Content blocks",
-        addHeading: "+ Heading",
-        addParagraph: "+ Paragraph",
-        addLink: "+ Button / Link",
-        addImage: "+ Image",
-        addYoutube: "+ YouTube video",
+        insertPaletteLabel: "Insert block",
+        insertTextGroup: "Text",
+        insertMediaGroup: "Links and media",
+        insertLayoutGroup: "Layout",
+        addHeading: "Heading",
+        addParagraph: "Paragraph",
+        addList: "List",
+        addQuote: "Quote",
+        addLink: "Button / Link",
+        addImage: "Image",
+        addYoutube: "YouTube video",
+        addDivider: "Divider",
         previewTitle: "Preview",
         previewFrameTitle: "Partner page preview",
         previewLinksNote: "Links are disabled in this preview; they will work in the exported HTML.",
@@ -1032,7 +1191,19 @@
         blockLink: "Button / Link",
         blockImage: "Image",
         blockYoutube: "YouTube video",
+        blockList: "List",
+        blockQuote: "Quote",
+        blockDivider: "Divider",
+        dividerNote: "A thin line that separates sections.",
         blockGeneric: "Block",
+        blockAlignLabel: "Block alignment",
+        blockAlignLeft: "Left",
+        blockAlignCenter: "Centered",
+        duplicateBlock: "Duplicate block",
+        selectionHint: "Click a block in the preview to edit it.",
+        listPlaceholder: "One item per line",
+        quotePlaceholder: "Quote text",
+        quoteCitePlaceholder: "Quote author (optional)",
         moveBlockUp: "Move block up",
         moveBlockDown: "Move block down",
         deleteBlock: "Delete block",
@@ -1226,6 +1397,8 @@
       ]
     };
 
+    let selectedBlockId = "";
+
     function escapeHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -1345,6 +1518,10 @@
       return Number.isFinite(position) ? Math.min(100, Math.max(0, position)) : 50;
     }
 
+    function sanitizeAlign(value) {
+      return value === "center" ? "center" : "left";
+    }
+
     function sanitizeImportedBlocks(blocks) {
       if (!Array.isArray(blocks)) return [];
       if (blocks.length > MAX_BLOCKS) throw new Error(tr("blockLimitReached", { count: MAX_BLOCKS }));
@@ -1357,7 +1534,32 @@
         const id = crypto.randomUUID();
         if (block.type === "heading" || block.type === "paragraph") {
           const maxLength = block.type === "heading" ? MAX_FIELD_LENGTHS.heading : MAX_FIELD_LENGTHS.paragraph;
-          return { id, type: block.type, text: limitText(typeof block.text === "string" ? block.text : "", maxLength) };
+          return {
+            id,
+            type: block.type,
+            text: limitText(typeof block.text === "string" ? block.text : "", maxLength),
+            align: sanitizeAlign(block.align)
+          };
+        }
+        if (block.type === "list") {
+          return {
+            id,
+            type: "list",
+            text: limitText(typeof block.text === "string" ? block.text : "", MAX_FIELD_LENGTHS.paragraph),
+            align: sanitizeAlign(block.align)
+          };
+        }
+        if (block.type === "quote") {
+          return {
+            id,
+            type: "quote",
+            text: limitText(typeof block.text === "string" ? block.text : "", MAX_FIELD_LENGTHS.paragraph),
+            cite: limitText(typeof block.cite === "string" ? block.cite : "", MAX_FIELD_LENGTHS.label),
+            align: sanitizeAlign(block.align)
+          };
+        }
+        if (block.type === "divider") {
+          return { id, type: "divider" };
         }
         if (block.type === "link") {
           const url = limitText(sanitizeUrl(block.url), MAX_FIELD_LENGTHS.url);
@@ -1583,11 +1785,36 @@
 
       const blocksHtml = (Array.isArray(data.blocks) ? data.blocks : [])
         .map((block) => {
-          if (block.type === "heading") {
-            return `<h2 class="cp-heading">${escapeHtml(block.text)}</h2>`;
+          // The preview marks every block so a click can select it, and outlines
+          // the one the editor is focused on. Exported pages carry neither.
+          const blockId = previewMode ? ` data-block-id="${escapeHtml(block.id)}"` : "";
+          const blockClass = (base) =>
+            previewMode && options.selectedId === block.id ? `${base} is-selected` : base;
+          const alignClass = sanitizeAlign(block.align) === "center" ? " cp-align-center" : "";
+
+          if (block.type === "heading" || block.type === "paragraph") {
+            const tag = block.type === "heading" ? "h2" : "p";
+            const base = block.type === "heading" ? "cp-heading" : "cp-paragraph";
+            return `<${tag} class="${blockClass(base)}${alignClass}"${blockId}>${escapeHtml(block.text)}</${tag}>`;
           }
-          if (block.type === "paragraph") {
-            return `<p class="cp-paragraph">${escapeHtml(block.text)}</p>`;
+          if (block.type === "list") {
+            const items = String(block.text ?? "")
+              .split("\n")
+              .map((item) => item.trim())
+              .filter(Boolean);
+            if (!items.length) return "";
+            const rows = items.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+            return `<ul class="${blockClass("cp-list")}${alignClass}"${blockId}>${rows}</ul>`;
+          }
+          if (block.type === "quote") {
+            if (!String(block.text ?? "").trim()) return "";
+            const cite = String(block.cite ?? "").trim()
+              ? `<cite>${escapeHtml(block.cite)}</cite>`
+              : "";
+            return `<blockquote class="${blockClass("cp-quote")}${alignClass}"${blockId}><p>${escapeHtml(block.text)}</p>${cite}</blockquote>`;
+          }
+          if (block.type === "divider") {
+            return `<hr class="${blockClass("cp-divider")}"${blockId} />`;
           }
           if (block.type === "link") {
             const href = sanitizeUrl(block.url);
@@ -1597,7 +1824,7 @@
               ? `aria-disabled="true" title="${escapeHtml(tr("previewLinksDisabled"))}"`
               : `href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"`;
             return `
-              <a class="cp-link-btn" ${linkAttributes}>
+              <a class="${blockClass("cp-link-btn")}" ${linkAttributes}${blockId}>
                 <span>${escapeHtml(block.label || href)}</span>
                 ${meta}
               </a>
@@ -1611,7 +1838,7 @@
             const positionX = sanitizeImagePosition(block.positionX);
             const positionY = sanitizeImagePosition(block.positionY);
             return `
-              <figure class="cp-figure">
+              <figure class="${blockClass("cp-figure")}"${blockId}>
                 <img src="${escapeHtml(src)}" alt="${alt}" loading="lazy" style="object-fit: ${fit}; object-position: ${positionX}% ${positionY}%;" />
                 ${block.alt ? `<figcaption>${alt}</figcaption>` : ""}
               </figure>
@@ -1621,7 +1848,7 @@
             const videoId = getYouTubeVideoId(block.url);
             if (!videoId) return "";
             return `
-              <div class="cp-video">
+              <div class="${blockClass("cp-video")}"${blockId}>
                 <iframe
                   src="https://www.youtube-nocookie.com/embed/${videoId}"
                   title="${escapeHtml(tr("youtubePlayerTitle"))}"
@@ -1642,12 +1869,52 @@
       const bodyCloseTag = "<" + "/body>";
       const htmlCloseTag = "<" + "/html>";
 
+      // The published page allows only the shell and cookie scripts. The preview
+      // adds one more for click-to-select, so its hash is appended for that
+      // document alone; every exported page keeps the approved pair.
+      const shellScriptHashes = [
+        "'sha256-UY2hZ/FNDf36+UcpWa6zpel9DujTXaw0E8XOULKWrR0='",
+        "'sha256-+amLN7VSoWktoNPOVppRtLwznTsFKldL4WF9cwS5J1o='"
+      ];
+      const previewSelectionHash = "'sha256-k8kiInSCmYvQDG/2lHUGWqfd2/weH7jOXUyfLb/qrUo='";
+      const scriptPolicy = shellScriptHashes
+        .concat(previewMode ? [previewSelectionHash] : [])
+        .join(" ");
+
+      // Runs inside the sandboxed preview only. It reports which block was
+      // clicked and mirrors the editor's selection, so the outline follows the
+      // card being edited without rebuilding the frame on every selection.
+      const previewSelectionScript = [
+        "(function () {",
+        "  function mark(id) {",
+        "    var nodes = document.querySelectorAll(\"[data-block-id].is-selected\");",
+        "    for (var i = 0; i < nodes.length; i++) nodes[i].classList.remove(\"is-selected\");",
+        "    if (!/^[a-zA-Z0-9-]+$/.test(id || \"\")) return;",
+        "    var target = document.querySelector('[data-block-id=\"' + id + '\"]');",
+        "    if (target) target.classList.add(\"is-selected\");",
+        "  }",
+        "  document.addEventListener(\"click\", function (event) {",
+        "    var node = event.target;",
+        "    while (node && node !== document.body && !node.dataset.blockId) {",
+        "      node = node.parentElement;",
+        "    }",
+        "    if (!node || !node.dataset || !node.dataset.blockId) return;",
+        "    event.preventDefault();",
+        "    parent.postMessage({ type: \"ac-select-block\", id: node.dataset.blockId }, \"*\");",
+        "  }, true);",
+        "  window.addEventListener(\"message\", function (event) {",
+        "    var data = event.data;",
+        "    if (data && data.type === \"ac-highlight-block\") mark(data.id);",
+        "  });",
+        "})();"
+      ].join("\n");
+
       return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; script-src 'sha256-UY2hZ/FNDf36+UcpWa6zpel9DujTXaw0E8XOULKWrR0=' 'sha256-+amLN7VSoWktoNPOVppRtLwznTsFKldL4WF9cwS5J1o='" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; script-src ${scriptPolicy}" />
   <title>${safeHandle} — atCreators Partner</title>
   <meta name="theme-color" content="#171a21" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
@@ -1966,8 +2233,7 @@
       height: 175px;
       border-radius: 10px;
       border: 1px solid var(--cp-border);
-      background-color: var(--cp-card);
-      background-image: url("${escapeHtml(safeBanner)}");
+      background-color: var(--cp-card);${safeBanner ? `\n      background-image: url("${escapeHtml(safeBanner)}");` : ""}
       background-size: cover;
       background-position: center;
       margin-bottom: 1.25rem;
@@ -2035,6 +2301,65 @@
       color: var(--cp-text);
       white-space: pre-line;
     }
+
+    .cp-align-center {
+      text-align: center;
+    }
+
+    .cp-list {
+      margin: 0;
+      padding-left: 1.15rem;
+      color: var(--cp-text);
+    }
+
+    .cp-list li {
+      margin: 0.15rem 0;
+    }
+
+    .cp-quote {
+      margin: 0;
+      padding: 0.85rem 1rem;
+      border-left: 3px solid var(--cp-accent);
+      border-radius: 0 8px 8px 0;
+      background: var(--cp-card);
+    }
+
+    .cp-quote p {
+      margin: 0;
+      color: var(--cp-text);
+      white-space: pre-line;
+    }
+
+    .cp-quote cite {
+      display: block;
+      margin-top: 0.4rem;
+      font-size: 0.85rem;
+      font-style: normal;
+      color: var(--cp-muted);
+    }
+
+    .cp-divider {
+      margin: 0.35rem 0;
+      border: 0;
+      border-top: 1px solid var(--cp-border);
+    }
+${previewMode ? `
+    /* Preview-only affordance: hovering shows which block a click will select,
+       and the selected block matches the card open in the editor. Published
+       pages carry neither the attributes nor these rules. */
+    [data-block-id] {
+      cursor: pointer;
+    }
+
+    [data-block-id]:hover {
+      outline: 1px dashed rgba(255, 212, 59, 0.55);
+      outline-offset: 4px;
+    }
+
+    .is-selected {
+      outline: 2px solid #ffd43b;
+      outline-offset: 4px;
+    }` : ""}
 
     .cp-link-btn {
       display: flex;
@@ -2344,6 +2669,7 @@
     syncFooterInset();
   })();
   ${closeTag}
+${previewMode ? `${openTag}${previewSelectionScript}${closeTag}` : ""}
 ${bodyCloseTag}
 ${htmlCloseTag}`;
     }
@@ -2360,10 +2686,48 @@ ${htmlCloseTag}`;
       // The preview runs inside sandbox="allow-scripts" (no allow-same-origin), so
       // this document cannot read the frame: links are disabled in the generated
       // markup instead of by manipulating the framed DOM.
-      iframe.srcdoc = buildExportHtml(state, { preview: true }).replace(
+      iframe.srcdoc = buildExportHtml(state, { preview: true, selectedId: selectedBlockId }).replace(
         /<head>/i,
         `<head>\n  <base href="${escapeHtml(previewBase)}">`
       );
+    }
+
+    // Selection is shared between the editor cards and the preview. Changing it
+    // only repaints the outline; the frame is rebuilt only when content changes.
+    function selectBlock(id, options = {}) {
+      const changed = selectedBlockId !== id;
+      selectedBlockId = id;
+      if (changed && options.rerender !== false) renderBlocksEditor();
+      const iframe = document.getElementById("preview-frame");
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ type: "ac-highlight-block", id }, "*");
+      }
+      if (changed) {
+        const card = document.querySelector(`.block-card[data-block-id="${id}"]`);
+        if (card) card.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    window.addEventListener("message", (event) => {
+      const iframe = document.getElementById("preview-frame");
+      if (!iframe || event.source !== iframe.contentWindow) return;
+      const data = event.data;
+      if (!data || data.type !== "ac-select-block" || typeof data.id !== "string") return;
+      if (!state.blocks.some((block) => block.id === data.id)) return;
+      selectBlock(data.id);
+    });
+
+    // Selecting from inside the editor must not rebuild the cards, or the field
+    // the creator just focused would be replaced under their cursor.
+    function selectBlockFromEditor(id) {
+      selectedBlockId = id;
+      document.querySelectorAll("#blocks-container .block-card").forEach((node) => {
+        node.classList.toggle("is-selected", node.dataset.blockId === id);
+      });
+      const iframe = document.getElementById("preview-frame");
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ type: "ac-highlight-block", id }, "*");
+      }
     }
 
     function renderBlocksEditor() {
@@ -2373,13 +2737,20 @@ ${htmlCloseTag}`;
       state.blocks.forEach((block, index) => {
         const card = document.createElement("div");
         card.className = "block-card";
+        card.dataset.blockId = block.id;
+        if (block.id === selectedBlockId) card.classList.add("is-selected");
+        card.addEventListener("focusin", () => selectBlockFromEditor(block.id));
+        card.addEventListener("pointerdown", () => selectBlockFromEditor(block.id));
 
         const labels = {
           heading: tr("blockHeading"),
           paragraph: tr("blockParagraph"),
+          list: tr("blockList"),
+          quote: tr("blockQuote"),
           link: tr("blockLink"),
           image: tr("blockImage"),
-          youtube: tr("blockYoutube")
+          youtube: tr("blockYoutube"),
+          divider: tr("blockDivider")
         };
 
         const head = document.createElement("div");
@@ -2413,6 +2784,22 @@ ${htmlCloseTag}`;
           updatePreview();
         };
 
+        const btnCopy = document.createElement("button");
+        btnCopy.type = "button";
+        btnCopy.textContent = "⧉";
+        btnCopy.setAttribute("aria-label", tr("duplicateBlock"));
+        btnCopy.onclick = () => {
+          if (state.blocks.length >= MAX_BLOCKS) {
+            window.alert(tr("blockLimitReached", { count: MAX_BLOCKS }));
+            return;
+          }
+          const clone = { ...block, id: crypto.randomUUID() };
+          state.blocks.splice(index + 1, 0, clone);
+          selectedBlockId = clone.id;
+          renderBlocksEditor();
+          updatePreview();
+        };
+
         const btnDel = document.createElement("button");
         btnDel.type = "button";
         btnDel.className = "danger";
@@ -2420,13 +2807,38 @@ ${htmlCloseTag}`;
         btnDel.setAttribute("aria-label", tr("deleteBlock"));
         btnDel.onclick = () => {
           state.blocks.splice(index, 1);
+          if (selectedBlockId === block.id) selectedBlockId = "";
           renderBlocksEditor();
           updatePreview();
         };
 
-        actions.append(btnUp, btnDown, btnDel);
+        actions.append(btnUp, btnDown, btnCopy, btnDel);
         head.appendChild(actions);
         card.appendChild(head);
+
+        // Text blocks can sit left or centred, so a short page still reads as a
+        // composed page instead of one long column.
+        const addAlignControl = () => {
+          const group = document.createElement("div");
+          group.className = "align-group";
+          group.setAttribute("role", "group");
+          group.setAttribute("aria-label", tr("blockAlignLabel"));
+          [["left", tr("blockAlignLeft")], ["center", tr("blockAlignCenter")]].forEach(([value, label]) => {
+            const option = document.createElement("button");
+            option.type = "button";
+            option.textContent = label;
+            option.setAttribute("aria-pressed", String(sanitizeAlign(block.align) === value));
+            option.onclick = () => {
+              block.align = value;
+              group.querySelectorAll("button").forEach((node) => {
+                node.setAttribute("aria-pressed", String(node === option));
+              });
+              updatePreview();
+            };
+            group.appendChild(option);
+          });
+          card.appendChild(group);
+        };
 
         if (block.type === "heading") {
           const inp = document.createElement("input");
@@ -2440,6 +2852,7 @@ ${htmlCloseTag}`;
             updatePreview();
           };
           card.appendChild(inp);
+          addAlignControl();
         } else if (block.type === "paragraph") {
           const ta = document.createElement("textarea");
           ta.maxLength = MAX_FIELD_LENGTHS.paragraph;
@@ -2451,6 +2864,49 @@ ${htmlCloseTag}`;
             updatePreview();
           };
           card.appendChild(ta);
+          addAlignControl();
+        } else if (block.type === "list") {
+          const ta = document.createElement("textarea");
+          ta.maxLength = MAX_FIELD_LENGTHS.paragraph;
+          ta.rows = 4;
+          ta.placeholder = tr("listPlaceholder");
+          ta.setAttribute("aria-label", tr("blockList"));
+          ta.value = block.text || "";
+          ta.oninput = (e) => {
+            block.text = e.target.value;
+            updatePreview();
+          };
+          card.appendChild(ta);
+          addAlignControl();
+        } else if (block.type === "quote") {
+          const ta = document.createElement("textarea");
+          ta.maxLength = MAX_FIELD_LENGTHS.paragraph;
+          ta.placeholder = tr("quotePlaceholder");
+          ta.setAttribute("aria-label", tr("blockQuote"));
+          ta.value = block.text || "";
+          ta.oninput = (e) => {
+            block.text = e.target.value;
+            updatePreview();
+          };
+
+          const inpCite = document.createElement("input");
+          inpCite.type = "text";
+          inpCite.maxLength = MAX_FIELD_LENGTHS.label;
+          inpCite.placeholder = tr("quoteCitePlaceholder");
+          inpCite.setAttribute("aria-label", tr("quoteCitePlaceholder"));
+          inpCite.value = block.cite || "";
+          inpCite.oninput = (e) => {
+            block.cite = e.target.value;
+            updatePreview();
+          };
+
+          card.append(ta, inpCite);
+          addAlignControl();
+        } else if (block.type === "divider") {
+          const note = document.createElement("p");
+          note.className = "block-note";
+          note.textContent = tr("dividerNote");
+          card.appendChild(note);
         } else if (block.type === "link") {
           const row = document.createElement("div");
           row.className = "link-row";
@@ -2832,15 +3288,22 @@ ${htmlCloseTag}`;
           }
           const type = btn.dataset.addBlock;
           const defaults = {
-            heading: { type: "heading", text: "Lorem ipsum" },
-            paragraph: { type: "paragraph", text: "" },
+            heading: { type: "heading", text: "Lorem ipsum", align: "left" },
+            paragraph: { type: "paragraph", text: "", align: "left" },
+            list: { type: "list", text: "", align: "left" },
+            quote: { type: "quote", text: "", cite: "", align: "left" },
             link: { type: "link", label: "Example link", meta: "", url: "https://example.com" },
             image: { type: "image", url: "", alt: "", fit: "cover", positionX: 50, positionY: 50 },
-            youtube: { type: "youtube", url: "" }
+            youtube: { type: "youtube", url: "" },
+            divider: { type: "divider" }
           };
-          state.blocks.push({ id: crypto.randomUUID(), ...defaults[type] });
+          const block = { id: crypto.randomUUID(), ...defaults[type] };
+          state.blocks.push(block);
+          selectedBlockId = block.id;
           renderBlocksEditor();
           updatePreview();
+          const card = document.querySelector(`.block-card[data-block-id="${block.id}"]`);
+          if (card) card.scrollIntoView({ block: "nearest" });
         });
       });
     }

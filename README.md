@@ -12,9 +12,9 @@ no CMS. Pages are plain HTML, CSS and JavaScript served by GitHub Pages.
 - **Partners** — the creator directory. Each card shows the Partner handle, name, tags and a badge
   for the language that creator speaks.
 - **Partner profiles** — a standalone page per Partner with an avatar, a banner and a free-form body
-  of headings, paragraphs, images, links and YouTube videos.
+  of headings, paragraphs, lists, quotes, dividers, images, links and YouTube videos.
 - **Profile Builder** — a tool that turns that content into a ready-to-review page package, with a
-  live preview, project import/export and a single ZIP download.
+  live preview you can click to jump to a block, project import/export and a single ZIP download.
 
 The site and the Builder are available in Spanish and English. The language selector remembers the
 choice, and the badge on a profile tells each visitor which language that creator speaks, translated

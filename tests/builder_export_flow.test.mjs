@@ -592,3 +592,107 @@ test("export does not modify the repository partner folder", async () => {
   }
   assert.deepEqual(after, before);
 });
+
+test("the richer blocks export clean markup and pass the Python generator", async () => {
+  const harness = createHarness();
+  await exportWith(
+    harness,
+    {
+      slug: "RichBlocks",
+      handle: "@RichBlocks",
+      name: "Rich Blocks",
+      avatar: "",
+      banner: "",
+      blocks: [
+        { id: "b1", type: "heading", text: "Work", align: "center" },
+        { id: "b2", type: "list", text: " One \n\n Two \n", align: "left" },
+        { id: "b3", type: "quote", text: "Make it", cite: "Someone" },
+        { id: "b4", type: "divider" }
+      ]
+    },
+    async () => {
+      throw new Error("no network expected");
+    }
+  );
+
+  const archive = new Uint8Array(await harness.downloads[0].blob.arrayBuffer());
+  const entries = ACExport.readZip(archive);
+  const html = new TextDecoder().decode(entries.find((entry) => entry.name === "RichBlocks/index.html").data);
+
+  assert.match(html, /<h2 class="cp-heading cp-align-center">Work<\/h2>/);
+  assert.match(html, /<ul class="cp-list"><li>One<\/li><li>Two<\/li><\/ul>/);
+  assert.match(html, /<blockquote class="cp-quote"><p>Make it<\/p><cite>Someone<\/cite><\/blockquote>/);
+  assert.match(html, /<hr class="cp-divider" \/>/);
+
+  // Selection is a preview affordance; nothing of it reaches the published page.
+  assert.equal(html.includes("data-block-id"), false);
+  assert.equal(html.includes("is-selected"), false);
+
+  // A profile without a banner must not emit an empty url(), which the
+  // publishing validator rejects.
+  assert.equal(html.includes('url("")'), false);
+
+  const directory = mkdtempSync(join(tmpdir(), "atcreators-rich-"));
+  try {
+    const zipPath = join(directory, "package.zip");
+    writeFileSync(zipPath, Buffer.from(archive));
+    const script = [
+      "import sys, zipfile",
+      "from pathlib import Path",
+      "sys.path.insert(0, sys.argv[2])",
+      "from scripts import generate_partners_data as generator",
+      "root = Path(sys.argv[1])",
+      "with zipfile.ZipFile(sys.argv[3]) as archive:",
+      "    archive.extractall(root)",
+      "partner = generator.load_partner(root / 'RichBlocks')",
+      "print(partner['slug'])"
+    ].join("\n");
+    const output = execFileSync("python", ["-c", script, directory, process.cwd(), zipPath], {
+      encoding: "utf-8"
+    }).trim();
+    assert.equal(output, "RichBlocks", "the published-page validator accepts the new markup");
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("the preview allows its selection script and marks the selected block", () => {
+  const harness = createHarness();
+  vm.runInContext(
+    `Object.assign(state, { slug: "PreviewCheck", handle: "@PreviewCheck", name: "Preview", avatar: "", banner: "",
+      blocks: [{ id: "block-a", type: "paragraph", text: "Hi" }, { id: "block-b", type: "divider" }] })`,
+    harness.context
+  );
+  const html = vm.runInContext(
+    `buildExportHtml(state, { preview: true, selectedId: "block-a" })`,
+    harness.context
+  );
+
+  assert.match(html, /<p class="cp-paragraph is-selected" data-block-id="block-a">Hi<\/p>/);
+  assert.match(html, /<hr class="cp-divider" data-block-id="block-b" \/>/);
+
+  // Every inline script in the document must be named by the policy, otherwise
+  // the preview silently loses click-to-select.
+  const csp = /<meta http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)[1];
+  const scriptSources = csp.split(";").map((part) => part.trim())
+    .find((part) => part.startsWith("script-src ")).split(/\s+/).slice(1);
+  const scripts = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g), (match) => match[1]);
+  assert.equal(scripts.length, 3, "the preview adds one script to the two published ones");
+  for (const source of scripts) {
+    const hash = `'sha256-${createHash("sha256").update(source, "utf8").digest("base64")}'`;
+    assert.ok(scriptSources.includes(hash), `script hash missing from the preview policy: ${hash}`);
+  }
+
+  // The exported page keeps exactly the two approved hashes.
+  const exported = vm.runInContext(`buildExportHtml(state, {})`, harness.context);
+  const exportedCsp = /<meta http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(exported)[1];
+  const exportedScripts = Array.from(exported.matchAll(/<script>([\s\S]*?)<\/script>/g), (match) => match[1]);
+  assert.equal(exportedScripts.length, 2);
+  assert.equal(exportedCsp.includes("k8kiInSCmYvQDG"), false, "the preview hash never ships");
+});
+
+test("the insert palette offers every block the editor can create", () => {
+  for (const type of ["heading", "paragraph", "list", "quote", "link", "image", "youtube", "divider"]) {
+    assert.ok(BUILDER_HTML.includes(`data-add-block="${type}"`), `the palette is missing ${type}`);
+  }
+});
