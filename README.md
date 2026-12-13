@@ -12,9 +12,11 @@ no CMS. Pages are plain HTML, CSS and JavaScript served by GitHub Pages.
 - **Partners** — the creator directory. Each card shows the Partner handle, name, tags and a badge
   for the language that creator speaks.
 - **Partner profiles** — a standalone page per Partner with an avatar, a banner and a free-form body
-  of headings, paragraphs, lists, quotes, dividers, images, links and YouTube videos.
+  of headings, paragraphs, lists, quotes, dividers, images, galleries, two-column rows, link buttons,
+  social links and YouTube videos.
 - **Profile Builder** — a tool that turns that content into a ready-to-review page package, with a
   live preview you can click to jump to a block, project import/export and a single ZIP download.
+  The editing panel sits on the right so the page keeps the centre of the window.
 
 The site and the Builder are available in Spanish and English. The language selector remembers the
 choice, and the badge on a profile tells each visitor which language that creator speaks, translated
@@ -28,11 +30,22 @@ for desktop screens.
 1. Open the Builder and fill in the profile. **User / Folder** is the Partner slug: 1 to 64 letters,
    numbers, hyphens or underscores. Rebuilding a profile that is already published is expected — a
    Partner can export the same slug again.
-2. Choose **Export ZIP** to download `{slug}.zip`. The archive contains exactly one folder,
-   `{slug}/`, holding `index.html` plus the images the page uses, named `avatar.webp`, `banner.webp`
-   and `image-NN.webp`. An image used twice is stored once. An optional `export-report.txt` sits next
-   to that folder and lists which images were saved locally, which ones kept an external URL, and why.
-   It never contains full URLs, access tokens or local paths.
+2. Choose **Export ZIP** to download `{slug}.zip`. The archive has this layout:
+
+   ```
+   {slug}.zip
+   ├─ project.json      the editable project, so the profile can be rebuilt later
+   ├─ summary.txt       a human-readable outline for review
+   └─ {slug}/
+      ├─ index.html
+      ├─ avatar.webp
+      ├─ banner.webp
+      └─ image-NN.webp
+   ```
+
+   An image used twice is stored once. `summary.txt` lists the content blocks, which images were
+   saved locally, which ones kept an external URL, and why. Neither `project.json` nor `summary.txt`
+   contains full URLs, access tokens or local paths. Only the `{slug}/` folder is published.
 3. Send the ZIP to Polilla Doméstica Creative Studios for review. The Builder runs entirely in your
    browser: it never uploads anything, never writes to the repository and never publishes a page.
 

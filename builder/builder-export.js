@@ -233,15 +233,25 @@
     return "";
   }
 
-  function buildReport(details) {
+  function buildSummary(details) {
     var lines = [
-      "atCreators partner package — technical export report",
+      "atCreators partner package — content summary",
       "",
       "slug: " + (details.slug || ""),
+      "handle: " + (details.handle || ""),
+      "name: " + (details.name || ""),
+      "tags: " + ((details.tags || []).join(", ") || "none"),
+      "language: " + (details.language || "not set"),
       "generated: " + (details.generatedAt || new Date().toISOString()),
       "",
-      "files:"
+      "content:"
     ];
+    if (!details.content || details.content.length === 0) lines.push("  (no content blocks)");
+    (details.content || []).forEach(function (item, index) {
+      lines.push("  " + (index + 1) + ". " + item);
+    });
+    lines.push("", "files:");
+    if (!details.files || details.files.length === 0) lines.push("  none");
     (details.files || []).forEach(function (file) {
       lines.push("  " + file.name + " (" + formatBytes(file.size || 0) + ")");
     });
@@ -285,6 +295,6 @@
     buildZip: buildZip,
     readZip: readZip,
     sniffImageType: sniffImageType,
-    buildReport: buildReport
+    buildSummary: buildSummary
   };
 });

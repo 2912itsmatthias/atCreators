@@ -232,7 +232,8 @@ test("exports a clean partner package that passes the Python generator", async (
     "NewPartnerQa/avatar.webp",
     "NewPartnerQa/banner.webp",
     "NewPartnerQa/index.html",
-    "export-report.txt"
+    "project.json",
+    "summary.txt"
   ]);
 
   const html = new TextDecoder().decode(entries.find((entry) => entry.name.endsWith("index.html")).data);
@@ -244,11 +245,16 @@ test("exports a clean partner package that passes the Python generator", async (
   assert.equal(html.includes("token=secret"), false, "successful download no longer leaks its URL");
   assert.equal(html.includes("manifest.json"), false);
 
-  const report = new TextDecoder().decode(entries.find((entry) => entry.name === "export-report.txt").data);
-  assert.ok(report.includes("NewPartnerQa/index.html"));
-  assert.ok(report.includes("cdn.example"), "external host reported");
-  assert.equal(report.includes("oh=leak"), false, "expiring query token not copied into the report");
-  assert.equal(report.includes("token=secret"), false);
+  const summary = new TextDecoder().decode(entries.find((entry) => entry.name === "summary.txt").data);
+  assert.ok(summary.includes("NewPartnerQa/index.html"));
+  assert.ok(summary.includes("cdn.example"), "external host reported");
+  assert.equal(summary.includes("oh=leak"), false, "expiring query token not copied into the summary");
+  assert.equal(summary.includes("token=secret"), false);
+
+  const project = JSON.parse(new TextDecoder().decode(entries.find((entry) => entry.name === "project.json").data));
+  assert.equal(project.slug, "NewPartnerQa");
+  assert.equal(project.schemaVersion, ACExport.SCHEMA_VERSION);
+  assert.deepEqual(project.blocks.map((block) => block.type), ["paragraph", "image", "link"]);
 
   // The extracted {slug}/ folder must pass the existing partner generator.
   const directory = mkdtempSync(join(tmpdir(), "atcreators-e2e-"));
@@ -331,7 +337,8 @@ test("an image whose bytes are not an image keeps its external URL", async () =>
   assert.deepEqual(names, [
     "FakeImage/avatar.webp",
     "FakeImage/index.html",
-    "export-report.txt"
+    "project.json",
+    "summary.txt"
   ], "the invalid image must not be written as banner.webp");
 
   const html = new TextDecoder().decode(entries.find((entry) => entry.name.endsWith("index.html")).data);
@@ -371,7 +378,7 @@ test("an image above the size limit keeps its external URL", async () => {
   assert.ok(names.includes("HugeImage/index.html"));
 });
 
-test("a fully local export ships no report", async () => {
+test("a fully local export writes the project and the summary", async () => {
   const harness = createHarness();
   const webpDataUri = `data:image/webp;base64,${Buffer.from(WEBP_BYTES).toString("base64")}`;
 
@@ -395,8 +402,15 @@ test("a fully local export ships no report", async () => {
   assert.deepEqual(names, [
     "AllLocal/avatar.webp",
     "AllLocal/banner.webp",
-    "AllLocal/index.html"
+    "AllLocal/index.html",
+    "project.json",
+    "summary.txt"
   ]);
+  const summary = new TextDecoder().decode(
+    ACExport.readZip(archive).find((entry) => entry.name === "summary.txt").data
+  );
+  assert.ok(summary.includes("warnings:\n  none"), "clean export reports no warnings");
+  assert.ok(summary.includes("Only the slug folder is copied"));
 });
 
 test("separators and traversal segments are rejected before any work", async () => {
@@ -607,7 +621,39 @@ test("the richer blocks export clean markup and pass the Python generator", asyn
         { id: "b1", type: "heading", text: "Work", align: "center" },
         { id: "b2", type: "list", text: " One \n\n Two \n", align: "left" },
         { id: "b3", type: "quote", text: "Make it", cite: "Someone" },
-        { id: "b4", type: "divider" }
+        { id: "b4", type: "divider" },
+        {
+          id: "b5",
+          type: "columns",
+          heading: "About",
+          text: "Text next to the image",
+          image: "https://cdn.example/split.webp",
+          imageAlt: "Split",
+          linkLabel: "",
+          linkUrl: "https://instagram.com/rich",
+          mediaPosition: "right"
+        },
+        {
+          id: "b6",
+          type: "gallery",
+          items: [
+            { url: "https://cdn.example/one.webp", alt: "One" },
+            { url: "https://cdn.example/two.webp", alt: "Two" }
+          ]
+        },
+        {
+          id: "b7",
+          type: "buttons",
+          items: [
+            { url: "https://github.com/rich", label: "" },
+            { url: "mailto:hello@example.com", label: "Email me" }
+          ]
+        },
+        {
+          id: "b8",
+          type: "socials",
+          items: [{ url: "https://youtube.com/@rich", label: "" }]
+        }
       ]
     },
     async () => {
@@ -623,6 +669,31 @@ test("the richer blocks export clean markup and pass the Python generator", asyn
   assert.match(html, /<ul class="cp-list"><li>One<\/li><li>Two<\/li><\/ul>/);
   assert.match(html, /<blockquote class="cp-quote"><p>Make it<\/p><cite>Someone<\/cite><\/blockquote>/);
   assert.match(html, /<hr class="cp-divider" \/>/);
+
+  // Two-column row: the image goes second (flipped) and the link button picks
+  // up the Instagram icon on its own.
+  assert.match(html, /<div class="cp-split is-flipped">/);
+  assert.match(html, /<figure class="cp-split-media"><img src="https:\/\/cdn\.example\/split\.webp"/);
+  assert.match(html, /<h2 class="cp-heading">About<\/h2>/);
+  assert.match(html, /<a class="cp-link-btn cp-split-link" href="https:\/\/instagram\.com\/rich" target="_blank" rel="noopener noreferrer">/);
+  assert.match(html, /cp-link-icon"[^>]*><svg[^>]*>.*?<\/svg><\/span>\s*<span>Instagram<\/span>/s);
+
+  // The gallery is a scrollable strip, one figure per image.
+  assert.match(html, /<div class="cp-gallery" role="group" aria-label="Image gallery">/);
+  assert.match(html, /<figure class="cp-gallery-item"><img src="https:\/\/cdn\.example\/one\.webp" alt="One"/);
+  assert.match(html, /<figure class="cp-gallery-item"><img src="https:\/\/cdn\.example\/two\.webp" alt="Two"/);
+
+  // Button row: GitHub is recognised from its host, the mailto link has no
+  // target and keeps only the visible label.
+  assert.match(html, /<div class="cp-buttons">/);
+  assert.match(html, /<span>GitHub<\/span>/);
+  assert.match(html, /<a class="cp-link-btn" href="mailto:hello@example\.com"><span class="cp-link-main">/);
+  assert.equal(html.includes('href="mailto:hello@example.com" target='), false);
+
+  // Social links use the platform icon and name when the label is empty.
+  assert.match(html, /<div class="cp-socials">/);
+  assert.match(html, /<a class="cp-social" href="https:\/\/youtube\.com\/@rich" target="_blank" rel="noopener noreferrer">/);
+  assert.match(html, /<span class="cp-social-icon" aria-hidden="true"><svg[^>]*>.*?<\/svg><\/span><span>YouTube<\/span>/s);
 
   // Selection is a preview affordance; nothing of it reaches the published page.
   assert.equal(html.includes("data-block-id"), false);
@@ -692,7 +763,10 @@ test("the preview allows its selection script and marks the selected block", () 
 });
 
 test("the insert palette offers every block the editor can create", () => {
-  for (const type of ["heading", "paragraph", "list", "quote", "link", "image", "youtube", "divider"]) {
+  for (const type of [
+    "heading", "paragraph", "list", "quote", "link", "buttons", "socials",
+    "image", "gallery", "youtube", "columns", "divider"
+  ]) {
     assert.ok(BUILDER_HTML.includes(`data-add-block="${type}"`), `the palette is missing ${type}`);
   }
 });

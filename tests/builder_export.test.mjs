@@ -105,21 +105,30 @@ test("image signatures are sniffed from content, not from the URL", () => {
   assert.equal(ACExport.sniffImageType(new Uint8Array(0)), "");
 });
 
-test("buildReport lists warnings without local absolute paths or full URLs", () => {
-  const report = ACExport.buildReport({
+test("buildSummary lists content and warnings without local absolute paths or full URLs", () => {
+  const summary = ACExport.buildSummary({
     slug: "Sample",
+    handle: "@Sample",
+    name: "Sample Partner",
+    tags: ["illustration", "comics"],
+    language: "Spanish",
     generatedAt: "2026-01-01T00:00:00.000Z",
+    content: ["heading — Work", "gallery — 2 images"],
     files: [{ name: "Sample/index.html", size: 1200 }],
     localized: [{ filename: "avatar.webp" }],
     external: [{ role: "image (image-01.webp)", host: "cdn.example" }],
     warnings: ["image (image-01.webp): download failed"]
   });
-  assert.ok(report.includes("slug: Sample"));
-  assert.ok(report.includes("Sample/index.html"));
-  assert.ok(report.includes("avatar.webp"));
-  assert.ok(report.includes("images kept as external URLs:"));
-  assert.ok(report.includes("cdn.example"));
-  assert.ok(report.includes("download failed"));
-  assert.equal(report.includes("https://"), false, "no full URLs with query tokens");
-  assert.equal(/[A-Za-z]:\\\\|\/Users\/|\/home\//.test(report), false);
+  assert.ok(summary.includes("slug: Sample"));
+  assert.ok(summary.includes("handle: @Sample"));
+  assert.ok(summary.includes("tags: illustration, comics"));
+  assert.ok(summary.includes("1. heading — Work"));
+  assert.ok(summary.includes("2. gallery — 2 images"));
+  assert.ok(summary.includes("Sample/index.html"));
+  assert.ok(summary.includes("avatar.webp"));
+  assert.ok(summary.includes("images kept as external URLs:"));
+  assert.ok(summary.includes("cdn.example"));
+  assert.ok(summary.includes("download failed"));
+  assert.equal(summary.includes("https://"), false, "no full URLs with query tokens");
+  assert.equal(/[A-Za-z]:\\\\|\/Users\/|\/home\//.test(summary), false);
 });

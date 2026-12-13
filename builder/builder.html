@@ -170,7 +170,9 @@
     .workspace {
       flex: 1;
       display: grid;
-      grid-template-columns: minmax(360px, 430px) minmax(0, 1fr);
+      /* The preview owns the wide left area and the editing panel sits on the
+         right, so the page stays the centre of attention while editing. */
+      grid-template-columns: minmax(0, 1fr) minmax(360px, 430px);
       min-height: 0;
     }
 
@@ -180,13 +182,14 @@
 
     .editor-pane {
       background: linear-gradient(180deg, var(--surface), #14171d);
-      border-right: 1px solid var(--border);
+      border-left: 1px solid var(--border);
       overflow-y: auto;
       padding: 1rem;
       display: flex;
       flex-direction: column;
       gap: 1rem;
       scrollbar-gutter: stable;
+      order: 2;
     }
 
     .preview-pane {
@@ -194,6 +197,7 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
+      order: 1;
     }
 
     .preview-bar {
@@ -616,6 +620,45 @@
       color: var(--text);
     }
 
+    /* Repeated rows inside a block: gallery images, social links and buttons.
+       Each one is edited in place and can be removed without touching the rest. */
+    .repeat-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.4rem;
+      padding: 0.45rem;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      margin-top: 0.4rem;
+    }
+
+    .repeat-fields {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .repeat-remove {
+      flex: none;
+      padding: 0.2rem 0.45rem;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+
+    .repeat-add {
+      margin-top: 0.45rem;
+    }
+
+    .field-label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
     .blocks-list {
       display: flex;
       flex-direction: column;
@@ -671,7 +714,15 @@
         grid-template-columns: 1fr;
       }
 
+      /* Stacked: the editor goes back above the preview. */
+      .editor-pane {
+        order: 0;
+        border-left: 0;
+        border-right: 1px solid var(--border);
+      }
+
       .preview-pane {
+        order: 0;
         min-height: 75vh;
       }
     }
@@ -922,9 +973,21 @@
             <span class="palette-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.6 9.4 9.4 6.6M6.1 11l-.9.9a2.2 2.2 0 0 1-3.1-3.1l.9-.9M9.9 5l.9-.9a2.2 2.2 0 0 1 3.1 3.1l-.9.9" /></svg></span>
             <span data-i18n="addLink">Botón / Enlace</span>
           </button>
+          <button type="button" class="palette-item" data-add-block="buttons">
+            <span class="palette-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.6" y="5" width="5.4" height="6" rx="1.6" /><rect x="9" y="5" width="5.4" height="6" rx="1.6" /></svg></span>
+            <span data-i18n="addButtons">Fila de botones</span>
+          </button>
+          <button type="button" class="palette-item" data-add-block="socials">
+            <span class="palette-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="4.2" cy="8" r="1.7" /><circle cx="11.8" cy="4.4" r="1.7" /><circle cx="11.8" cy="11.6" r="1.7" /><path d="M5.7 7.2 10.3 5M5.7 8.8l4.6 2.2" /></svg></span>
+            <span data-i18n="addSocials">Redes sociales</span>
+          </button>
           <button type="button" class="palette-item" data-add-block="image">
             <span class="palette-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="3.5" width="12" height="9" rx="1.6" /><circle cx="5.7" cy="6.6" r="1" /><path d="m2.6 11.4 3.2-2.8 2.4 2 1.9-1.6 3.3 2.4" /></svg></span>
             <span data-i18n="addImage">Imagen</span>
+          </button>
+          <button type="button" class="palette-item" data-add-block="gallery">
+            <span class="palette-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.6" y="4" width="7.4" height="8" rx="1.4" /><path d="M11 4.6h3.2v6.8H11" /><path d="M12.4 6.4h.01M12.4 9.6h.01" stroke-width="2" stroke-linecap="round" /></svg></span>
+            <span data-i18n="addGallery">Galería</span>
           </button>
           <button type="button" class="palette-item" data-add-block="youtube">
             <span class="palette-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.8" y="3.8" width="12.4" height="8.4" rx="2.4" /><path d="m6.6 6.2 3.6 1.8-3.6 1.8z" fill="currentColor" stroke="none" /></svg></span>
@@ -932,6 +995,10 @@
           </button>
 
           <p class="palette-group-title" data-i18n="insertLayoutGroup">Disposición</p>
+          <button type="button" class="palette-item" data-add-block="columns">
+            <span class="palette-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.8" y="3" width="5.6" height="10" rx="1.3" /><path d="M9.8 4.2h4.4M9.8 7.4h4.4M9.8 10.6h2.8" stroke-linecap="round" /></svg></span>
+            <span data-i18n="addColumns">Dos columnas</span>
+          </button>
           <button type="button" class="palette-item" data-add-block="divider">
             <span class="palette-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 8h12" /><path d="M4.5 4.2h7M4.5 11.8h7" opacity=".45" /></svg></span>
             <span data-i18n="addDivider">Separador</span>
@@ -1040,6 +1107,10 @@
         addImage: "Imagen",
         addYoutube: "Video de YouTube",
         addDivider: "Separador",
+        addButtons: "Fila de botones",
+        addSocials: "Redes sociales",
+        addGallery: "Galería",
+        addColumns: "Dos columnas",
         previewTitle: "Vista Previa",
         previewFrameTitle: "Vista previa de la página del Partner",
         previewLinksNote: "Los enlaces están inactivos en esta vista; funcionarán en el HTML exportado.",
@@ -1052,6 +1123,10 @@
         blockList: "Lista",
         blockQuote: "Cita",
         blockDivider: "Separador",
+        blockColumns: "Dos columnas",
+        blockGallery: "Galería",
+        blockButtons: "Fila de botones",
+        blockSocials: "Redes sociales",
         dividerNote: "Una línea fina para separar secciones.",
         blockGeneric: "Bloque",
         blockAlignLabel: "Alineación del bloque",
@@ -1062,6 +1137,29 @@
         listPlaceholder: "Un elemento por línea",
         quotePlaceholder: "Texto de la cita",
         quoteCitePlaceholder: "Autor de la cita (opcional)",
+        columnsHeadingPlaceholder: "Título de la columna",
+        columnsTextPlaceholder: "Texto que acompaña a la imagen",
+        columnsLinkLabelPlaceholder: "Texto del botón (opcional)",
+        columnsLinkUrlPlaceholder: "https://... (opcional)",
+        columnsMediaPosition: "Posición de la imagen",
+        mediaLeft: "Izquierda",
+        mediaRight: "Derecha",
+        socialsHint: "Pega tus enlaces: el icono se elige solo según el sitio.",
+        socialsUrlPlaceholder: "https://instagram.com/tu-usuario",
+        socialsLabelPlaceholder: "Nombre visible (opcional)",
+        addGalleryImage: "Añadir imagen",
+        galleryHint: "Hasta seis imágenes. En pantallas pequeñas la galería se desliza.",
+        galleryEmpty: "Todavía no hay imágenes en la galería.",
+        galleryGroupLabel: "Galería de imágenes",
+        galleryImageLabel: "Imagen {index}",
+        removeGalleryImage: "Quitar imagen",
+        addSocialLink: "Añadir enlace",
+        socialLinkLabel: "Enlace {index}",
+        removeSocialLink: "Quitar enlace",
+        addButtonLink: "Añadir botón",
+        buttonLinkLabel: "Botón {index}",
+        removeButtonLink: "Quitar botón",
+        buttonsHint: "Hasta tres botones seguidos; cada uno abre su enlace.",
         moveBlockUp: "Mover bloque hacia arriba",
         moveBlockDown: "Mover bloque hacia abajo",
         deleteBlock: "Eliminar bloque",
@@ -1182,6 +1280,10 @@
         addImage: "Image",
         addYoutube: "YouTube video",
         addDivider: "Divider",
+        addButtons: "Button row",
+        addSocials: "Social links",
+        addGallery: "Gallery",
+        addColumns: "Two columns",
         previewTitle: "Preview",
         previewFrameTitle: "Partner page preview",
         previewLinksNote: "Links are disabled in this preview; they will work in the exported HTML.",
@@ -1194,6 +1296,10 @@
         blockList: "List",
         blockQuote: "Quote",
         blockDivider: "Divider",
+        blockColumns: "Two columns",
+        blockGallery: "Gallery",
+        blockButtons: "Button row",
+        blockSocials: "Social links",
         dividerNote: "A thin line that separates sections.",
         blockGeneric: "Block",
         blockAlignLabel: "Block alignment",
@@ -1204,6 +1310,29 @@
         listPlaceholder: "One item per line",
         quotePlaceholder: "Quote text",
         quoteCitePlaceholder: "Quote author (optional)",
+        columnsHeadingPlaceholder: "Column heading",
+        columnsTextPlaceholder: "Text next to the image",
+        columnsLinkLabelPlaceholder: "Button text (optional)",
+        columnsLinkUrlPlaceholder: "https://... (optional)",
+        columnsMediaPosition: "Image position",
+        mediaLeft: "Left",
+        mediaRight: "Right",
+        socialsHint: "Paste your links: the icon is picked from the site.",
+        socialsUrlPlaceholder: "https://instagram.com/your-handle",
+        socialsLabelPlaceholder: "Visible name (optional)",
+        addGalleryImage: "Add image",
+        galleryHint: "Up to six images. On small screens the gallery swipes.",
+        galleryEmpty: "No images in the gallery yet.",
+        galleryGroupLabel: "Image gallery",
+        galleryImageLabel: "Image {index}",
+        removeGalleryImage: "Remove image",
+        addSocialLink: "Add link",
+        socialLinkLabel: "Link {index}",
+        removeSocialLink: "Remove link",
+        addButtonLink: "Add button",
+        buttonLinkLabel: "Button {index}",
+        removeButtonLink: "Remove button",
+        buttonsHint: "Up to three buttons in a row; each one opens its link.",
         moveBlockUp: "Move block up",
         moveBlockDown: "Move block down",
         deleteBlock: "Delete block",
@@ -1474,6 +1603,19 @@
       }
     }
 
+    // Social rows may also point at an email address, which the publishing
+    // validator allows as a mailto: link. Anything else keeps the strict web
+    // address rules of a normal link.
+    function sanitizeLinkTarget(url) {
+      const trimmed = String(url ?? "").trim();
+      if (!trimmed) return "";
+      if (/^mailto:/i.test(trimmed)) {
+        const address = trimmed.slice(7).split("?")[0];
+        return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(address) ? `mailto:${address}` : "";
+      }
+      return sanitizeUrl(trimmed);
+    }
+
     function getYouTubeVideoId(value) {
       let url;
       try {
@@ -1498,6 +1640,68 @@
       }
 
       return /^[A-Za-z0-9_-]{11}$/.test(videoId) ? videoId : "";
+    }
+
+    // A creator only pastes a URL: the platform is recognised from the host and
+    // the button gets the matching icon and (unless renamed) its label. Icons
+    // are monoline drawings built from a few paths, so no external asset or
+    // icon font is needed and the exported page keeps working offline.
+    const SOCIAL_ICONS = {
+      youtube: '<rect x="1.6" y="3.4" width="12.8" height="9.2" rx="2.6"/><path d="m6.6 6 3.8 2-3.8 2z" fill="currentColor" stroke="none"/>',
+      instagram: '<rect x="2.2" y="2.2" width="11.6" height="11.6" rx="3.4"/><circle cx="8" cy="8" r="2.9"/><circle cx="11.4" cy="4.6" r=".65" fill="currentColor" stroke="none"/>',
+      x: '<path d="M3.4 3.4 12.6 12.6M12.6 3.4 3.4 12.6"/>',
+      tiktok: '<path d="M9.8 2.6v7.1a2.5 2.5 0 1 1-2.1-2.47"/><path d="M9.8 3.6c.5 1.5 1.6 2.4 3.2 2.6"/>',
+      github: '<path d="M8 1.4a6.6 6.6 0 0 0-2.09 12.86c.33.06.45-.14.45-.32v-1.13c-1.83.4-2.22-.88-2.22-.88-.3-.76-.73-.96-.73-.96-.6-.41.05-.4.05-.4.66.05 1 .68 1 .68.59 1 1.55.72 1.93.55.06-.43.23-.72.42-.89-1.46-.17-3-.73-3-3.24 0-.72.26-1.3.68-1.76-.07-.17-.3-.85.06-1.76 0 0 .55-.18 1.8.67a6.2 6.2 0 0 1 3.28 0c1.25-.85 1.8-.67 1.8-.67.36.91.13 1.59.07 1.76.42.46.68 1.04.68 1.76 0 2.52-1.55 3.07-3.02 3.24.24.21.44.61.44 1.23v1.82c0 .18.12.38.46.32A6.6 6.6 0 0 0 8 1.4z" fill="currentColor" stroke="none"/>',
+      twitch: '<path d="M3.4 2.8h9.2v5.7l-2.4 2.4H8l-1.7 1.6H5v-1.6H3.4z"/><path d="M7 5.8v2.8M10.2 5.8v2.8"/>',
+      spotify: '<circle cx="8" cy="8" r="6"/><path d="M5.3 6.3c1.7-.5 3.6-.3 5.2.5M5.7 8.4c1.4-.4 3-.2 4.4.4M6.2 10.3c1.1-.3 2.2-.1 3.3.3"/>',
+      soundcloud: '<path d="M3.6 11.4V8.8M5.4 11.4V7.4M7.2 11.4V6.8"/><path d="M8.6 6.8a3 3 0 0 1 4.4 2.7 2 2 0 0 1-.4 1.9H8.6z"/>',
+      discord: '<path d="M6.3 4.4a7.4 7.4 0 0 0-2.4.9C3 7.2 2.7 8.8 2.9 10.4c.7.5 1.4.9 2.2 1.1l.6-1M9.7 4.4a7.4 7.4 0 0 1 2.4.9c.9 1.9 1.2 3.5 1 5.1-.7.5-1.5.9-2.2 1.1l-.6-1"/><circle cx="6.3" cy="8.7" r=".75" fill="currentColor" stroke="none"/><circle cx="9.7" cy="8.7" r=".75" fill="currentColor" stroke="none"/>',
+      linkedin: '<rect x="2.4" y="6.4" width="2.7" height="7.2" rx=".4"/><circle cx="3.75" cy="3.9" r="1.35"/><path d="M7.3 13.6V6.4h2.5v.9a2.8 2.8 0 0 1 2.2-1c1.8 0 2.3 1.2 2.3 2.9v4.4h-2.7V9.4c0-.8-.3-1.4-1-1.4-.8 0-1.2.5-1.2 1.4v4.2z"/>',
+      facebook: '<path d="M10.6 2.9H9.2c-1.6 0-2.5.9-2.5 2.6v1.4H5v2.5h1.7v4.7H9.4v-4.7h1.8l.3-2.5H9.4V5.7c0-.5.2-.8.8-.8h1.4z"/>',
+      pinterest: '<path d="M9.6 2.6a5.6 5.6 0 0 0-4.1 9.4M8.6 5.4c-1.6 0-2.7 1.1-2.7 2.5 0 .8.4 1.4 1 1.7L6.2 13"/><path d="M8.6 5.4c1.9 0 3 .9 3 2.2 0 1.5-1 2.6-2.4 2.6-.6 0-1.1-.2-1.4-.6"/>',
+      behance: '<path d="M2.6 4.4h3.1c1.4 0 2.2.6 2.2 1.7 0 .8-.5 1.3-1.2 1.5.9.2 1.4.8 1.4 1.7 0 1.2-1 1.9-2.5 1.9H2.6z"/><path d="M3.9 7.3h1.7c.5 0 .8-.2.8-.7s-.3-.7-.8-.7H3.9M3.9 10h1.9c.6 0 .9-.3.9-.8s-.3-.8-.9-.8H3.9"/><path d="M9.4 8.8h4a2 2 0 0 1-4 .2z"/><path d="M10.6 5h2.4"/>',
+      vimeo: '<path d="M2.7 7.1c1-.9 1.7-1 2.2-.5.5.5.3 1.4.6 2.2.3.9.7 1.3 1.2 1.3.5 0 1.3-.7 2.4-2.2 1-1.3 1.2-2 .5-2.2-.7-.2-1.2.4-1.2.4.4-1.7 1.5-2.5 2.7-2.3 1.5.3 1.6 1.7.7 3.5-1 2.1-2.9 4.5-4.9 4.9-1.4.3-2.4-.5-2.7-1.9-.3-1.2-.2-2.4-.6-3.1-.2-.4-.5-.5-.9-.1z"/>',
+      email: '<rect x="2" y="3.6" width="12" height="8.8" rx="1.6"/><path d="m2.7 4.7 5.3 3.7 5.3-3.7"/>',
+      link: '<path d="M6.6 9.4 9.4 6.6M6.1 11l-.9.9a2.2 2.2 0 0 1-3.1-3.1l.9-.9M9.9 5l.9-.9a2.2 2.2 0 0 1 3.1 3.1l-.9.9"/>'
+    };
+
+    const SOCIAL_PLATFORMS = [
+      { id: "youtube", name: "YouTube", hosts: ["youtube.com", "youtu.be", "youtube-nocookie.com"] },
+      { id: "instagram", name: "Instagram", hosts: ["instagram.com", "instagr.am"] },
+      { id: "tiktok", name: "TikTok", hosts: ["tiktok.com"] },
+      { id: "x", name: "X", hosts: ["x.com", "twitter.com"] },
+      { id: "twitch", name: "Twitch", hosts: ["twitch.tv"] },
+      { id: "spotify", name: "Spotify", hosts: ["spotify.com", "spoti.fi"] },
+      { id: "soundcloud", name: "SoundCloud", hosts: ["soundcloud.com"] },
+      { id: "discord", name: "Discord", hosts: ["discord.com", "discord.gg"] },
+      { id: "github", name: "GitHub", hosts: ["github.com"] },
+      { id: "linkedin", name: "LinkedIn", hosts: ["linkedin.com"] },
+      { id: "facebook", name: "Facebook", hosts: ["facebook.com", "fb.com"] },
+      { id: "pinterest", name: "Pinterest", hosts: ["pinterest.com", "pinterest.es", "pinterest.co.uk", "pinterest.de", "pinterest.fr", "pinterest.com.mx", "pinterest.com.ar", "pinterest.cl", "pinterest.co"] },
+      { id: "behance", name: "Behance", hosts: ["behance.net"] },
+      { id: "vimeo", name: "Vimeo", hosts: ["vimeo.com"] }
+    ];
+
+    function socialIconMarkup(id) {
+      const body = SOCIAL_ICONS[id] || SOCIAL_ICONS.link;
+      return `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+    }
+
+    function detectSocialPlatform(value) {
+      const raw = String(value ?? "").trim();
+      if (/^mailto:/i.test(raw)) return { id: "email", name: "Email" };
+      let url;
+      try {
+        url = new URL(raw);
+      } catch {
+        return null;
+      }
+      if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return null;
+      const host = url.hostname.toLowerCase().replace(/^www\./, "");
+      const platform = SOCIAL_PLATFORMS.find((item) =>
+        item.hosts.some((candidate) => host === candidate || host.endsWith(`.${candidate}`))
+      );
+      return platform ? { id: platform.id, name: platform.name } : null;
     }
 
     function sanitizeImageSource(source) {
@@ -1561,6 +1765,58 @@
         if (block.type === "divider") {
           return { id, type: "divider" };
         }
+        if (block.type === "columns") {
+          const image = limitText(sanitizeImageSource(block.image), MAX_FIELD_LENGTHS.url);
+          if (block.image && !image) throw new Error("Invalid imported image URL.");
+          const linkUrl = limitText(sanitizeUrl(block.linkUrl), MAX_FIELD_LENGTHS.url);
+          if (block.linkUrl && !linkUrl) throw new Error("Invalid imported link URL.");
+          return {
+            id,
+            type: "columns",
+            heading: limitText(typeof block.heading === "string" ? block.heading : "", MAX_FIELD_LENGTHS.heading),
+            text: limitText(typeof block.text === "string" ? block.text : "", MAX_FIELD_LENGTHS.paragraph),
+            image,
+            imageAlt: limitText(typeof block.imageAlt === "string" ? block.imageAlt : "", MAX_FIELD_LENGTHS.alt),
+            linkLabel: limitText(typeof block.linkLabel === "string" ? block.linkLabel : "", MAX_FIELD_LENGTHS.label),
+            linkUrl,
+            mediaPosition: block.mediaPosition === "right" ? "right" : "left"
+          };
+        }
+        if (block.type === "gallery") {
+          const items = Array.isArray(block.items) ? block.items.slice(0, 6) : [];
+          return {
+            id,
+            type: "gallery",
+            items: items
+              .map((item) => {
+                const url = limitText(sanitizeImageSource(item && item.url), MAX_FIELD_LENGTHS.url);
+                if (item && item.url && !url) throw new Error("Invalid imported image URL.");
+                return {
+                  url,
+                  alt: limitText(typeof item?.alt === "string" ? item.alt : "", MAX_FIELD_LENGTHS.alt)
+                };
+              })
+              .filter((item) => item.url)
+          };
+        }
+        if (block.type === "buttons" || block.type === "socials") {
+          const maxItems = block.type === "buttons" ? 3 : 6;
+          const items = Array.isArray(block.items) ? block.items.slice(0, maxItems) : [];
+          return {
+            id,
+            type: block.type,
+            items: items
+              .map((item) => {
+                const url = limitText(sanitizeLinkTarget(item && item.url), MAX_FIELD_LENGTHS.url);
+                if (item && item.url && !url) throw new Error("Invalid imported link URL.");
+                return {
+                  url,
+                  label: limitText(typeof item?.label === "string" ? item.label : "", MAX_FIELD_LENGTHS.label)
+                };
+              })
+              .filter((item) => item.url)
+          };
+        }
         if (block.type === "link") {
           const url = limitText(sanitizeUrl(block.url), MAX_FIELD_LENGTHS.url);
           if (block.url && !url) throw new Error("Invalid imported link URL.");
@@ -1610,10 +1866,29 @@
       return Math.floor(base64.length * 3 / 4) - padding;
     }
 
+    // A block can carry more than one image: the columns row and the gallery do.
+    function blockImageSources(block) {
+      if (!block || typeof block !== "object") return [];
+      if (block.type === "image") return typeof block.url === "string" ? [block.url] : [];
+      if (block.type === "columns") return typeof block.image === "string" ? [block.image] : [];
+      if (block.type === "gallery") {
+        return (Array.isArray(block.items) ? block.items : [])
+          .map((item) => (item && typeof item.url === "string" ? item.url : ""))
+          .filter(Boolean);
+      }
+      return [];
+    }
+
     function totalEmbeddedImageBytes() {
       return embeddedImageBytes(state.avatar)
         + embeddedImageBytes(state.banner)
-        + state.blocks.reduce((total, block) => total + embeddedImageBytes(block.url), 0);
+        + state.blocks.reduce(
+          (total, block) => total + blockImageSources(block).reduce(
+            (sum, source) => sum + embeddedImageBytes(source),
+            0
+          ),
+          0
+        );
     }
 
     function formatFileSize(bytes) {
@@ -1783,6 +2058,15 @@
         border: sanitizeColor(data.colors?.border, "#2b3240")
       };
 
+      // Links in the preview stay inert, but they look exactly like the final
+      // button. Email links never open a new tab.
+      const linkStart = (href) =>
+        previewMode
+          ? `aria-disabled="true" title="${escapeHtml(tr("previewLinksDisabled"))}"`
+          : /^mailto:/i.test(href)
+            ? `href="${escapeHtml(href)}"`
+            : `href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"`;
+
       const blocksHtml = (Array.isArray(data.blocks) ? data.blocks : [])
         .map((block) => {
           // The preview marks every block so a click can select it, and outlines
@@ -1816,16 +2100,79 @@
           if (block.type === "divider") {
             return `<hr class="${blockClass("cp-divider")}"${blockId} />`;
           }
+          if (block.type === "columns") {
+            const heading = String(block.heading ?? "").trim();
+            const text = String(block.text ?? "").trim();
+            const src = localizeImage(block.image);
+            const link = sanitizeLinkTarget(block.linkUrl);
+            if (!heading && !text && !src && !link) return "";
+            const media = src
+              ? `<figure class="cp-split-media"><img src="${escapeHtml(src)}" alt="${escapeHtml(block.imageAlt || "Imagen del creador")}" loading="lazy" /></figure>`
+              : "";
+            const hrefPlatform = link ? detectSocialPlatform(link) : null;
+            const linkHtml = link
+              ? `<a class="cp-link-btn cp-split-link" ${linkStart(link)}>
+                  <span class="cp-link-main">
+                    ${hrefPlatform ? `<span class="cp-link-icon" aria-hidden="true">${socialIconMarkup(hrefPlatform.id)}</span>` : ""}
+                    <span>${escapeHtml(block.linkLabel || (hrefPlatform ? hrefPlatform.name : link))}</span>
+                  </span>
+                </a>`
+              : "";
+            const body = [
+              heading ? `<h2 class="cp-heading">${escapeHtml(heading)}</h2>` : "",
+              text ? `<p class="cp-paragraph">${escapeHtml(text)}</p>` : "",
+              linkHtml
+            ].join("");
+            const classes = [
+              "cp-split",
+              src ? "" : "is-text-only",
+              src && block.mediaPosition === "right" ? "is-flipped" : ""
+            ].filter(Boolean).join(" ");
+            return `<div class="${blockClass(classes)}"${blockId}>${media}<div class="cp-split-body">${body}</div></div>`;
+          }
+          if (block.type === "gallery") {
+            const figures = (Array.isArray(block.items) ? block.items : [])
+              .map((item) => {
+                const src = localizeImage(item && item.url);
+                if (!src) return "";
+                const alt = escapeHtml((item && item.alt) || "Imagen de la galería");
+                return `<figure class="cp-gallery-item"><img src="${escapeHtml(src)}" alt="${alt}" loading="lazy" /></figure>`;
+              })
+              .filter(Boolean);
+            if (!figures.length) return "";
+            return `<div class="${blockClass("cp-gallery")}"${blockId} role="group" aria-label="${escapeHtml(tr("galleryGroupLabel"))}">${figures.join("")}</div>`;
+          }
+          if (block.type === "buttons" || block.type === "socials") {
+            const isSocials = block.type === "socials";
+            const links = (Array.isArray(block.items) ? block.items : [])
+              .map((item) => {
+                const href = sanitizeLinkTarget(item && item.url);
+                if (!href) return "";
+                const platform = detectSocialPlatform(href);
+                const label = (item && item.label)
+                  || (platform ? platform.name : href.replace(/^mailto:/i, ""));
+                const icon = socialIconMarkup(platform ? platform.id : "link");
+                if (isSocials) {
+                  return `<a class="cp-social" ${linkStart(href)}><span class="cp-social-icon" aria-hidden="true">${icon}</span><span>${escapeHtml(label)}</span></a>`;
+                }
+                return `<a class="cp-link-btn" ${linkStart(href)}><span class="cp-link-main"><span class="cp-link-icon" aria-hidden="true">${icon}</span><span>${escapeHtml(label)}</span></span></a>`;
+              })
+              .filter(Boolean);
+            if (!links.length) return "";
+            return `<div class="${blockClass(isSocials ? "cp-socials" : "cp-buttons")}"${blockId}>${links.join("")}</div>`;
+          }
           if (block.type === "link") {
             const href = sanitizeUrl(block.url);
             if (!href) return "";
+            const platform = detectSocialPlatform(href);
             const meta = block.meta ? `<span class="cp-link-meta">${escapeHtml(block.meta)}</span>` : "";
-            const linkAttributes = previewMode
-              ? `aria-disabled="true" title="${escapeHtml(tr("previewLinksDisabled"))}"`
-              : `href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"`;
+            const label = block.label || (platform ? platform.name : href);
+            const icon = platform
+              ? `<span class="cp-link-icon" aria-hidden="true">${socialIconMarkup(platform.id)}</span>`
+              : "";
             return `
-              <a class="${blockClass("cp-link-btn")}" ${linkAttributes}${blockId}>
-                <span>${escapeHtml(block.label || href)}</span>
+              <a class="${blockClass("cp-link-btn")}" ${linkStart(href)}${blockId}>
+                <span class="cp-link-main">${icon}<span>${escapeHtml(label)}</span></span>
                 ${meta}
               </a>
             `;
@@ -2343,6 +2690,160 @@
       border: 0;
       border-top: 1px solid var(--cp-border);
     }
+
+    /* Two-column row: image on one side, text and an optional button on the
+       other. It collapses to a single column on narrow screens. */
+    .cp-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .cp-split-media {
+      margin: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--cp-card);
+      border: 1px solid var(--cp-border);
+      aspect-ratio: 4 / 3;
+    }
+
+    .cp-split-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cp-split-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      min-width: 0;
+    }
+
+    .cp-split-body .cp-heading {
+      margin: 0;
+    }
+
+    /* Text first, image second. */
+    .cp-split.is-flipped .cp-split-media {
+      order: 2;
+    }
+
+    /* A row without an image keeps a single wide column instead of half a gap. */
+    .cp-split.is-text-only {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    @media (max-width: 640px) {
+      .cp-split {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .cp-split.is-flipped .cp-split-media {
+        order: 0;
+      }
+    }
+
+    /* Swipeable image strip: the browser handles the gesture, so no script is
+       needed and the gallery still works with JavaScript disabled. */
+    .cp-gallery {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 82%);
+      gap: 0.65rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding: 0 0.1rem;
+      padding-bottom: 0.35rem;
+      scrollbar-width: thin;
+    }
+
+    .cp-gallery-item {
+      margin: 0;
+      scroll-snap-align: start;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--cp-card);
+      border: 1px solid var(--cp-border);
+      aspect-ratio: 4 / 3;
+    }
+
+    .cp-gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cp-gallery-item figcaption {
+      display: none;
+    }
+
+    /* A row of link buttons that share the width instead of stacking. */
+    .cp-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.55rem;
+    }
+
+    .cp-link-main {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-width: 0;
+    }
+
+    /* Icons are picked from the link host, so a creator only pastes a URL. */
+    .cp-link-icon,
+    .cp-social-icon {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.15rem;
+      height: 1.15rem;
+      color: var(--cp-accent);
+    }
+
+    .cp-link-icon svg,
+    .cp-social-icon svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .cp-socials {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.55rem;
+    }
+
+    .cp-social {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-card);
+      color: var(--cp-text);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      overflow: hidden;
+    }
+
+    .cp-social:hover {
+      border-color: var(--cp-accent);
+    }
+
+    .cp-social span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 ${previewMode ? `
     /* Preview-only affordance: hovering shows which block a click will select,
        and the selected block matches the card open in the editor. Published
@@ -2730,6 +3231,74 @@ ${htmlCloseTag}`;
       }
     }
 
+    // Builds the URL + upload + alt controls for one image stored anywhere in a
+    // block (a gallery item or the image of a two-column row).
+    function makeImageEditor(target, urlKey, altKey) {
+      const wrap = document.createElement("div");
+      wrap.className = "repeat-fields";
+
+      const inpUrl = document.createElement("input");
+      inpUrl.type = "url";
+      inpUrl.maxLength = MAX_FIELD_LENGTHS.url;
+      inpUrl.placeholder = tr("imageUrlPlaceholder");
+      inpUrl.setAttribute("aria-label", tr("imageUrlPlaceholder"));
+      inpUrl.value = sanitizeUrl(target[urlKey]);
+
+      const status = document.createElement("small");
+      status.className = "upload-status";
+      status.setAttribute("aria-live", "polite");
+      if (embeddedImageBytes(target[urlKey])) {
+        setUploadStatus(status, tr("embeddedImageStatus"), "success");
+      }
+
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept = "image/png,image/jpeg,image/webp";
+      fileInput.setAttribute("aria-label", tr("imageUploadAria"));
+      fileInput.hidden = true;
+
+      const uploadLabel = document.createElement("label");
+      uploadLabel.className = "upload-label";
+      uploadLabel.textContent = tr("imageUploadLabel");
+      uploadLabel.appendChild(fileInput);
+
+      inpUrl.addEventListener("input", () => {
+        target[urlKey] = inpUrl.value;
+        setUploadStatus(status, inpUrl.value ? tr("externalUrlStatus") : "");
+        updatePreview();
+      });
+
+      fileInput.addEventListener("change", async () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+        fileInput.disabled = true;
+        try {
+          await uploadImageFile(file, "block", target[urlKey], (dataUrl) => {
+            target[urlKey] = dataUrl;
+            inpUrl.value = "";
+            updatePreview();
+          }, status);
+        } finally {
+          fileInput.disabled = false;
+          fileInput.value = "";
+        }
+      });
+
+      const inpAlt = document.createElement("input");
+      inpAlt.type = "text";
+      inpAlt.maxLength = MAX_FIELD_LENGTHS.alt;
+      inpAlt.placeholder = tr("imageAltPlaceholder");
+      inpAlt.setAttribute("aria-label", tr("imageAltPlaceholder"));
+      inpAlt.value = target[altKey] || "";
+      inpAlt.addEventListener("input", () => {
+        target[altKey] = inpAlt.value;
+        updatePreview();
+      });
+
+      wrap.append(inpUrl, uploadLabel, status, inpAlt);
+      return wrap;
+    }
+
     function renderBlocksEditor() {
       const container = document.getElementById("blocks-container");
       container.innerHTML = "";
@@ -2748,8 +3317,12 @@ ${htmlCloseTag}`;
           list: tr("blockList"),
           quote: tr("blockQuote"),
           link: tr("blockLink"),
+          buttons: tr("blockButtons"),
+          socials: tr("blockSocials"),
           image: tr("blockImage"),
+          gallery: tr("blockGallery"),
           youtube: tr("blockYoutube"),
+          columns: tr("blockColumns"),
           divider: tr("blockDivider")
         };
 
@@ -2902,6 +3475,208 @@ ${htmlCloseTag}`;
 
           card.append(ta, inpCite);
           addAlignControl();
+        } else if (block.type === "columns") {
+          const inpHeading = document.createElement("input");
+          inpHeading.type = "text";
+          inpHeading.maxLength = MAX_FIELD_LENGTHS.heading;
+          inpHeading.placeholder = tr("columnsHeadingPlaceholder");
+          inpHeading.setAttribute("aria-label", tr("columnsHeadingPlaceholder"));
+          inpHeading.value = block.heading || "";
+          inpHeading.addEventListener("input", () => {
+            block.heading = inpHeading.value;
+            updatePreview();
+          });
+
+          const taText = document.createElement("textarea");
+          taText.maxLength = MAX_FIELD_LENGTHS.paragraph;
+          taText.placeholder = tr("columnsTextPlaceholder");
+          taText.setAttribute("aria-label", tr("columnsTextPlaceholder"));
+          taText.value = block.text || "";
+          taText.addEventListener("input", () => {
+            block.text = taText.value;
+            updatePreview();
+          });
+
+          const imageEditor = makeImageEditor(block, "image", "imageAlt");
+
+          const positionLabel = document.createElement("label");
+          positionLabel.className = "field-label";
+          positionLabel.append(tr("columnsMediaPosition"));
+          const positionSelect = document.createElement("select");
+          positionSelect.setAttribute("aria-label", tr("columnsMediaPosition"));
+          [["left", tr("mediaLeft")], ["right", tr("mediaRight")]].forEach(([value, label]) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = label;
+            positionSelect.appendChild(option);
+          });
+          positionSelect.value = block.mediaPosition === "right" ? "right" : "left";
+          positionSelect.addEventListener("change", () => {
+            block.mediaPosition = positionSelect.value;
+            updatePreview();
+          });
+          positionLabel.appendChild(positionSelect);
+
+          const linkRow = document.createElement("div");
+          linkRow.className = "link-row";
+          const inpLinkLabel = document.createElement("input");
+          inpLinkLabel.type = "text";
+          inpLinkLabel.maxLength = MAX_FIELD_LENGTHS.label;
+          inpLinkLabel.placeholder = tr("columnsLinkLabelPlaceholder");
+          inpLinkLabel.setAttribute("aria-label", tr("columnsLinkLabelPlaceholder"));
+          inpLinkLabel.value = block.linkLabel || "";
+          inpLinkLabel.addEventListener("input", () => {
+            block.linkLabel = inpLinkLabel.value;
+            updatePreview();
+          });
+
+          const inpLinkUrl = document.createElement("input");
+          inpLinkUrl.type = "url";
+          inpLinkUrl.maxLength = MAX_FIELD_LENGTHS.url;
+          inpLinkUrl.placeholder = tr("columnsLinkUrlPlaceholder");
+          inpLinkUrl.setAttribute("aria-label", tr("columnsLinkUrlPlaceholder"));
+          inpLinkUrl.value = block.linkUrl || "";
+
+          const linkStatus = document.createElement("small");
+          linkStatus.className = "upload-status";
+          linkStatus.setAttribute("aria-live", "polite");
+          const validateLink = () => {
+            block.linkUrl = inpLinkUrl.value;
+            const invalid = Boolean(inpLinkUrl.value.trim()) && !sanitizeLinkTarget(inpLinkUrl.value);
+            setUploadStatus(linkStatus, invalid ? tr("invalidLinkUrl") : "", invalid ? "error" : "");
+            updatePreview();
+          };
+          inpLinkUrl.addEventListener("input", validateLink);
+          if (inpLinkUrl.value.trim() && !sanitizeLinkTarget(inpLinkUrl.value)) {
+            setUploadStatus(linkStatus, tr("invalidLinkUrl"), "error");
+          }
+          linkRow.append(inpLinkLabel, inpLinkUrl);
+
+          card.append(inpHeading, taText, imageEditor, positionLabel, linkRow, linkStatus);
+        } else if (block.type === "gallery") {
+          const hint = document.createElement("p");
+          hint.className = "block-note";
+          hint.textContent = tr("galleryHint");
+          card.appendChild(hint);
+
+          if (!block.items.length) {
+            const empty = document.createElement("p");
+            empty.className = "block-note";
+            empty.textContent = tr("galleryEmpty");
+            card.appendChild(empty);
+          }
+
+          block.items.forEach((item) => {
+            const row = document.createElement("div");
+            row.className = "repeat-row";
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "danger repeat-remove";
+            remove.textContent = "×";
+            remove.setAttribute("aria-label", tr("removeGalleryImage"));
+            remove.addEventListener("click", () => {
+              const at = block.items.indexOf(item);
+              if (at >= 0) block.items.splice(at, 1);
+              renderBlocksEditor();
+              updatePreview();
+            });
+
+            row.append(makeImageEditor(item, "url", "alt"), remove);
+            card.appendChild(row);
+          });
+
+          const add = document.createElement("button");
+          add.type = "button";
+          add.className = "repeat-add";
+          add.textContent = tr("addGalleryImage");
+          add.disabled = block.items.length >= 6;
+          add.addEventListener("click", () => {
+            if (block.items.length >= 6) return;
+            block.items.push({ url: "", alt: "" });
+            renderBlocksEditor();
+          });
+          card.appendChild(add);
+        } else if (block.type === "socials" || block.type === "buttons") {
+          const isSocials = block.type === "socials";
+          const maxItems = isSocials ? 6 : 3;
+
+          const hint = document.createElement("p");
+          hint.className = "block-note";
+          hint.textContent = isSocials ? tr("socialsHint") : tr("buttonsHint");
+          card.appendChild(hint);
+
+          block.items.forEach((item, itemIndex) => {
+            const row = document.createElement("div");
+            row.className = "repeat-row";
+            const fields = document.createElement("div");
+            fields.className = "repeat-fields";
+
+            const inpUrl = document.createElement("input");
+            inpUrl.type = "url";
+            inpUrl.maxLength = MAX_FIELD_LENGTHS.url;
+            inpUrl.placeholder = isSocials ? tr("socialsUrlPlaceholder") : tr("urlPlaceholder");
+            inpUrl.setAttribute(
+              "aria-label",
+              tr(isSocials ? "socialLinkLabel" : "buttonLinkLabel", { index: itemIndex + 1 })
+            );
+            inpUrl.value = item.url || "";
+
+            const status = document.createElement("small");
+            status.className = "upload-status";
+            status.setAttribute("aria-live", "polite");
+
+            const validate = () => {
+              item.url = inpUrl.value;
+              const invalid = Boolean(inpUrl.value.trim()) && !sanitizeLinkTarget(inpUrl.value);
+              setUploadStatus(status, invalid ? tr("invalidLinkUrl") : "", invalid ? "error" : "");
+              updatePreview();
+            };
+            inpUrl.addEventListener("input", validate);
+            if (inpUrl.value.trim() && !sanitizeLinkTarget(inpUrl.value)) {
+              setUploadStatus(status, tr("invalidLinkUrl"), "error");
+            }
+
+            const inpLabel = document.createElement("input");
+            inpLabel.type = "text";
+            inpLabel.maxLength = MAX_FIELD_LENGTHS.label;
+            inpLabel.placeholder = isSocials ? tr("socialsLabelPlaceholder") : tr("linkLabelPlaceholder");
+            inpLabel.setAttribute("aria-label", tr("linkLabelAria"));
+            inpLabel.value = item.label || "";
+            inpLabel.addEventListener("input", () => {
+              item.label = inpLabel.value;
+              updatePreview();
+            });
+
+            fields.append(inpUrl, inpLabel, status);
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "danger repeat-remove";
+            remove.textContent = "×";
+            remove.setAttribute("aria-label", tr(isSocials ? "removeSocialLink" : "removeButtonLink"));
+            remove.addEventListener("click", () => {
+              const at = block.items.indexOf(item);
+              if (at >= 0) block.items.splice(at, 1);
+              renderBlocksEditor();
+              updatePreview();
+            });
+
+            row.append(fields, remove);
+            card.appendChild(row);
+          });
+
+          const add = document.createElement("button");
+          add.type = "button";
+          add.className = "repeat-add";
+          add.textContent = tr(isSocials ? "addSocialLink" : "addButtonLink");
+          add.disabled = block.items.length >= maxItems;
+          add.addEventListener("click", () => {
+            if (block.items.length >= maxItems) return;
+            block.items.push({ url: "", label: "" });
+            renderBlocksEditor();
+          });
+          card.appendChild(add);
         } else if (block.type === "divider") {
           const note = document.createElement("p");
           note.className = "block-note";
@@ -3293,8 +4068,21 @@ ${htmlCloseTag}`;
             list: { type: "list", text: "", align: "left" },
             quote: { type: "quote", text: "", cite: "", align: "left" },
             link: { type: "link", label: "Example link", meta: "", url: "https://example.com" },
+            buttons: { type: "buttons", items: [{ url: "https://example.com", label: "Example" }] },
+            socials: { type: "socials", items: [{ url: "", label: "" }] },
             image: { type: "image", url: "", alt: "", fit: "cover", positionX: 50, positionY: 50 },
+            gallery: { type: "gallery", items: [{ url: "", alt: "" }] },
             youtube: { type: "youtube", url: "" },
+            columns: {
+              type: "columns",
+              heading: "",
+              text: "",
+              image: "",
+              imageAlt: "",
+              linkLabel: "",
+              linkUrl: "",
+              mediaPosition: "left"
+            },
             divider: { type: "divider" }
           };
           const block = { id: crypto.randomUUID(), ...defaults[type] };
@@ -3345,7 +4133,13 @@ ${htmlCloseTag}`;
       );
       const embeddedBytes = embeddedImageBytes(importedAvatar)
         + embeddedImageBytes(importedBanner)
-        + importedBlocks.reduce((total, block) => total + embeddedImageBytes(block.url), 0);
+        + importedBlocks.reduce(
+          (total, block) => total + blockImageSources(block).reduce(
+            (sum, source) => sum + embeddedImageBytes(source),
+            0
+          ),
+          0
+        );
       if (embeddedBytes > MAX_TOTAL_IMAGE_BYTES) {
         throw new Error("Imported project contains too much embedded image data.");
       }
@@ -3531,6 +4325,70 @@ ${htmlCloseTag}`;
       }
     }
 
+    // Human-readable outline for the review summary. Hosts are reported
+    // instead of full URLs, so expiring query tokens never leak.
+    function describeBlockForSummary(block) {
+      const excerpt = (value) => {
+        const text = String(value ?? "").replace(/\s+/g, " ").trim();
+        if (!text) return "(empty)";
+        return text.length > 80 ? `${text.slice(0, 77)}…` : text;
+      };
+      const hostOf = (value) => {
+        try {
+          return new URL(value).hostname.replace(/^www\./, "");
+        } catch {
+          return /^mailto:/i.test(value) ? "email" : "";
+        }
+      };
+      const linkHosts = (items) => {
+        const hosts = (items || []).map((item) => hostOf(String((item && item.url) || ""))).filter(Boolean);
+        return hosts.length ? ` (${hosts.join(", ")})` : "";
+      };
+
+      switch (block.type) {
+        case "heading":
+          return `heading — ${excerpt(block.text)}`;
+        case "paragraph":
+          return `paragraph — ${excerpt(block.text)}`;
+        case "list": {
+          const count = String(block.text || "").split("\n").map((item) => item.trim()).filter(Boolean).length;
+          return `list — ${count} item${count === 1 ? "" : "s"}`;
+        }
+        case "quote":
+          return `quote — ${excerpt(block.text)}`;
+        case "divider":
+          return "divider";
+        case "link":
+          return `link — ${String(block.label || "").trim() ? excerpt(block.label) : "Untitled"}${linkHosts([block])}`;
+        case "buttons": {
+          const count = (block.items || []).length;
+          return `button row — ${count} link${count === 1 ? "" : "s"}${linkHosts(block.items)}`;
+        }
+        case "socials": {
+          const count = (block.items || []).length;
+          return `social links — ${count} link${count === 1 ? "" : "s"}${linkHosts(block.items)}`;
+        }
+        case "image":
+          return `image — ${String(block.alt || "").trim() ? excerpt(block.alt) : "no description"}`;
+        case "gallery": {
+          const count = (block.items || []).length;
+          return `gallery — ${count} image${count === 1 ? "" : "s"}`;
+        }
+        case "youtube":
+          return "YouTube video";
+        case "columns": {
+          const parts = [];
+          if (block.image) parts.push("image");
+          if (String(block.heading || "").trim()) parts.push("heading");
+          if (String(block.text || "").trim()) parts.push("text");
+          if (block.linkUrl) parts.push("button");
+          return `two columns — ${parts.length ? parts.join(" + ") : "empty"}`;
+        }
+        default:
+          return String(block.type || "block");
+      }
+    }
+
     function collectExportImages(project, warnings) {
       const plan = [];
       const assigned = new Map();
@@ -3548,18 +4406,19 @@ ${htmlCloseTag}`;
       let position = 0;
       let limitReported = false;
       (Array.isArray(project.blocks) ? project.blocks : []).forEach((block) => {
-        if (block.type !== "image") return;
-        const source = sanitizeImageSource(block.url);
-        if (!source || assigned.has(source)) return;
-        position += 1;
-        if (position > EXPORT.MAX_IMAGES) {
-          if (!limitReported) {
-            warnings.push(tr("exportImageLimit", { count: EXPORT.MAX_IMAGES }));
-            limitReported = true;
+        blockImageSources(block).forEach((rawValue) => {
+          const source = sanitizeImageSource(rawValue);
+          if (!source || assigned.has(source)) return;
+          position += 1;
+          if (position > EXPORT.MAX_IMAGES) {
+            if (!limitReported) {
+              warnings.push(tr("exportImageLimit", { count: EXPORT.MAX_IMAGES }));
+              limitReported = true;
+            }
+            return;
           }
-          return;
-        }
-        add("image", EXPORT.canonicalImageName("image", position), source);
+          add("image", EXPORT.canonicalImageName("image", position), source);
+        });
       });
 
       return plan;
@@ -3661,23 +4520,36 @@ ${htmlCloseTag}`;
 
         const files = [
           { name: `${slug}/index.html`, data: html },
-          ...imageFiles
+          ...imageFiles,
+          {
+            name: "project.json",
+            data: JSON.stringify(
+              { schemaVersion: EXPORT ? EXPORT.SCHEMA_VERSION : 1, ...state, slug },
+              null,
+              2
+            )
+          }
         ];
 
-        // The optional report lives outside {slug}/ and never contains full URLs,
-        // credentials, local paths or builder state.
-        if (warnings.length || external.length) {
-          files.push({
-            name: "export-report.txt",
-            data: EXPORT.buildReport({
-              slug,
-              files: files.map((file) => ({ name: file.name, size: file.data.length })),
-              localized,
-              external,
-              warnings
-            })
-          });
-        }
+        // The ZIP root carries the project and a readable summary, so a
+        // reviewer can inspect the page without opening the HTML. Only the
+        // {slug}/ folder is copied into atcreators/partners/.
+        const creatorLanguage = CREATOR_LANGUAGES.find((item) => item.id === state.creatorLanguage);
+        files.push({
+          name: "summary.txt",
+          data: EXPORT.buildSummary({
+            slug,
+            handle: state.handle,
+            name: state.name,
+            tags: state.tags,
+            language: creatorLanguage ? creatorLanguage.en : "not set",
+            content: state.blocks.map(describeBlockForSummary),
+            files: files.map((file) => ({ name: file.name, size: file.data.length })),
+            localized,
+            external,
+            warnings
+          })
+        });
 
         const archive = EXPORT.buildZip(files);
         downloadFile(`${slug}.zip`, archive, "application/zip");

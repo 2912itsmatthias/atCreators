@@ -15,7 +15,8 @@ again is expected and safe, and nothing is replaced until PDCS reviews the packa
 2. Load your current project if you have one, or start from a blank profile and keep the same
    **User / Folder** value.
 3. Choose **Export ZIP** and send the resulting `{slug}.zip` to
-   <pdcstudios.team@gmail.com>.
+   <pdcstudios.team@gmail.com>. The archive holds `project.json` (your editable project),
+   `summary.txt` (a content outline for review) and the `{slug}/` folder that becomes the page.
 
 Include in the message:
 
