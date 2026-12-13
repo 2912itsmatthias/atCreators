@@ -18,19 +18,23 @@ again is expected and safe, and nothing is replaced until PDCS reviews the packa
    <pdcstudios.team@gmail.com>. The archive holds `project.json` (your editable project),
    `summary.txt` (a content outline for review) and the `{slug}/` folder that becomes the page.
 
-At the top of the Builder, mark **yes** in the content-advisory field if your page could include
-something that is not suitable for all ages. The exported page then opens behind a blocking notice
-that visitors must accept before reading the profile, and a permanent advisory stays above the
-content. Leaving it unmarked does not make the page reviewed or approved; it only means you are not
-flagging age-sensitive content.
+In the Builder, choose one of the three content ratings for your site's usual content: level 1
+(general audiences, no notice), level 2 (sensitive material, highlighted banner) or level 3 (adult
+content, blocking notice and permanent advisory). Then confirm the declaration. A package cannot be
+exported until the rating is confirmed. Leaving a page at level 1 does not make it reviewed or
+approved; it only means you are declaring that the page is suitable for general audiences.
 
 Include in the message:
 
 - the slug of the profile;
 - whether this is a new profile or a rebuild of a published one;
 - the language the content is written in;
-- whether the page is marked with the content advisory;
+- the declared content rating (level 1, 2 or 3);
 - anything you expect us to look at closely.
+
+A substantial change — a new purpose, a different author, a new category of content, replaced external
+links or a different rating — needs a new review. See the
+[maintenance policy](https://2912itsmatthias.github.io/atCreators/atcreators/maintenance.html).
 
 ## If something is broken
 
@@ -53,10 +57,12 @@ Include in the message:
 
 ## If you are under 18
 
-Say your age in the application. PDCS keeps a deliberate distance from minors for its own policies and
-for the law of each region, so an application from someone under 18 is reviewed case by case and may
-require authorization from a parent or guardian. It can be accepted, but it is less likely, and the
-review takes longer. Do not send identity documents or your address unless we ask for them.
+The minimum age to apply is 16. Say your age in the application. PDCS keeps a deliberate distance from
+minors for its own policies and for the law of each region, so an application from someone under 18 is
+reviewed case by case and needs written authorization from a parent or guardian. It can be accepted, but
+it is less likely, and the review takes longer. Adult content is reserved for creators who are 18 or
+older. Do not send identity documents or your address unless we ask for them. See the
+[minor protection policy](https://2912itsmatthias.github.io/atCreators/atcreators/minors.html).
 
 ## Review
 

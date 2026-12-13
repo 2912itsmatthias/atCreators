@@ -32,6 +32,13 @@ STATIC_SITEMAP_PATHS = (
     "atcreators/usage.html",
     "atcreators/privacy.html",
     "atcreators/terms.html",
+    "atcreators/policies.html",
+    "atcreators/conduct.html",
+    "atcreators/moderation.html",
+    "atcreators/minors.html",
+    "atcreators/faq.html",
+    "atcreators/maintenance.html",
+    "atcreators/changelog.html",
 )
 META_PREFIX = "atcreators-partner-"
 META_FIELDS = {"slug", "handle", "name", "tags", "avatar", "banner"}
@@ -129,7 +136,7 @@ TRUSTED_INLINE_SCRIPT_HASHES = {
     "sha256-9Wf/rINIu9c+4eGABzBY4gWfHnOCwOvsfGrulDl1k2w=",
     "sha256-UY2hZ/FNDf36+UcpWa6zpel9DujTXaw0E8XOULKWrR0=",
     "sha256-AgIdTNhy02xwOavfcMYZxzGT9GGXsh7O8vTRGEL3wjk=",
-    "sha256-jKu7lkRLEINcR7jtbc/8my78M6n/V10U4Zo3/RS/u94=",
+    "sha256-wR7HMCOp92VMzeKwRrlGwfTjhVKqat3gMdoyqggwaiY=",
     "sha256-3F2PabeQkLmDYLouzcUW7zXgQvXB+kHVjGX00L5UCw4=",
     "sha256-0cJ+1pJVcnAAKox6cn64goHH7ARi3EzEzUT6UYBp+v8=",
     "sha256-jlOVQj9AifbmQjXCTEa5Vq+G3jzPkxF5Az1IW85HJCs=",

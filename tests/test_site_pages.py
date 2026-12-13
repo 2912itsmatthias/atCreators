@@ -266,18 +266,33 @@ class SafetyNoticeTests(unittest.TestCase):
         self.assertIn("catch (e) { return true; }", self.builder)
 
     def test_the_permanent_advisory_has_no_dismiss_control(self) -> None:
-        match = re.search(r'<aside class="cp-advisory".*?</aside>', self.builder, re.DOTALL)
-        self.assertIsNotNone(match, "the Builder must ship the permanent advisory markup")
+        match = re.search(r'<aside class="cp-advisory cp-advisory-level-3".*?</aside>', self.builder, re.DOTALL)
+        self.assertIsNotNone(match, "the Builder must ship the level-3 advisory markup")
         self.assertNotIn("<button", match.group(0), "the advisory cannot be dismissed")
         self.assertNotIn("ac-safety-notice", match.group(0), "keep both notices separate")
-        for attribute in ('data-notice-es="Aviso de contenido"', 'data-notice-en="Content advisory"'):
+        for attribute in ('data-notice-es="Contenido para adultos"', 'data-notice-en="Adult content"'):
             self.assertIn(attribute, match.group(0))
 
     def test_the_builder_asks_about_content_suitability_first(self) -> None:
-        checkbox = self.builder.index('id="inp-content-warning"')
+        rating = self.builder.index('id="content-rating-panel"')
         slug = self.builder.index('id="inp-slug"')
-        self.assertLess(checkbox, slug, "the question opens the identity panel")
-        self.assertIn('data-i18n="contentWarningLabel"', self.builder)
+        self.assertLess(rating, slug, "the question opens the identity panel")
+        for value in ('value="1"', 'value="2"', 'value="3"'):
+            self.assertIn(f'name="content-rating" {value}', self.builder)
+        self.assertIn('id="inp-rating-confirm"', self.builder)
+        self.assertIn("Confirmo que la clasificación seleccionada representa adecuadamente", self.builder)
+        self.assertIn("soy responsable de mantenerla actualizada", self.builder)
+        # The rating is about the site's usual content, not a single post.
+        self.assertIn("no una publicación aislada", self.builder)
+
+    def test_the_declared_levels_keep_their_approved_wording(self) -> None:
+        for sentence in (
+            "Mi contenido ES apto para la mayoría de los públicos",
+            "Mi contenido PUEDE incluir material no apto para todo público",
+            "Mi contenido INCLUYE material NO apto para MENORES DE EDAD",
+        ):
+            with self.subTest(sentence=sentence):
+                self.assertIn(sentence, self.builder)
 
     def test_the_usage_page_explains_both_notices(self) -> None:
         self.assertTrue(self.USAGE.is_file(), "atcreators/usage.html must exist")

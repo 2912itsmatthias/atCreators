@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; script-src 'sha256-AgIdTNhy02xwOavfcMYZxzGT9GGXsh7O8vTRGEL3wjk=' 'sha256-+amLN7VSoWktoNPOVppRtLwznTsFKldL4WF9cwS5J1o=' 'sha256-jKu7lkRLEINcR7jtbc/8my78M6n/V10U4Zo3/RS/u94=' 'sha256-0cJ+1pJVcnAAKox6cn64goHH7ARi3EzEzUT6UYBp+v8='" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; script-src 'sha256-AgIdTNhy02xwOavfcMYZxzGT9GGXsh7O8vTRGEL3wjk=' 'sha256-+amLN7VSoWktoNPOVppRtLwznTsFKldL4WF9cwS5J1o=' 'sha256-wR7HMCOp92VMzeKwRrlGwfTjhVKqat3gMdoyqggwaiY=' 'sha256-0cJ+1pJVcnAAKox6cn64goHH7ARi3EzEzUT6UYBp+v8='" />
   <title>@ItsMatthias — atCreators Partner</title>
   <meta name="theme-color" content="#171a21" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
   <meta name="atcreators-partner-slug" content="ItsMatthias" />
   <meta name="atcreators-partner-handle" content="@ItsMatthias" />
   <meta name="atcreators-partner-name" content="Mathias Nicolás" />
+  <meta name="atcreators-content-rating" content="1" />
   <meta name="atcreators-partner-tags" content="[&quot;gaming&quot;,&quot;vtuber&quot;,&quot;variety&quot;,&quot;illustrator&quot;,&quot;game-dev&quot;,&quot;worldbuilder&quot;]" />
   <meta name="atcreators-partner-avatar" content="./avatar.webp" />
   <meta name="atcreators-partner-banner" content="./banner.webp" />
@@ -57,6 +58,28 @@
       top: 0;
       z-index: 50;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* First Tab stop on every profile: jumps past the sticky header. It sits
+       off-screen until focused, then aligns with the top edge. */
+    .ac-skip-link {
+      position: fixed;
+      top: -100px;
+      left: 1rem;
+      z-index: 250;
+      padding: 0.6rem 1rem;
+      border-radius: 0 0 8px 8px;
+      background: #ffd43b;
+      color: #191a15;
+      font: inherit;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .ac-skip-link:focus {
+      top: 0;
+      outline: 2px solid #191a15;
+      outline-offset: -4px;
     }
 
     .ac-shell-container {
@@ -650,6 +673,7 @@
   </style>
 </head>
 <body>
+  <a class="ac-skip-link" href="#ac-shell-main">Skip to content</a>
   <header class="ac-shell-header">
     <div class="ac-shell-container ac-shell-header-inner">
       <a href="../../index.html#/hub" class="ac-shell-brand">
@@ -1020,7 +1044,17 @@ And… speaking of @Creators, it’s my latest project. Through it, we bring tog
     }
 
     function start() {
-      // The gate owns the first moment on a marked profile. Nothing else is
+      // The skip link bypasses the sticky header for keyboard users, exactly as
+      // the Hub does.
+      var skip = document.querySelector(".ac-skip-link");
+      var main = document.getElementById("ac-shell-main");
+      if (skip && main) {
+        skip.addEventListener("click", function (event) {
+          event.preventDefault();
+          main.focus();
+        });
+      }
+      // The gate owns the first moment on a level-3 profile. Nothing else is
       // focused or announced until the visitor decides.
       if (gateEl) {
         if (!advisorySeen()) {

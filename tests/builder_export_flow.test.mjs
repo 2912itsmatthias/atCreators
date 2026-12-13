@@ -184,7 +184,12 @@ function createHarness() {
 async function exportWith(harness, patch, fetchImpl) {
   harness.window.fetch = fetchImpl;
   harness.context.fetch = fetchImpl;
-  vm.runInContext(`Object.assign(state, ${JSON.stringify(patch)})`, harness.context);
+  // A creator must confirm the content rating before exporting; tests that are
+  // not about that gate set it here.
+  vm.runInContext(
+    `Object.assign(state, ${JSON.stringify({ contentRatingConfirmed: true, ...patch })})`,
+    harness.context
+  );
   await vm.runInContext("exportPartnerPackage()", harness.context);
   return harness;
 }
@@ -254,7 +259,8 @@ test("exports a clean partner package that passes the Python generator", async (
   const project = JSON.parse(new TextDecoder().decode(entries.find((entry) => entry.name === "project.json").data));
   assert.equal(project.slug, "NewPartnerQa");
   assert.equal(project.schemaVersion, ACExport.SCHEMA_VERSION);
-  assert.equal(project.contentWarning, false);
+  assert.equal(project.contentRating, 1);
+  assert.equal(project.contentRatingConfirmed, true);
   assert.deepEqual(project.blocks.map((block) => block.type), ["paragraph", "image", "link"]);
 
   // The extracted {slug}/ folder must pass the existing partner generator.
@@ -304,10 +310,31 @@ test("reusing a published slug is allowed so a Partner can rebuild their page", 
 
 test("a reserved slug is rejected", async () => {
   const harness = createHarness();
-  vm.runInContext("state.slug = 'builder'", harness.context);
+  vm.runInContext("state.slug = 'builder'; state.contentRatingConfirmed = true", harness.context);
   await vm.runInContext("exportPartnerPackage()", harness.context);
   assert.equal(harness.downloads.length, 0);
   assert.match(harness.elements.get("export-summary").textContent, /reserved/i);
+});
+
+test("a package cannot be exported before the creator confirms the rating", async () => {
+  const harness = createHarness();
+  vm.runInContext(
+    `Object.assign(state, { slug: "NoRating", contentRating: 2, contentRatingConfirmed: false })`,
+    harness.context
+  );
+  await vm.runInContext("exportPartnerPackage()", harness.context);
+
+  assert.equal(harness.downloads.length, 0, "no package without a confirmed rating");
+  const error = harness.elements.get("content-rating-error");
+  assert.equal(error.hidden, false);
+  assert.match(error.textContent, /Confirm/i);
+
+  // Confirming lets the same project leave.
+  vm.runInContext("state.contentRatingConfirmed = true", harness.context);
+  harness.window.fetch = async () => ({ ok: false });
+  vm.runInContext("exportPartnerPackage()", harness.context);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(harness.downloads.length, 1);
 });
 
 test("an image whose bytes are not an image keeps its external URL", async () => {
@@ -411,7 +438,8 @@ test("a fully local export writes the project and the summary", async () => {
     ACExport.readZip(archive).find((entry) => entry.name === "summary.txt").data
   );
   assert.ok(summary.includes("warnings:\n  none"), "clean export reports no warnings");
-  assert.ok(summary.includes("content advisory: not marked"));
+  assert.ok(summary.includes("content rating: level 1 — general audiences"));
+  assert.ok(summary.includes("creator confirmed the rating: yes"));
   assert.ok(summary.includes("Only the slug folder is copied"));
 });
 
@@ -729,48 +757,64 @@ test("the richer blocks export clean markup and pass the Python generator", asyn
   }
 });
 
-test("a marked profile ships a permanent advisory that closing the notice cannot hide", () => {
+test("the three content ratings choose between no notice, a banner and a blocker", () => {
   const harness = createHarness();
-  vm.runInContext(
-    `Object.assign(state, { slug: "Advisory", handle: "@Advisory", name: "Advisory", avatar: "", banner: "", blocks: [], contentWarning: true })`,
-    harness.context
-  );
-  const html = vm.runInContext(`buildExportHtml(state, {})`, harness.context);
+  const build = (rating) => {
+    vm.runInContext(
+      `Object.assign(state, { slug: "Advisory", handle: "@Advisory", name: "Advisory", avatar: "", banner: "", blocks: [], contentRating: ${rating}, contentRatingConfirmed: true })`,
+      harness.context
+    );
+    return vm.runInContext(`buildExportHtml(state, {})`, harness.context);
+  };
 
-  assert.match(html, /<aside class="cp-advisory" role="note"/);
-  assert.match(html, /data-notice-es="Aviso de contenido"/);
-  assert.match(html, /class="cp-advisory-text"/);
-  // The permanent notice is plain markup: no script can remove it.
-  const advisory = html.slice(html.indexOf('<aside class="cp-advisory"'), html.indexOf("</aside>"));
-  assert.equal(advisory.includes("<button"), false);
-  assert.equal(advisory.includes("ac-safety-notice"), false);
+  // Level 1: general audiences, nothing in the way.
+  const general = build(1);
+  assert.equal(general.includes('class="cp-advisory"'), false, "a general-audience profile stays quiet");
+  assert.equal(general.includes('id="ac-gate"'), false, "level 1 opens directly");
+  assert.match(general, /<meta name="atcreators-content-rating" content="1"/);
+  assert.match(general, /atcreators_partner_notice_seen/, "the first-visit notice is not opt-in");
 
-  // A marked profile also opens behind a blocking gate with two choices. The
-  // gate is part of the page, so it works under the content policy.
-  assert.match(html, /<div class="ac-gate" id="ac-gate" role="dialog" aria-modal="true"/);
-  assert.match(html, /data-gate-accept/);
-  assert.match(html, /data-notice-es="Regresar al Hub"/);
-  assert.match(html, /data-notice-es="Sé qué estoy haciendo"/);
+  // Level 2: a highlighted banner, readable without choosing anything.
+  const sensitive = build(2);
+  assert.match(sensitive, /<aside class="cp-advisory cp-advisory-level-2" role="note"/);
+  assert.match(sensitive, /data-notice-es="Contenido para público sensible"/);
+  assert.match(sensitive, /data-notice-es="La clasificación describe el contenido habitual del perfil."/);
+  assert.equal(sensitive.includes('id="ac-gate"'), false, "level 2 never blocks the page");
+  assert.match(sensitive, /<meta name="atcreators-content-rating" content="2"/);
+  const banner = sensitive.slice(sensitive.indexOf('<aside class="cp-advisory'), sensitive.indexOf("</aside>"));
+  assert.equal(banner.includes("<button"), false, "the banner cannot be dismissed");
+
+  // Level 3: blocking gate plus a permanent advisory.
+  const adult = build(3);
+  assert.match(adult, /<aside class="cp-advisory cp-advisory-level-3" role="note"/);
+  assert.match(adult, /data-notice-es="Contenido para adultos"/);
+  assert.match(adult, /<div class="ac-gate" id="ac-gate" role="dialog" aria-modal="true"/);
+  assert.match(adult, /data-gate-accept/);
+  assert.match(adult, /data-notice-es="Regresar al Hub"/);
+  assert.match(adult, /data-notice-es="Sé qué estoy haciendo"/);
   assert.ok(
-    html.indexOf('id="ac-gate"') < html.indexOf('<header class="ac-shell-header"'),
+    adult.indexOf('id="ac-gate"') < adult.indexOf('<header class="ac-shell-header"'),
     "the gate covers the page before it renders"
   );
-  assert.match(html, /id="ac-shell-main" tabindex="-1"/);
-  assert.match(html, /atcreators_advisory_ack/);
+  assert.match(adult, /id="ac-shell-main" tabindex="-1"/);
+  assert.match(adult, /atcreators_advisory_ack/);
+  assert.match(adult, /<meta name="atcreators-content-rating" content="3"/);
 
   // The first-visit notice is separate, shared by every profile.
-  assert.match(html, /atcreators_partner_notice_seen/);
-  assert.match(html, /data-safety-close/);
+  assert.match(adult, /atcreators_partner_notice_seen/);
+  assert.match(adult, /data-safety-close/);
 
   // The Builder preview never gates itself, or the profile could not be edited.
   const preview = vm.runInContext(`buildExportHtml(state, { preview: true })`, harness.context);
   assert.equal(preview.includes('id="ac-gate"'), false, "the preview stays editable");
 
-  vm.runInContext(`state.contentWarning = false`, harness.context);
-  const plain = vm.runInContext(`buildExportHtml(state, {})`, harness.context);
-  assert.equal(plain.includes('class="cp-advisory"'), false, "an unmarked profile stays quiet");
-  assert.equal(plain.includes('id="ac-gate"'), false, "an unmarked profile opens directly");
-  assert.match(plain, /atcreators_partner_notice_seen/, "the first-visit notice is not opt-in");
+  // A project saved before the ratings existed maps to the strictest level.
+  vm.runInContext(
+    `Object.assign(state, { contentRating: undefined, contentWarning: true })`,
+    harness.context
+  );
+  const legacy = vm.runInContext(`buildExportHtml(state, {})`, harness.context);
+  assert.match(legacy, /<meta name="atcreators-content-rating" content="3"/);
 });
 
 test("the preview allows its selection script and marks the selected block", () => {

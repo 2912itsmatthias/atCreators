@@ -330,6 +330,79 @@
       background: rgba(255, 212, 59, 0.07);
     }
 
+    /* Three ratings instead of a yes/no switch: the level decides whether the
+       published profile shows nothing, a banner, or a blocking notice. */
+    .rating-field {
+      padding: 0.75rem;
+      border: 1px solid rgba(255, 212, 59, 0.35);
+      border-radius: 8px;
+      background: rgba(255, 212, 59, 0.06);
+    }
+
+    .rating-field.has-error {
+      border-color: var(--danger);
+    }
+
+    .rating-group {
+      margin: 0.55rem 0 0.7rem;
+      padding: 0;
+      border: 0;
+    }
+
+    .rating-legend {
+      padding: 0;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .rating-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      padding: 0.5rem 0.55rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .rating-option:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .rating-option input {
+      flex: none;
+      width: 1.05rem;
+      height: 1.05rem;
+      margin-top: 0.15rem;
+      accent-color: #ffd43b;
+    }
+
+    .rating-copy {
+      display: block;
+    }
+
+    .rating-title {
+      display: block;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .rating-help {
+      display: block;
+      margin-top: 0.15rem;
+      color: var(--muted);
+      font-size: 0.76rem;
+      line-height: 1.45;
+    }
+
+    .field-error {
+      margin: 0.4rem 0 0;
+      color: #ff8f8f;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
     .field .checkbox-line {
       display: flex;
       align-items: flex-start;
@@ -462,6 +535,10 @@
       margin: 0.35rem 0 0.75rem;
       color: var(--muted);
       font-size: 0.75rem;
+    }
+
+    .upload-note.error {
+      color: var(--danger);
     }
 
     .upload-status.error {
@@ -891,13 +968,40 @@
       </section>
       <section class="panel-box">
         <h2 data-i18n="identityTitle">1. Identidad del Partner</h2>
-        <div class="field notice-field">
-          <label class="checkbox-line" for="inp-content-warning">
-            <input id="inp-content-warning" type="checkbox" />
-            <span data-i18n="contentWarningLabel">Marcar SÍ si mi página podría contener algo no apto para todas las edades.</span>
+      <div class="field rating-field" id="content-rating-panel">
+        <p class="field-help" id="content-rating-intro" data-i18n="contentRatingIntro">Describe el contenido habitual de tu sitio, no una publicación aislada. Eres responsable de declararlo y de mantenerlo actualizado.</p>
+        <fieldset class="rating-group" aria-describedby="content-rating-intro">
+          <legend class="rating-legend" data-i18n="contentRatingLegend">Clasificación de contenido</legend>
+          <label class="rating-option">
+            <input type="radio" name="content-rating" value="1" checked />
+            <span class="rating-copy">
+              <span class="rating-title" data-i18n="contentRatingLevel1">Nivel 1 — Contenido para todo público (sin aviso)</span>
+              <span class="rating-help" data-i18n="contentRatingLevel1Help">Mi contenido ES apto para la mayoría de los públicos. Puede incluir lenguaje informal, insultos leves o referencias que no representan un problema para una audiencia general.</span>
+            </span>
           </label>
-          <small id="content-warning-help" data-i18n="contentWarningHelp">Añade un aviso permanente en la parte superior del perfil. No cambia el contenido ni bloquea la página.</small>
+          <label class="rating-option">
+            <input type="radio" name="content-rating" value="2" />
+            <span class="rating-copy">
+              <span class="rating-title" data-i18n="contentRatingLevel2">Nivel 2 — Contenido para público sensible (aviso destacado)</span>
+              <span class="rating-help" data-i18n="contentRatingLevel2Help">Mi contenido PUEDE incluir material no apto para todo público, como insultos, lenguaje explícito, violencia moderada, referencias sexuales u otros temas sensibles.</span>
+            </span>
+          </label>
+          <label class="rating-option">
+            <input type="radio" name="content-rating" value="3" />
+            <span class="rating-copy">
+              <span class="rating-title" data-i18n="contentRatingLevel3">Nivel 3 — Contenido para adultos (aviso de detención)</span>
+              <span class="rating-help" data-i18n="contentRatingLevel3Help">Mi contenido INCLUYE material NO apto para MENORES DE EDAD. Puede contener desnudez, contenido sexual, violencia explícita, lenguaje fuerte u otros temas de naturaleza adulta.</span>
+            </span>
+          </label>
+        </fieldset>
+        <div class="field">
+          <label class="checkbox-line" for="inp-rating-confirm">
+            <input id="inp-rating-confirm" type="checkbox" />
+            <span data-i18n="contentRatingConfirm">Confirmo que la clasificación seleccionada representa adecuadamente el contenido de mi sitio y que soy responsable de mantenerla actualizada ante cualquier modificación.</span>
+          </label>
         </div>
+        <p id="content-rating-error" class="field-error" role="alert" hidden></p>
+      </div>
         <div class="field">
           <label for="inp-slug" data-i18n="slugLabel">Usuario / Carpeta (ej. example)</label>
           <input id="inp-slug" type="text" placeholder="example" maxlength="64" aria-describedby="slug-help" />
@@ -979,6 +1083,7 @@
             <input id="col-border" type="color" value="#2b3240" />
           </label>
         </div>
+        <p class="upload-note" id="contrast-status" aria-live="polite"></p>
       </section>
 
       <section class="panel-box">
@@ -1102,8 +1207,18 @@
         loadProject: "Cargar .json",
         saveProject: "Guardar .json",
         identityTitle: "1. Identidad del Partner",
-        contentWarningLabel: "Marcar SÍ si mi página podría contener algo no apto para todas las edades.",
-        contentWarningHelp: "Añade un aviso permanente en la parte superior del perfil. No cambia el contenido ni bloquea la página.",
+        contentRatingLegend: "2. Clasificación de contenido",
+        contentRatingIntro: "Describe el contenido habitual de tu sitio, no una publicación aislada. Eres responsable de declararlo y de mantenerlo actualizado.",
+        contentRatingLevel1: "Nivel 1 — Contenido para todo público (sin aviso)",
+        contentRatingLevel1Help: "Mi contenido ES apto para la mayoría de los públicos. Puede incluir lenguaje informal, insultos leves o referencias que no representan un problema para una audiencia general.",
+        contentRatingLevel2: "Nivel 2 — Contenido para público sensible (aviso destacado)",
+        contentRatingLevel2Help: "Mi contenido PUEDE incluir material no apto para todo público, como insultos, lenguaje explícito, violencia moderada, referencias sexuales u otros temas sensibles.",
+        contentRatingLevel3: "Nivel 3 — Contenido para adultos (aviso de detención)",
+        contentRatingLevel3Help: "Mi contenido INCLUYE material NO apto para MENORES DE EDAD. Puede contener desnudez, contenido sexual, violencia explícita, lenguaje fuerte u otros temas de naturaleza adulta.",
+        contentRatingConfirm: "Confirmo que la clasificación seleccionada representa adecuadamente el contenido de mi sitio y que soy responsable de mantenerla actualizada ante cualquier modificación.",
+        contentRatingMissing: "Elige una clasificación de contenido antes de exportar.",
+        contentRatingUnconfirmed: "Confirma la clasificación de contenido antes de exportar.",
+        contentRatingSummary: "Clasificación de contenido: {level}",
         slugLabel: "Usuario / Carpeta (ej. example)",
         handleLabel: "Handle visible (ej. @example)",
         nameLabel: "Nombre (opcional)",
@@ -1130,6 +1245,8 @@
         colorSecondary: "Secundario",
         colorAccent: "Acento",
         colorBorders: "Bordes",
+        contrastCheckOk: "Los colores personalizados cumplen el contraste AA para el texto del cuerpo.",
+        contrastCheckWarning: "Algunos colores personalizados quedan por debajo del contraste AA. El texto, el texto secundario o los enlaces pueden ser difíciles de leer.",
         blocksTitle: "3. Bloques de contenido",
         insertPaletteLabel: "Insertar bloque",
         insertTextGroup: "Texto",
@@ -1219,7 +1336,7 @@
         youtubeUrlAria: "Enlace del video de YouTube",
         invalidYoutubeUrl: "Pega un enlace válido de YouTube (youtube.com o youtu.be).",
         invalidLinkUrl: "Pega un enlace válido que empiece con https:// o http://. Los enlaces sin una URL válida no se publican.",
-        youtubeAdsNote: "YouTube puede mostrar anuncios según sus propias condiciones.",
+        youtubeAdsNote: "YouTube puede mostrar anuncios según sus propias condiciones. Prefiere un video con subtítulos o añade la transcripción en un bloque de texto.",
         youtubePlayerTitle: "Reproductor de YouTube",
         avatar: "avatar",
         banner: "banner",
@@ -1277,8 +1394,18 @@
         loadProject: "Load .json",
         saveProject: "Save .json",
         identityTitle: "1. Partner identity",
-        contentWarningLabel: "Check YES if my page could contain something not suitable for all ages.",
-        contentWarningHelp: "Adds a permanent notice at the top of the profile. It does not change the content or block the page.",
+        contentRatingLegend: "2. Content rating",
+        contentRatingIntro: "Describe your site's usual content, not a single post. You are responsible for declaring it and keeping it up to date.",
+        contentRatingLevel1: "Level 1 — Content for general audiences (no notice)",
+        contentRatingLevel1Help: "My content IS suitable for most audiences. It may include informal language, mild insults, or references that are not a problem for a general audience.",
+        contentRatingLevel2: "Level 2 — Content for sensitive audiences (highlighted notice)",
+        contentRatingLevel2Help: "My content MAY include material not suitable for general audiences, such as insults, explicit language, moderate violence, sexual references, or other sensitive topics.",
+        contentRatingLevel3: "Level 3 — Adult content (blocking notice)",
+        contentRatingLevel3Help: "My content INCLUDES material NOT suitable for MINORS. It may contain nudity, sexual content, explicit violence, strong language, or other adult themes.",
+        contentRatingConfirm: "I confirm that the selected rating adequately represents the content of my site and that I am responsible for keeping it up to date after any change.",
+        contentRatingMissing: "Choose a content rating before exporting.",
+        contentRatingUnconfirmed: "Confirm the content rating before exporting.",
+        contentRatingSummary: "Content rating: {level}",
         slugLabel: "Username / Folder (e.g. example)",
         handleLabel: "Visible handle (e.g. @example)",
         nameLabel: "Name (optional)",
@@ -1305,6 +1432,8 @@
         colorSecondary: "Secondary",
         colorAccent: "Accent",
         colorBorders: "Borders",
+        contrastCheckOk: "The custom colors meet the AA contrast target for body text.",
+        contrastCheckWarning: "Some custom colors fall below the AA contrast target. Body text, secondary text or links may be hard to read.",
         blocksTitle: "3. Content blocks",
         insertPaletteLabel: "Insert block",
         insertTextGroup: "Text",
@@ -1394,7 +1523,7 @@
         youtubeUrlAria: "YouTube video link",
         invalidYoutubeUrl: "Enter a valid YouTube link (youtube.com or youtu.be).",
         invalidLinkUrl: "Enter a valid link that starts with https:// or http://. Links without a usable URL are not published.",
-        youtubeAdsNote: "YouTube may show ads under its own terms.",
+        youtubeAdsNote: "YouTube may show ads under its own terms. Prefer a captioned video or add the transcript in a text block.",
         youtubePlayerTitle: "YouTube video player",
         avatar: "avatar",
         banner: "banner",
@@ -1537,7 +1666,8 @@
       name: "Lorem Ipsum",
       tags: [],
       creatorLanguage: "",
-      contentWarning: false,
+      contentRating: 1,
+      contentRatingConfirmed: false,
       avatar: "",
       banner: "",
       font: "system-ui, -apple-system, sans-serif",
@@ -1579,6 +1709,52 @@
     function sanitizeColor(value, fallback) {
       const v = String(value ?? "").trim();
       return /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(v) ? v : fallback;
+    }
+
+    // WCAG relative luminance and contrast ratio, used to warn a creator when
+    // a custom palette makes the profile hard to read. The check is advisory:
+    // it informs the choice but does not block the export.
+    function parseHexColor(value) {
+      const v = sanitizeColor(value, "");
+      if (!v) return null;
+      const hex = v.slice(1);
+      const full = hex.length === 3 ? hex.split("").map((part) => part + part).join("") : hex;
+      return [0, 2, 4].map((start) => parseInt(full.slice(start, start + 2), 16));
+    }
+
+    function relativeLuminance(rgb) {
+      const [r, g, b] = rgb.map((channel) => {
+        const value = channel / 255;
+        return value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+
+    function contrastRatio(foreground, background) {
+      const a = relativeLuminance(foreground);
+      const b = relativeLuminance(background);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    }
+
+    function updateContrastWarning() {
+      const status = document.getElementById("contrast-status");
+      if (!status) return;
+      const background = parseHexColor(state.colors.bg);
+      const card = parseHexColor(state.colors.card);
+      const pairs = [
+        [state.colors.text, background],
+        [state.colors.muted, background],
+        [state.colors.accent, background],
+        [state.colors.text, card],
+        [state.colors.muted, card],
+        [state.colors.accent, card]
+      ];
+      const readable = pairs.every(([color, base]) => {
+        const foreground = parseHexColor(color);
+        return foreground && base && contrastRatio(foreground, base) >= 4.5;
+      });
+      status.textContent = tr(readable ? "contrastCheckOk" : "contrastCheckWarning");
+      status.classList.toggle("error", !readable);
     }
 
     function sanitizeImportedString(value, fallback, maxLength) {
@@ -2088,28 +2264,48 @@
         : "";
       const safeAvatar = localizeImage(data.avatar);
       const safeBanner = localizeImage(data.banner);
-      const contentWarning = data.contentWarning === true;
-      const advisoryHtml = contentWarning
+      // Three ratings: 1 general audiences, 2 sensitive, 3 adult. Projects saved
+      // before the ratings existed carried a boolean; a marked page maps to the
+      // blocking level, which is the strictest reading of that flag.
+      const contentRating = data.contentRating === 2 || data.contentRating === 3
+        ? data.contentRating
+        : data.contentWarning === true
+          ? 3
+          : 1;
+      const advisoryHtml = contentRating === 2
         ? `
-      <aside class="cp-advisory" role="note" aria-labelledby="cp-advisory-title">
+      <aside class="cp-advisory cp-advisory-level-2" role="note" aria-labelledby="cp-advisory-title">
         <span class="cp-advisory-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.9 15 14H1z"/><path d="M8 6v3.6"/><circle cx="8" cy="11.9" r=".7" fill="currentColor" stroke="none"/></svg></span>
         <div class="cp-advisory-body">
-          <p class="cp-advisory-title" id="cp-advisory-title" data-notice-es="Aviso de contenido" data-notice-en="Content advisory">Content advisory</p>
-          <p class="cp-advisory-text" data-notice-es="Este perfil está marcado como posiblemente no apto para todas las edades." data-notice-en="This profile is marked as possibly not suitable for all ages.">This profile is marked as possibly not suitable for all ages.</p>
+          <p class="cp-advisory-title" id="cp-advisory-title" data-notice-es="Contenido para público sensible" data-notice-en="Content for sensitive audiences">Content for sensitive audiences</p>
+          <p class="cp-advisory-text" data-notice-es="Este perfil puede incluir material no apto para todo público, como insultos, lenguaje explícito, violencia moderada, referencias sexuales u otros temas sensibles." data-notice-en="This profile may include material not suitable for general audiences, such as insults, explicit language, moderate violence, sexual references, or other sensitive topics.">This profile may include material not suitable for general audiences, such as insults, explicit language, moderate violence, sexual references, or other sensitive topics.</p>
+          <p class="cp-advisory-note" data-notice-es="La clasificación describe el contenido habitual del perfil." data-notice-en="The rating describes the profile's usual content.">The rating describes the profile's usual content.</p>
+          <a class="cp-advisory-link" href="../../usage.html" data-notice-es="Leer uso y condiciones" data-notice-en="Read use and safety">Read use and safety</a>
         </div>
       </aside>`
-        : "";
-      // A marked profile opens behind a blocking gate: the page can only be read
-      // after the visitor continues, and the safe choice leaves for the Hub. The
-      // Builder preview never gates, or the profile could not be edited.
-      const gateHtml = contentWarning && !previewMode
+        : contentRating === 3
+          ? `
+      <aside class="cp-advisory cp-advisory-level-3" role="note" aria-labelledby="cp-advisory-title">
+        <span class="cp-advisory-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.9 15 14H1z"/><path d="M8 6v3.6"/><circle cx="8" cy="11.9" r=".7" fill="currentColor" stroke="none"/></svg></span>
+        <div class="cp-advisory-body">
+          <p class="cp-advisory-title" id="cp-advisory-title" data-notice-es="Contenido para adultos" data-notice-en="Adult content">Adult content</p>
+          <p class="cp-advisory-text" data-notice-es="Este perfil incluye material no apto para menores de edad. Puede contener desnudez, contenido sexual, violencia explícita, lenguaje fuerte u otros temas de naturaleza adulta." data-notice-en="This profile includes material not suitable for minors. It may contain nudity, sexual content, explicit violence, strong language, or other adult themes.">This profile includes material not suitable for minors. It may contain nudity, sexual content, explicit violence, strong language, or other adult themes.</p>
+          <p class="cp-advisory-note" data-notice-es="La clasificación describe el contenido habitual del perfil." data-notice-en="The rating describes the profile's usual content.">The rating describes the profile's usual content.</p>
+          <a class="cp-advisory-link" href="../../usage.html" data-notice-es="Leer uso y condiciones" data-notice-en="Read use and safety">Read use and safety</a>
+        </div>
+      </aside>`
+          : "";
+      // A level-3 profile opens behind a blocking gate: the page can only be
+      // read after the visitor continues, and the safe choice leaves for the
+      // Hub. The Builder preview never gates, or the profile could not be edited.
+      const gateHtml = contentRating === 3 && !previewMode
         ? `
   <div class="ac-gate" id="ac-gate" role="dialog" aria-modal="true" aria-labelledby="ac-gate-title" aria-describedby="ac-gate-text">
     <div class="ac-gate-panel">
       <span class="ac-gate-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 22 20H2z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17.2" r="1.1" fill="currentColor" stroke="none"/></svg></span>
       <p class="ac-gate-eyebrow" data-notice-es="Aviso de contenido" data-notice-en="Content advisory">Content advisory</p>
-      <h2 class="ac-gate-title" id="ac-gate-title" data-notice-es="Este perfil no es apto para todas las edades" data-notice-en="This profile is not suitable for all ages">This profile is not suitable for all ages</h2>
-      <p class="ac-gate-text" id="ac-gate-text" data-notice-es="Revisamos cada perfil antes de publicarlo, pero no podemos garantizar que todo su contenido sea adecuado para todas las personas. Si continúas, lo haces bajo tu propio criterio." data-notice-en="We review every profile before publishing it, but we cannot guarantee that all of its content is appropriate for everyone. If you continue, you do so at your own discretion.">We review every profile before publishing it, but we cannot guarantee that all of its content is appropriate for everyone. If you continue, you do so at your own discretion.</p>
+      <h2 class="ac-gate-title" id="ac-gate-title" data-notice-es="Este perfil es para adultos" data-notice-en="This profile is for adults">This profile is for adults</h2>
+      <p class="ac-gate-text" id="ac-gate-text" data-notice-es="Incluye material no apto para menores de edad: desnudez, contenido sexual, violencia explícita, lenguaje fuerte u otros temas adultos. Si continúas, lo haces bajo tu propio criterio." data-notice-en="It includes material not suitable for minors: nudity, sexual content, explicit violence, strong language, or other adult themes. If you continue, you do so at your own discretion.">It includes material not suitable for minors: nudity, sexual content, explicit violence, strong language, or other adult themes. If you continue, you do so at your own discretion.</p>
       <div class="ac-gate-actions">
         <a class="ac-gate-back" href="../../index.html#/hub" data-notice-es="Regresar al Hub" data-notice-en="Back to the Hub">Back to the Hub</a>
         <button type="button" class="ac-gate-accept" data-gate-accept data-notice-es="Sé qué estoy haciendo" data-notice-en="I know what I'm doing">I know what I'm doing</button>
@@ -2291,7 +2487,7 @@
       const shellScriptHashes = [
         "'sha256-AgIdTNhy02xwOavfcMYZxzGT9GGXsh7O8vTRGEL3wjk='",
         "'sha256-+amLN7VSoWktoNPOVppRtLwznTsFKldL4WF9cwS5J1o='",
-        "'sha256-jKu7lkRLEINcR7jtbc/8my78M6n/V10U4Zo3/RS/u94='"
+        "'sha256-wR7HMCOp92VMzeKwRrlGwfTjhVKqat3gMdoyqggwaiY='"
       ];
       const previewSelectionHash = "'sha256-k8kiInSCmYvQDG/2lHUGWqfd2/weH7jOXUyfLb/qrUo='";
       const scriptPolicy = shellScriptHashes
@@ -2339,6 +2535,7 @@
   <meta name="atcreators-partner-handle" content="${safeHandle}" />
   <meta name="atcreators-partner-name" content="${safeName}" />
   <meta name="atcreators-partner-tags" content="${escapeHtml(JSON.stringify(safeTags))}" />
+  <meta name="atcreators-content-rating" content="${contentRating}" />
   <meta name="atcreators-partner-avatar" content="${escapeHtml(safeAvatar)}" />
   <meta name="atcreators-partner-banner" content="${escapeHtml(safeBanner)}" />
   <meta name="description" content="${safeName ? `${escapeHtml(safeHandle)} — ${escapeHtml(safeName)}. Partner de atCreators.` : `${escapeHtml(safeHandle)} — Partner de atCreators.`}" />
@@ -2385,6 +2582,28 @@
       top: 0;
       z-index: 50;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* First Tab stop on every profile: jumps past the sticky header. It sits
+       off-screen until focused, then aligns with the top edge. */
+    .ac-skip-link {
+      position: fixed;
+      top: -100px;
+      left: 1rem;
+      z-index: 250;
+      padding: 0.6rem 1rem;
+      border-radius: 0 0 8px 8px;
+      background: #ffd43b;
+      color: #191a15;
+      font: inherit;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .ac-skip-link:focus {
+      top: 0;
+      outline: 2px solid #191a15;
+      outline-offset: -4px;
     }
 
     .ac-shell-container {
@@ -2983,6 +3202,49 @@
       font-weight: 700;
     }
 
+    /* A level-2 profile is flagged but readable: a stronger frame and a link to
+       the explanation, without taking the page away from the visitor. */
+    .cp-advisory-level-2 {
+      border-color: rgba(255, 158, 59, 0.55);
+      border-left-color: #ff9e3b;
+      background: rgba(255, 158, 59, 0.11);
+    }
+
+    .cp-advisory-level-2 .cp-advisory-icon,
+    .cp-advisory-level-2 .cp-advisory-title {
+      color: #ffb262;
+    }
+
+    .cp-advisory-level-3 {
+      border-color: rgba(255, 107, 107, 0.55);
+      border-left-color: #ff6b6b;
+      background: rgba(255, 107, 107, 0.1);
+    }
+
+    .cp-advisory-level-3 .cp-advisory-icon,
+    .cp-advisory-level-3 .cp-advisory-title {
+      color: #ff8f8f;
+    }
+
+    .cp-advisory-body .cp-advisory-note {
+      margin-top: 0.35rem;
+      color: #c9cdd6;
+      font-size: 0.8rem;
+    }
+
+    .cp-advisory-link {
+      display: inline-block;
+      margin-top: 0.4rem;
+      color: #ffe479;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .cp-advisory-link:focus-visible {
+      outline: 2px solid #ffd43b;
+      outline-offset: 2px;
+    }
+
     .cp-header {
       display: flex;
       align-items: center;
@@ -3344,6 +3606,7 @@ ${previewMode ? `
 </head>
 <body>
   ${gateHtml}
+  <a class="ac-skip-link" href="#ac-shell-main" data-notice-es="Saltar al contenido" data-notice-en="Skip to content">Skip to content</a>
   <header class="ac-shell-header">
     <div class="ac-shell-container ac-shell-header-inner">
       <a href="../../index.html#/hub" class="ac-shell-brand">
@@ -3651,7 +3914,17 @@ ${previewMode ? `
     }
 
     function start() {
-      // The gate owns the first moment on a marked profile. Nothing else is
+      // The skip link bypasses the sticky header for keyboard users, exactly as
+      // the Hub does.
+      var skip = document.querySelector(".ac-skip-link");
+      var main = document.getElementById("ac-shell-main");
+      if (skip && main) {
+        skip.addEventListener("click", function (event) {
+          event.preventDefault();
+          main.focus();
+        });
+      }
+      // The gate owns the first moment on a level-3 profile. Nothing else is
       // focused or announced until the visitor decides.
       if (gateEl) {
         if (!advisorySeen()) {
@@ -4503,7 +4776,10 @@ ${htmlCloseTag}`;
       document.getElementById("inp-slug").value = state.slug;
       document.getElementById("inp-handle").value = state.handle;
       document.getElementById("inp-name").value = state.name;
-      document.getElementById("inp-content-warning").checked = state.contentWarning === true;
+      document.getElementById("inp-rating-confirm").checked = state.contentRatingConfirmed === true;
+      document.querySelectorAll('input[name="content-rating"]').forEach((radio) => {
+        radio.checked = Number(radio.value) === (state.contentRating || 1);
+      });
       renderTagOptions();
       renderCreatorLanguageOptions();
       const creatorLanguage = CREATOR_LANGUAGES.find((item) => item.id === state.creatorLanguage);
@@ -4536,6 +4812,7 @@ ${htmlCloseTag}`;
       document.getElementById("col-muted").value = state.colors.muted;
       document.getElementById("col-accent").value = state.colors.accent;
       document.getElementById("col-border").value = state.colors.border;
+      updateContrastWarning();
     }
 
     function bindStaticInputs() {
@@ -4553,9 +4830,22 @@ ${htmlCloseTag}`;
         });
       });
 
-      document.getElementById("inp-content-warning").addEventListener("change", (e) => {
-        state.contentWarning = e.target.checked;
-        updatePreview();
+      document.querySelectorAll('input[name="content-rating"]').forEach((radio) => {
+        radio.addEventListener("change", (e) => {
+          if (!e.target.checked) return;
+          state.contentRating = Number(e.target.value) || 1;
+          // The confirmation belongs to the choice, so changing the level asks
+          // the creator to confirm the new declaration.
+          state.contentRatingConfirmed = false;
+          document.getElementById("inp-rating-confirm").checked = false;
+          hideRatingError();
+          updatePreview();
+        });
+      });
+
+      document.getElementById("inp-rating-confirm").addEventListener("change", (e) => {
+        state.contentRatingConfirmed = e.target.checked;
+        if (e.target.checked) hideRatingError();
       });
 
       const creatorLanguageInput = document.getElementById("inp-creator-language");
@@ -4621,6 +4911,7 @@ ${htmlCloseTag}`;
       colorBindings.forEach(([id, key]) => {
         document.getElementById(id).addEventListener("input", (e) => {
           state.colors[key] = sanitizeColor(e.target.value, state.colors[key]);
+          updateContrastWarning();
           updatePreview();
         });
       });
@@ -4719,7 +5010,12 @@ ${htmlCloseTag}`;
       state.slug = sanitizeImportedSlug(parsed.slug, state.slug);
       state.handle = sanitizeImportedString(parsed.handle, state.handle, MAX_FIELD_LENGTHS.handle);
       state.name = sanitizeImportedString(parsed.name, state.name, MAX_FIELD_LENGTHS.name);
-      state.contentWarning = parsed.contentWarning === true;
+      state.contentRating = [1, 2, 3].includes(Number(parsed.contentRating))
+        ? Number(parsed.contentRating)
+        : parsed.contentWarning === true
+          ? 3
+          : 1;
+      state.contentRatingConfirmed = parsed.contentRatingConfirmed === true;
       state.tags = importedTags;
       state.creatorLanguage = importedLanguage;
       state.avatar = importedAvatar;
@@ -4999,10 +5295,35 @@ ${htmlCloseTag}`;
       return item.role === "image" ? `image (${item.filename})` : item.role;
     }
 
+    function showRatingError(message) {
+      const box = document.getElementById("content-rating-error");
+      const panel = document.getElementById("content-rating-panel");
+      box.textContent = message;
+      box.hidden = false;
+      panel.classList.add("has-error");
+      const focusTarget = document.querySelector('input[name="content-rating"]:checked');
+      if (focusTarget) focusTarget.focus();
+      panel.scrollIntoView({ block: "nearest" });
+    }
+
+    function hideRatingError() {
+      const box = document.getElementById("content-rating-error");
+      box.hidden = true;
+      box.textContent = "";
+      document.getElementById("content-rating-panel").classList.remove("has-error");
+    }
+
     async function exportPartnerPackage() {
       const button = document.getElementById("export-zip");
       if (!EXPORT) {
         renderExportPanel(tr("exportFailed", { reason: "builder-export.js" }), [], true);
+        return;
+      }
+
+      // A package cannot leave without a declared, confirmed rating: the rating
+      // decides whether the page shows a banner or a blocker.
+      if (!state.contentRatingConfirmed) {
+        showRatingError(tr([1, 2, 3].includes(Number(state.contentRating)) ? "contentRatingUnconfirmed" : "contentRatingMissing"));
         return;
       }
 
@@ -5114,7 +5435,8 @@ ${htmlCloseTag}`;
             name: state.name,
             tags: state.tags,
             language: creatorLanguage ? creatorLanguage.en : "not set",
-            contentWarning: state.contentWarning === true,
+            contentRating: state.contentRating,
+            contentRatingConfirmed: state.contentRatingConfirmed === true,
             content: state.blocks.map(describeBlockForSummary),
             files: files.map((file) => ({ name: file.name, size: file.data.length })),
             localized,

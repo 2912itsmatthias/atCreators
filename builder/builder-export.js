@@ -233,7 +233,14 @@
     return "";
   }
 
+  function ratingLabel(value) {
+    if (value === 2) return "level 2 — sensitive audiences (highlighted banner)";
+    if (value === 3) return "level 3 — adult content (blocking notice)";
+    return "level 1 — general audiences (no notice)";
+  }
+
   function buildSummary(details) {
+    var rating = [1, 2, 3].indexOf(details.contentRating) === -1 ? 1 : details.contentRating;
     var lines = [
       "atCreators partner package — content summary",
       "",
@@ -242,7 +249,8 @@
       "name: " + (details.name || ""),
       "tags: " + ((details.tags || []).join(", ") || "none"),
       "language: " + (details.language || "not set"),
-      "content advisory: " + (details.contentWarning ? "marked (permanent notice)" : "not marked"),
+      "content rating: " + ratingLabel(rating),
+      "creator confirmed the rating: " + (details.contentRatingConfirmed ? "yes" : "no"),
       "generated: " + (details.generatedAt || new Date().toISOString()),
       "",
       "content:"

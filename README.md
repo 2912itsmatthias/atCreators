@@ -52,17 +52,25 @@ for desktop screens.
 Publishing is controlled by Polilla Doméstica Creative Studios. A page appears in the directory only
 after review.
 
-### Content advisories
+### Content ratings
 
-The first field in the identity panel asks whether the page could contain something that is not
-suitable for all ages. Mark it **yes** whenever that is true: the exported page then opens behind a
-blocking notice with two choices. **I know what I'm doing** reveals the profile and keeps a permanent
-advisory above it; **Back to the Hub** leaves without showing the page. The blocking notice is
-remembered for the tab session, so a reload does not ask again, and it never changes the content.
+The creator declares one of three levels for the site's usual content, not for a single post:
 
-Independently of that choice, every profile shows a one-time notice about buttons and links. That
-notice is shared across the directory, so it appears once per browser, and dismissing it never
-hides the permanent advisory. Both are described in
+1. **Level 1 — general audiences.** No notice. The page may still contain informal language or mild
+   references.
+2. **Level 2 — sensitive audiences.** A highlighted banner stays above the content. It describes the
+   kind of material a visitor may find but does not block the page.
+3. **Level 3 — adult content.** A blocking notice covers the page. **I know what I'm doing** reveals
+   the profile and keeps a permanent advisory above it; **Back to the Hub** leaves without showing the
+   page. The acknowledgement is remembered for the tab session.
+
+The creator must confirm the declaration before a package can be exported. The rating describes the
+profile and must stay accurate; a mismatch can remove the listing. Projects saved before the ratings
+existed carried a single advisory flag, and that flag now maps to level 3.
+
+Independently of the rating, every profile shows a one-time notice about buttons and links. That
+notice is shared across the directory, so it appears once per browser, and dismissing it never hides
+the permanent advisory. Both are described in
 [Use and safety](https://2912itsmatthias.github.io/atCreators/atcreators/usage.html).
 
 ## Images and external URLs
@@ -103,10 +111,11 @@ The directory is curated. Every profile is reviewed and published by Polilla Dom
 Studios, and there is no open sign-up: a creator who wants to join writes to
 <pdcstudios.team@gmail.com> and PDCS decides whether the profile is accepted.
 
-Applications are reviewed without regard to gender or country. With people under 18, PDCS keeps a
-deliberate distance for its own policies and for the law of each region: a minor's application is
-handled case by case, may require authorization from a parent or guardian, and is less likely to be
-accepted, though it is not ruled out.
+Applications are reviewed without regard to gender or country. The minimum age to apply is 16. With
+people under 18, PDCS keeps a deliberate distance for its own policies and for the law of each region:
+a minor's application is handled case by case, needs written authorization from a parent or guardian,
+and is less likely to be accepted, though it is not ruled out. Adult content is reserved for creators
+who are 18 or older. See the [minor protection policy](https://2912itsmatthias.github.io/atCreators/atcreators/minors.html).
 
 ## Privacy
 
@@ -115,8 +124,9 @@ safety notice in your browser's local storage. No external analytics platform is
 processes everything locally; when it downloads an image, that request comes from your browser and
 the host can see your IP address and browser details. See
 [Privacy](https://2912itsmatthias.github.io/atCreators/atcreators/privacy.html),
-[Terms](https://2912itsmatthias.github.io/atCreators/atcreators/terms.html) and
-[Use and safety](https://2912itsmatthias.github.io/atCreators/atcreators/usage.html) for the full
+[Terms](https://2912itsmatthias.github.io/atCreators/atcreators/terms.html),
+[Use and safety](https://2912itsmatthias.github.io/atCreators/atcreators/usage.html) and the
+[policy index](https://2912itsmatthias.github.io/atCreators/atcreators/policies.html) for the full
 text.
 
 Reports about the site's behaviour are welcome — see [SECURITY.md](./SECURITY.md) for vulnerabilities
