@@ -19,9 +19,10 @@ again is expected and safe, and nothing is replaced until PDCS reviews the packa
    `summary.txt` (a content outline for review) and the `{slug}/` folder that becomes the page.
 
 At the top of the Builder, mark **yes** in the content-advisory field if your page could include
-something that is not suitable for all ages. The exported page then keeps a permanent notice that
-visitors cannot dismiss. Leaving it unmarked does not make the page reviewed or approved; it only
-means you are not flagging age-sensitive content.
+something that is not suitable for all ages. The exported page then opens behind a blocking notice
+that visitors must accept before reading the profile, and a permanent advisory stays above the
+content. Leaving it unmarked does not make the page reviewed or approved; it only means you are not
+flagging age-sensitive content.
 
 Include in the message:
 

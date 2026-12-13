@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; script-src 'sha256-AgIdTNhy02xwOavfcMYZxzGT9GGXsh7O8vTRGEL3wjk=' 'sha256-+amLN7VSoWktoNPOVppRtLwznTsFKldL4WF9cwS5J1o=' 'sha256-Hftaw5x1Gp75drD4p/AglSvS0LHngqDBIRWYf0DR6/c=' 'sha256-0cJ+1pJVcnAAKox6cn64goHH7ARi3EzEzUT6UYBp+v8='" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; script-src 'sha256-AgIdTNhy02xwOavfcMYZxzGT9GGXsh7O8vTRGEL3wjk=' 'sha256-+amLN7VSoWktoNPOVppRtLwznTsFKldL4WF9cwS5J1o=' 'sha256-jKu7lkRLEINcR7jtbc/8my78M6n/V10U4Zo3/RS/u94=' 'sha256-0cJ+1pJVcnAAKox6cn64goHH7ARi3EzEzUT6UYBp+v8='" />
   <title>@ItsMatthias — atCreators Partner</title>
   <meta name="theme-color" content="#171a21" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
@@ -189,6 +189,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
+    }
+
+    /* The contact and the four legal links share one row on desktop. The footer
+       uses the full window width instead of the narrower page column, so the
+       Spanish labels fit without wrapping; phones keep their compact layout. */
+    .ac-shell-footer .ac-shell-footer-inner {
+      max-width: none;
+      padding: 0 1.5rem;
     }
 
     .ac-shell-footer a {
@@ -665,7 +673,7 @@
     </div>
   </header>
 
-  <main class="ac-shell-container ac-shell-main">
+  <main class="ac-shell-container ac-shell-main" id="ac-shell-main" tabindex="-1">
     <a href="../../index.html#/partners" id="shell-back-link" class="ac-shell-back">← Volver a Partners</a>
 
     <div class="creator-canvas">
@@ -920,6 +928,11 @@ And… speaking of @Creators, it’s my latest project. Through it, we bring tog
   (function () {
     var KEY = "atcreators_partner_notice_seen";
     var NOTICE_ID = "ac-safety-notice";
+    var GATE_ID = "ac-gate";
+    var ACK_KEY = "atcreators_advisory_ack";
+    var gateEl = document.getElementById(GATE_ID);
+    var slugMeta = document.querySelector('meta[name="atcreators-partner-slug"]');
+    var pageSlug = slugMeta ? slugMeta.getAttribute("content") || "partner" : "partner";
 
     var texts = {
       en: {
@@ -1007,10 +1020,69 @@ And… speaking of @Creators, it’s my latest project. Through it, we bring tog
     }
 
     function start() {
-      // The permanent advisory follows the shell language even when the
-      // first-visit notice is already dismissed.
-      applyText(lang());
+      // The gate owns the first moment on a marked profile. Nothing else is
+      // focused or announced until the visitor decides.
+      if (gateEl) {
+        if (!advisorySeen()) {
+          openGate();
+          return;
+        }
+        gateEl.remove();
+        gateEl = null;
+      }
       openNotice();
+    }
+
+    function advisorySeen() {
+      // The value is the slug, so accepting one profile never unlocks another.
+      // It lives in sessionStorage: closing the tab shows the gate again.
+      try { return sessionStorage.getItem(ACK_KEY) === pageSlug; } catch (e) { return false; }
+    }
+
+    function setPageLocked(locked) {
+      document.querySelectorAll(".ac-shell-header, .ac-shell-main, .ac-shell-footer").forEach(function (el) {
+        if (locked) {
+          el.setAttribute("inert", "");
+          el.setAttribute("aria-hidden", "true");
+        } else {
+          el.removeAttribute("inert");
+          el.removeAttribute("aria-hidden");
+        }
+      });
+      document.body.classList.toggle("ac-gate-locked", locked);
+    }
+
+    function acceptGate() {
+      try { sessionStorage.setItem(ACK_KEY, pageSlug); } catch (e) {}
+      setPageLocked(false);
+      if (gateEl) gateEl.remove();
+      gateEl = null;
+      var main = document.getElementById("ac-shell-main");
+      if (main) main.focus({ preventScroll: true });
+      // The first-visit reminder follows the gate, so a marked profile never
+      // shows two overlapping dialogs.
+      openNotice();
+    }
+
+    function openGate() {
+      setPageLocked(true);
+      var accept = gateEl.querySelector("[data-gate-accept]");
+      if (accept) accept.addEventListener("click", acceptGate);
+      gateEl.addEventListener("keydown", function (event) {
+        if (event.key !== "Tab") return;
+        var focusables = gateEl.querySelectorAll("a[href], button");
+        if (!focusables.length) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+      if (accept) accept.focus({ preventScroll: true });
     }
 
     document.querySelectorAll("[data-shell-lang]").forEach(function (toggle) {
@@ -1019,6 +1091,10 @@ And… speaking of @Creators, it’s my latest project. Through it, we bring tog
       });
     });
     window.addEventListener("resize", syncInset);
+
+    // The markup ships English copy. Translate as soon as it is parsed so a
+    // Spanish visitor does not read an English gate while the page settles.
+    applyText(lang());
 
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", start);

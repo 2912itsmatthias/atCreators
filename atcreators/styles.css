@@ -445,6 +445,52 @@ a:focus-visible {
   margin-bottom: 0;
 }
 
+/* Screenshots of the real notices, kept as separate files and framed so they
+   read as illustrations instead of page content. Each language has its own
+   copy baked into the image; site-language.js swaps the source. */
+.usage-figure {
+  margin: 1.1rem 0 0.4rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #0c0f14;
+}
+
+.usage-figure picture {
+  display: block;
+  max-width: 100%;
+}
+
+.usage-figure img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+
+.usage-figure figcaption {
+  margin-top: 0.65rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .usage-figure {
+    margin-top: 0.9rem;
+    padding: 0.45rem;
+  }
+
+  /* The screenshots are wider than a phone, so they shrink to fit instead of
+     forcing a sideways scroll. */
+  .usage-figure img {
+    width: 100%;
+  }
+}
+
 .btn-mailto {
   display: inline-flex;
   align-items: center;
@@ -641,6 +687,14 @@ a:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+}
+
+/* The contact and the four legal links share one row on desktop. The footer
+   uses the full window width instead of the 900px reading column, so the
+   Spanish labels fit without wrapping; phones keep their compact layout. */
+.site-footer .footer-inner {
+  max-width: none;
+  padding: 0 1.5rem;
 }
 
 .footer-copy,
@@ -849,6 +903,10 @@ a:focus-visible {
   .footer-copy,
   .footer-links {
     gap: 0.55rem;
+  }
+
+  .site-footer .footer-inner {
+    padding: 0 1rem;
   }
 
   /* Four legal items no longer fit on one line at the previous size, and a

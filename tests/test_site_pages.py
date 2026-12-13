@@ -5,6 +5,8 @@ only work because the page computes the site root at runtime. These tests keep
 that contract, the translations and the mascot asset from drifting.
 """
 
+import base64
+import hashlib
 import re
 import unittest
 from pathlib import Path
@@ -287,6 +289,59 @@ class SafetyNoticeTests(unittest.TestCase):
         # It has to be reachable from the site footer, not only from a profile.
         index = (ROOT / "atcreators" / "index.html").read_text(encoding="utf-8")
         self.assertIn('href="usage.html"', index)
+
+    def test_the_usage_page_illustrates_the_notices(self) -> None:
+        figures = re.findall(r'<figure class="usage-figure">.*?</figure>', self.usage, re.DOTALL)
+        self.assertEqual(len(figures), 2, "one figure per notice")
+
+        images = re.findall(r"<img\b[^>]*data-i18n-src=[^>]*>", self.usage)
+        self.assertEqual(len(images), 2)
+        for tag in images:
+            with self.subTest(image=tag[:50]):
+                self.assertIn("data-i18n-alt=", tag)
+                self.assertRegex(tag, r'\bwidth="\d+"')
+                self.assertRegex(tag, r'\bheight="\d+"')
+
+        # Phones get a tighter screenshot through <picture>, because a desktop
+        # shot shrunk to a phone width is unreadable.
+        sources = re.findall(r'<source\b[^>]*data-i18n-srcset=[^>]*>', self.usage)
+        self.assertEqual(len(sources), 2)
+        for tag in sources:
+            self.assertIn('media="(max-width: 640px)"', tag)
+
+        # Each language has its own screenshot, shipped as separate WebP files.
+        for language in ("en", "es"):
+            for kind in ("notice", "gate"):
+                for suffix in ("", "-small"):
+                    asset = ROOT / "atcreators" / f"usage-{kind}-{language}{suffix}.webp"
+                    with self.subTest(asset=asset.name):
+                        self.assertTrue(asset.is_file(), f"{asset.name} must exist")
+                        self.assertEqual(asset.read_bytes()[8:12], b"WEBP")
+                        self.assertLess(asset.stat().st_size, 200 * 1024)
+
+    def test_the_usage_page_keys_exist_in_both_languages(self) -> None:
+        language = (ROOT / "atcreators" / "site-language.js").read_text(encoding="utf-8")
+        english = translation_keys(language, "en")
+        spanish = translation_keys(language, "es")
+        used = set()
+        for attribute in ("data-i18n", "data-i18n-alt", "data-i18n-src", "data-i18n-srcset"):
+            used.update(re.findall(rf'{attribute}="([^"]+)"', self.usage))
+        self.assertIn("usageGateImage", used)
+        self.assertIn("usageGateImageSmall", used)
+        for key in sorted(used):
+            with self.subTest(key=key):
+                self.assertIn(key, english)
+                self.assertIn(key, spanish)
+
+    def test_the_published_profile_names_every_inline_script(self) -> None:
+        # The gate is inline script: a hand edit without a new hash would be
+        # blocked by the policy, and the page would silently lose the notice.
+        csp = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)"', self.profile).group(1)
+        scripts = re.findall(r"<script>([\s\S]*?)</script>", self.profile)
+        self.assertEqual(len(scripts), 4)
+        for source in scripts:
+            digest = hashlib.sha256(source.encode("utf-8")).digest()
+            self.assertIn("sha256-" + base64.b64encode(digest).decode(), csp)
 
     def test_terms_and_privacy_cover_the_notices(self) -> None:
         terms = self.TERMS.read_text(encoding="utf-8")

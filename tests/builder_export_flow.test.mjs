@@ -745,13 +745,31 @@ test("a marked profile ships a permanent advisory that closing the notice cannot
   assert.equal(advisory.includes("<button"), false);
   assert.equal(advisory.includes("ac-safety-notice"), false);
 
+  // A marked profile also opens behind a blocking gate with two choices. The
+  // gate is part of the page, so it works under the content policy.
+  assert.match(html, /<div class="ac-gate" id="ac-gate" role="dialog" aria-modal="true"/);
+  assert.match(html, /data-gate-accept/);
+  assert.match(html, /data-notice-es="Regresar al Hub"/);
+  assert.match(html, /data-notice-es="Sé qué estoy haciendo"/);
+  assert.ok(
+    html.indexOf('id="ac-gate"') < html.indexOf('<header class="ac-shell-header"'),
+    "the gate covers the page before it renders"
+  );
+  assert.match(html, /id="ac-shell-main" tabindex="-1"/);
+  assert.match(html, /atcreators_advisory_ack/);
+
   // The first-visit notice is separate, shared by every profile.
   assert.match(html, /atcreators_partner_notice_seen/);
   assert.match(html, /data-safety-close/);
 
+  // The Builder preview never gates itself, or the profile could not be edited.
+  const preview = vm.runInContext(`buildExportHtml(state, { preview: true })`, harness.context);
+  assert.equal(preview.includes('id="ac-gate"'), false, "the preview stays editable");
+
   vm.runInContext(`state.contentWarning = false`, harness.context);
   const plain = vm.runInContext(`buildExportHtml(state, {})`, harness.context);
   assert.equal(plain.includes('class="cp-advisory"'), false, "an unmarked profile stays quiet");
+  assert.equal(plain.includes('id="ac-gate"'), false, "an unmarked profile opens directly");
   assert.match(plain, /atcreators_partner_notice_seen/, "the first-visit notice is not opt-in");
 });
 

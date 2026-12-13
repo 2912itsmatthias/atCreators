@@ -55,9 +55,10 @@ after review.
 ### Content advisories
 
 The first field in the identity panel asks whether the page could contain something that is not
-suitable for all ages. Mark it **yes** whenever that is true: the exported page then shows a
-permanent notice above the profile that a visitor cannot dismiss. It never blocks the page and it
-does not change the content.
+suitable for all ages. Mark it **yes** whenever that is true: the exported page then opens behind a
+blocking notice with two choices. **I know what I'm doing** reveals the profile and keeps a permanent
+advisory above it; **Back to the Hub** leaves without showing the page. The blocking notice is
+remembered for the tab session, so a reload does not ask again, and it never changes the content.
 
 Independently of that choice, every profile shows a one-time notice about buttons and links. That
 notice is shared across the directory, so it appears once per browser, and dismissing it never

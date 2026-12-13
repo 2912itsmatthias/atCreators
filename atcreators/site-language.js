@@ -20,9 +20,9 @@
       privacyDataHeading: "Data we process",
       privacyData: "This website does not require registration or collect personal data through its own forms. Contact is handled through your email application. Your email provider may process the address and content you choose to send.",
       privacyStorageHeading: "Local storage and preferences",
-      privacyStorage: "atCreators uses your browser's local storage to remember your selected language, your cookie or analytics preference, and whether you already saw the profile safety notice. You can delete this data in your browser settings.",
+      privacyStorage: "atCreators uses your browser's local and session storage to remember your selected language, your cookie or analytics preference, whether you already saw the profile safety notice, and whether you confirmed the content advisory in the current tab. You can delete this data in your browser settings.",
       privacyNoticesHeading: "Content notices",
-      privacyNotices: "Partner profiles remind first-time visitors to be careful with links. A creator can also mark a profile as possibly unsuitable for all ages, which adds a permanent notice on that page. These notices add no tracking: the app only stores a local flag so the first-visit reminder is not shown again.",
+      privacyNotices: "Partner profiles remind first-time visitors to be careful with links. A creator can also mark a profile as possibly unsuitable for all ages, which opens behind a blocking notice: the page is only revealed after the visitor chooses “I know what I'm doing”. These notices add no tracking. The app stores a local flag so the first-visit reminder is not shown again, and a session flag so the blocking notice is not repeated while the tab stays open.",
       privacyCookiesHeading: "Cookies and analytics",
       privacyCookies: "No external analytics platform is currently loaded. Consent options prepare the website for future analytics and control whether it may load. If a provider is enabled, this policy and the cookie notice will be updated before use.",
       privacyThirdPartyHeading: "Third-party services",
@@ -51,7 +51,7 @@
       termsExternalHeading: "External services and links",
       termsExternal: "External links belong to third parties and are subject to their terms. atCreators does not control or guarantee those services or their content. Buttons and links can lead to material that is not suitable for every audience, so check where a link goes before you use it.",
       termsNoticesHeading: "Content notices and age suitability",
-      termsNotices: "We review every profile before publication to help keep the directory safer, but review is a best-effort process, not a guarantee. Partner profiles show a first-visit notice about links. When a creator marks a profile as possibly unsuitable for all ages, a permanent notice stays visible on that page. atCreators does not ask for age and does not use an age gate, and we cannot guarantee that any profile is suitable for every person or every age.",
+      termsNotices: "We review every profile before publication to help keep the directory safer, but review is a best-effort process, not a guarantee. Partner profiles show a first-visit notice about links. When a creator marks a profile as possibly unsuitable for all ages, a blocking notice covers the page until the visitor chooses to continue; the safe option returns to the Hub. atCreators does not ask for or verify the visitor's age, and we cannot guarantee that any profile is suitable for every person or every age.",
       termsLiabilityHeading: "Liability",
       termsLiability: "The website is provided for community purposes. To the extent permitted by law, we do not guarantee continuous availability or that the site will be entirely free of errors or changed external links.",
       contactHeading: "Contact",
@@ -65,9 +65,17 @@
       usageLinksHeading: "Links and buttons",
       usageLinks: "Buttons and links on a profile usually open pages run by other people. They may lead to social networks, stores, donation pages, or personal projects. atCreators does not control those pages or their content, and a link is not an endorsement. Before you tap a link, check where it goes, and never enter passwords or payment details on a page you do not trust.",
       usageNoticesHeading: "Content warnings",
-      usageNotices: "When you open any partner profile for the first time, a notice reminds you to be careful with links. A creator can also mark their profile as possibly unsuitable for all ages; when they do, a permanent notice stays at the top of the page. That notice cannot be dismissed, because it describes the page itself.",
+      usageNotices: "When you open any partner profile for the first time, a notice reminds you to be careful with links. A creator can also mark their profile as possibly unsuitable for all ages; when they do, a blocking notice appears first and the page stays locked until you choose, and a permanent advisory remains at the top afterwards. The advisory cannot be dismissed, because it describes the page itself.",
+      usageNoticeImage: "usage-notice-en.webp",
+      usageNoticeImageSmall: "usage-notice-en-small.webp",
+      usageNoticeAlt: "The first-visit notice over a partner profile: “Be careful with buttons and links”, a link to “Read use and safety”, and an “I understand” button.",
+      usageNoticeCaption: "The first-visit notice appears once per browser, not on every profile.",
       usageAgeHeading: "Age suitability",
-      usageAge: "atCreators does not ask for your age and does not use an age gate. We cannot guarantee that every profile is suitable for every person or every age. If you are a minor, browse with a responsible adult and talk to them about anything that makes you uncomfortable.",
+      usageAge: "atCreators does not ask for every visitor’s age. When a creator marks a profile as possibly unsuitable for all ages, a blocking notice covers the page: “I know what I’m doing” reveals the profile, and “Back to the Hub” leaves without showing it. We cannot guarantee that every profile is suitable for every person or every age. If you are a minor, browse with a responsible adult and talk to them about anything that makes you uncomfortable.",
+      usageGateImage: "usage-gate-en.webp",
+      usageGateImageSmall: "usage-gate-en-small.webp",
+      usageGateAlt: "A marked partner profile covered by the content advisory, with “Back to the Hub” and “I know what I’m doing” buttons.",
+      usageGateCaption: "A marked profile stays locked until the visitor continues.",
       usageGuaranteeHeading: "What we cannot guarantee",
       usageGuarantee: "We review each profile to make the directory safer, but we cannot guarantee that all content is suitable for all ages or that every link is safe 100% of the time. Use your own judgement and leave a page if something feels wrong.",
       usageReportHeading: "Reporting a profile or a link",
@@ -110,9 +118,9 @@
       privacyDataHeading: "Datos que se procesan",
       privacyData: "El sitio no requiere registro ni solicita datos personales mediante formularios propios. El contacto se realiza a través de tu aplicación de correo. Tu proveedor de correo puede procesar la dirección y el contenido que decidas enviar.",
       privacyStorageHeading: "Archivos locales y preferencias",
-      privacyStorage: "atCreators utiliza el almacenamiento local del navegador para recordar el idioma seleccionado, la preferencia de cookies o analítica y si ya viste el aviso de seguridad de los perfiles. Puedes eliminar estos datos desde la configuración de tu navegador.",
+      privacyStorage: "atCreators utiliza el almacenamiento local y el de sesión del navegador para recordar el idioma seleccionado, la preferencia de cookies o analítica, si ya viste el aviso de seguridad de los perfiles y si confirmaste el aviso de contenido en la pestaña actual. Puedes eliminar estos datos desde la configuración de tu navegador.",
       privacyNoticesHeading: "Avisos de contenido",
-      privacyNotices: "Los perfiles de Partners avisan a quienes entran por primera vez que deben tener cuidado con los enlaces. Un creador también puede marcar su perfil como posiblemente no apto para todas las edades, lo que añade un aviso permanente en esa página. Estos avisos no incorporan rastreo: la aplicación solo guarda una marca local para no repetir el aviso inicial.",
+      privacyNotices: "Los perfiles de Partners avisan a quienes entran por primera vez que deben tener cuidado con los enlaces. Un creador también puede marcar su perfil como posiblemente no apto para todas las edades, y ese perfil se abre detrás de un aviso bloqueante: la página solo se muestra después de que la persona visitante elija «Sé qué estoy haciendo». Estos avisos no incorporan rastreo. La aplicación guarda una marca local para no repetir el aviso inicial y una marca de sesión para no repetir el aviso bloqueante mientras la pestaña siga abierta.",
       privacyCookiesHeading: "Cookies y analítica",
       privacyCookies: "Actualmente no se carga una plataforma externa de analítica. Las opciones de consentimiento permiten preparar el sitio para analítica futura y controlar esa carga. Si se activa un proveedor, esta política y el aviso de cookies se actualizarán antes de su uso.",
       privacyThirdPartyHeading: "Proveedores externos",
@@ -141,7 +149,7 @@
       termsExternalHeading: "Servicios y enlaces externos",
       termsExternal: "Los enlaces externos pertenecen a terceros y están sujetos a sus condiciones. atCreators no controla ni garantiza esos servicios ni su contenido. Los botones y enlaces pueden llevar a material que no es apto para todo el público, así que revisa a dónde apunta un enlace antes de usarlo.",
       termsNoticesHeading: "Avisos de contenido y edad",
-      termsNotices: "Revisamos cada perfil antes de publicarlo para que el directorio sea más seguro, pero la revisión es un esfuerzo de buena fe, no una garantía. Los perfiles de Partners muestran un aviso la primera vez que se entra, sobre los enlaces. Cuando un creador marca su perfil como posiblemente no apto para todas las edades, un aviso permanente queda visible en esa página. atCreators no pide la edad ni usa una barrera de edad, y no podemos garantizar que un perfil sea adecuado para todas las personas o todas las edades.",
+      termsNotices: "Revisamos cada perfil antes de publicarlo para que el directorio sea más seguro, pero la revisión es un esfuerzo de buena fe, no una garantía. Los perfiles de Partners muestran un aviso la primera vez que se entra, sobre los enlaces. Cuando un creador marca su perfil como posiblemente no apto para todas las edades, un aviso bloqueante cubre la página hasta que la persona visitante elige continuar; la opción segura devuelve al Hub. atCreators no pide la edad ni la verifica, y no podemos garantizar que un perfil sea adecuado para todas las personas o todas las edades.",
       termsLiabilityHeading: "Responsabilidad",
       termsLiability: "El sitio se ofrece con fines comunitarios. En la medida permitida por la ley, no garantizamos disponibilidad continua ni ausencia total de errores o enlaces externos modificados.",
       contactHeading: "Contacto",
@@ -155,9 +163,17 @@
       usageLinksHeading: "Enlaces y botones",
       usageLinks: "Los botones y enlaces de un perfil suelen abrir páginas gestionadas por otras personas. Pueden llevar a redes sociales, tiendas, páginas de donación o proyectos personales. atCreators no controla esas páginas ni su contenido, y un enlace no implica respaldo. Antes de tocar un enlace, revisa a dónde apunta, y nunca escribas contraseñas ni datos de pago en una página que no confíes.",
       usageNoticesHeading: "Avisos de contenido",
-      usageNotices: "La primera vez que entras a cualquier perfil de Partner, un aviso te recuerda tener cuidado con los enlaces. Un creador también puede marcar su perfil como posiblemente no apto para todas las edades; cuando lo hace, un aviso permanente queda en la parte superior de la página. Ese aviso no se puede cerrar, porque describe la propia página.",
+      usageNotices: "La primera vez que entras a cualquier perfil de Partner, un aviso te recuerda tener cuidado con los enlaces. Un creador también puede marcar su perfil como posiblemente no apto para todas las edades; cuando lo hace, primero aparece un aviso bloqueante y la página queda bloqueada hasta que elijas, y después queda un aviso permanente en la parte superior. Ese aviso no se puede cerrar, porque describe la propia página.",
+      usageNoticeImage: "usage-notice-es.webp",
+      usageNoticeImageSmall: "usage-notice-es-small.webp",
+      usageNoticeAlt: "El aviso de primera visita sobre un perfil de Partner: «Ten cuidado con los botones o enlaces», un enlace a «Leer uso y condiciones» y un botón «Entendido».",
+      usageNoticeCaption: "El aviso de primera visita aparece una vez por navegador, no en cada perfil.",
       usageAgeHeading: "Adecuación por edad",
-      usageAge: "atCreators no pide tu edad ni usa una barrera de edad. No podemos garantizar que cada perfil sea adecuado para todas las personas o todas las edades. Si eres menor, navega con una persona adulta responsable y cuéntale lo que te incomode.",
+      usageAge: "atCreators no le pide la edad a todas las personas. Cuando un creador marca su perfil como posiblemente no apto para todas las edades, un aviso bloqueante cubre la página: «Sé qué estoy haciendo» revela el perfil y «Regresar al Hub» sale sin mostrarlo. No podemos garantizar que cada perfil sea adecuado para todas las personas o todas las edades. Si eres menor, navega con una persona adulta responsable y cuéntale lo que te incomode.",
+      usageGateImage: "usage-gate-es.webp",
+      usageGateImageSmall: "usage-gate-es-small.webp",
+      usageGateAlt: "Un perfil de Partner marcado, cubierto por el aviso de contenido, con los botones «Regresar al Hub» y «Sé qué estoy haciendo».",
+      usageGateCaption: "Un perfil marcado permanece bloqueado hasta que la persona visitante decide continuar.",
       usageGuaranteeHeading: "Lo que no podemos garantizar",
       usageGuarantee: "Revisamos cada perfil para que el directorio sea más seguro, pero no podemos garantizar que todo el contenido sea apto para todas las edades ni que cada enlace sea seguro el 100% de las veces. Usa tu propio criterio y sal de una página si algo te parece mal.",
       usageReportHeading: "Reportar un perfil o un enlace",
@@ -215,6 +231,19 @@
 
     document.querySelectorAll("[data-i18n-alt]").forEach(function (element) {
       element.setAttribute("alt", dictionary[element.dataset.i18nAlt]);
+    });
+
+    // The screenshots show the notices in one language, so the file changes
+    // together with the copy around it.
+    document.querySelectorAll("[data-i18n-src]").forEach(function (element) {
+      var value = dictionary[element.dataset.i18nSrc];
+      if (value) element.setAttribute("src", value);
+    });
+
+    // The phone variants are chosen by <picture>; the source needs its own swap.
+    document.querySelectorAll("[data-i18n-srcset]").forEach(function (element) {
+      var value = dictionary[element.dataset.i18nSrcset];
+      if (value) element.setAttribute("srcset", value);
     });
 
     document.querySelectorAll("[data-site-i18n]").forEach(function (element) {
