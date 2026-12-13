@@ -5423,12 +5423,12 @@ ${htmlCloseTag}`;
           }
         ];
 
-        // The ZIP root carries the project and a readable summary, so a
-        // reviewer can inspect the page without opening the HTML. Only the
-        // {slug}/ folder is copied into atcreators/partners/.
+        // The summary sits inside the {slug}/ folder next to the page so a
+        // reviewer can read it without it ever reaching the public site: PDCS
+        // copies only index.html and the images out of {slug}/.
         const creatorLanguage = CREATOR_LANGUAGES.find((item) => item.id === state.creatorLanguage);
         files.push({
-          name: "summary.txt",
+          name: `${slug}/summary.txt`,
           data: EXPORT.buildSummary({
             slug,
             handle: state.handle,

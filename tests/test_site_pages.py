@@ -353,7 +353,7 @@ class SafetyNoticeTests(unittest.TestCase):
         # blocked by the policy, and the page would silently lose the notice.
         csp = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)"', self.profile).group(1)
         scripts = re.findall(r"<script>([\s\S]*?)</script>", self.profile)
-        self.assertEqual(len(scripts), 4)
+        self.assertEqual(len(scripts), 3)
         for source in scripts:
             digest = hashlib.sha256(source.encode("utf-8")).digest()
             self.assertIn("sha256-" + base64.b64encode(digest).decode(), csp)

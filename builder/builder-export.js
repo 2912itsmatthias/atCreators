@@ -281,7 +281,7 @@
     (details.warnings || []).forEach(function (warning) {
       lines.push("  - " + warning);
     });
-    lines.push("", "Only the slug folder is copied into atcreators/partners/.");
+    lines.push("", "Only index.html and the images in the slug folder are published.");
     return lines.join("\n") + "\n";
   }
 

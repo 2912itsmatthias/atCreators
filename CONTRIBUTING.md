@@ -15,8 +15,9 @@ again is expected and safe, and nothing is replaced until PDCS reviews the packa
 2. Load your current project if you have one, or start from a blank profile and keep the same
    **User / Folder** value.
 3. Choose **Export ZIP** and send the resulting `{slug}.zip` to
-   <pdcstudios.team@gmail.com>. The archive holds `project.json` (your editable project),
-   `summary.txt` (a content outline for review) and the `{slug}/` folder that becomes the page.
+   <pdcstudios.team@gmail.com>. The archive holds `project.json` (your editable project) and the
+   `{slug}/` folder with the page, its images and `summary.txt` (a content outline for review that is
+   never published).
 
 In the Builder, choose one of the three content ratings for your site's usual content: level 1
 (general audiences, no notice), level 2 (sensitive material, highlighted banner) or level 3 (adult

@@ -35,9 +35,9 @@ for desktop screens.
    ```
    {slug}.zip
    ├─ project.json      the editable project, so the profile can be rebuilt later
-   ├─ summary.txt       a human-readable outline for review
    └─ {slug}/
       ├─ index.html
+      ├─ summary.txt    a human-readable outline for review, never published
       ├─ avatar.webp
       ├─ banner.webp
       └─ image-NN.webp
@@ -45,7 +45,8 @@ for desktop screens.
 
    An image used twice is stored once. `summary.txt` lists the content blocks, which images were
    saved locally, which ones kept an external URL, and why. Neither `project.json` nor `summary.txt`
-   contains full URLs, access tokens or local paths. Only the `{slug}/` folder is published.
+   contains full URLs, access tokens or local paths. Only `index.html` and the images inside `{slug}/`
+   reach the public site.
 3. Send the ZIP to Polilla Doméstica Creative Studios for review. The Builder runs entirely in your
    browser: it never uploads anything, never writes to the repository and never publishes a page.
 

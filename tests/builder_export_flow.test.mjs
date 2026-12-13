@@ -237,8 +237,8 @@ test("exports a clean partner package that passes the Python generator", async (
     "NewPartnerQa/avatar.webp",
     "NewPartnerQa/banner.webp",
     "NewPartnerQa/index.html",
-    "project.json",
-    "summary.txt"
+    "NewPartnerQa/summary.txt",
+    "project.json"
   ]);
 
   const html = new TextDecoder().decode(entries.find((entry) => entry.name.endsWith("index.html")).data);
@@ -250,7 +250,7 @@ test("exports a clean partner package that passes the Python generator", async (
   assert.equal(html.includes("token=secret"), false, "successful download no longer leaks its URL");
   assert.equal(html.includes("manifest.json"), false);
 
-  const summary = new TextDecoder().decode(entries.find((entry) => entry.name === "summary.txt").data);
+  const summary = new TextDecoder().decode(entries.find((entry) => entry.name === "NewPartnerQa/summary.txt").data);
   assert.ok(summary.includes("NewPartnerQa/index.html"));
   assert.ok(summary.includes("cdn.example"), "external host reported");
   assert.equal(summary.includes("oh=leak"), false, "expiring query token not copied into the summary");
@@ -365,8 +365,8 @@ test("an image whose bytes are not an image keeps its external URL", async () =>
   assert.deepEqual(names, [
     "FakeImage/avatar.webp",
     "FakeImage/index.html",
-    "project.json",
-    "summary.txt"
+    "FakeImage/summary.txt",
+    "project.json"
   ], "the invalid image must not be written as banner.webp");
 
   const html = new TextDecoder().decode(entries.find((entry) => entry.name.endsWith("index.html")).data);
@@ -431,16 +431,16 @@ test("a fully local export writes the project and the summary", async () => {
     "AllLocal/avatar.webp",
     "AllLocal/banner.webp",
     "AllLocal/index.html",
-    "project.json",
-    "summary.txt"
+    "AllLocal/summary.txt",
+    "project.json"
   ]);
   const summary = new TextDecoder().decode(
-    ACExport.readZip(archive).find((entry) => entry.name === "summary.txt").data
+    ACExport.readZip(archive).find((entry) => entry.name === "AllLocal/summary.txt").data
   );
   assert.ok(summary.includes("warnings:\n  none"), "clean export reports no warnings");
   assert.ok(summary.includes("content rating: level 1 — general audiences"));
   assert.ok(summary.includes("creator confirmed the rating: yes"));
-  assert.ok(summary.includes("Only the slug folder is copied"));
+  assert.ok(summary.includes("Only index.html and the images"));
 });
 
 test("separators and traversal segments are rejected before any work", async () => {

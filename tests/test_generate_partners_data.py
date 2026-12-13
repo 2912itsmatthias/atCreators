@@ -112,6 +112,16 @@ class GeneratePartnersDataTests(unittest.TestCase):
                 partner_html(body='<meta http-equiv="refresh" content="0;url=https://attacker.example">'),
             )
 
+    def test_review_summaries_stay_out_of_the_published_site(self) -> None:
+        # summary.txt is written inside the {slug}/ folder for review only. If
+        # one ever lands under atcreators/, GitHub Pages would serve it.
+        published = generator.PROJECT_ROOT / "atcreators"
+        offenders = [
+            str(path.relative_to(generator.PROJECT_ROOT))
+            for path in published.rglob("summary.txt")
+        ]
+        self.assertEqual(offenders, [], "review summaries must never be published")
+
     def test_current_partner_page_pins_the_footer_above_content(self) -> None:
         path = generator.PARTNERS_DIR / "ItsMatthias" / "index.html"
         html = path.read_text(encoding="utf-8")
